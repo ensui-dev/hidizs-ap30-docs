@@ -87,6 +87,7 @@ flowchart LR
 | DMA | the TRM says both "AHB slave only, no internal DMA" and "internal DMA logic"; the stock driver copies FIFOs by CPU [AP30] |
 | PHY control | GRF `USBPHY_CON0-11` (0x80-0xAC), `UOC_CON0-2` (0xB0-0xB8; CON2 holds VBUS charge / discharge enables), status `SOC_USB_STATUS` (0xE8) |
 | VBUS status bits | bit 0 `utmiotg_vbusvalid`, **bit 1 `utmisrp_bvalid`** (used as "USB power present"), bit 2 `utmiotg_avalid`, bit 3 `utmisrp_sessend` |
+| On the device | `0xE` (bits 1-3) with the cable in; on unplugging it steps 0xE → 0xC → 0x8 → 0 within about 1 ms (bit 1 clears first, then 2, then 3), the reverse on plugging in; bit 0 was never set [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Resets | CRU soft reset ids 0x01 (usbphy), 0x02 (usbglb) [AP30 ids, TRM names] |
 | MaskROM | the boot ROM's USB-boot entry pointer is at ROM address 0x8C; jumping there gives MaskROM Rockusb [AP30, EM] |
 

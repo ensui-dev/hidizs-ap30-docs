@@ -362,7 +362,13 @@ Notes per module [AP30]:
 | HIFIACC | 0x01060000 | 34 (not used: completion seen through DMAC2 and polling) | fixed-point engine: FFT/IFFT 64-1024, MAC, FLAC fixed-coefficient FIR (order 1-32), ALAC adaptive FIR (order 1-32), APE NN filters; register block per instance at stride 0x3c: +0x00 DMA control, +0x04 interrupt control, +0x10 clear, +0x28 ALAC configuration (order, quantisation, bits per sample), +0x2c FLAC LPC configuration (order, quantisation) | modules 76, 77, 78 |
 | DMAC2 | 0x01070000 | 40 | 2-channel DMA in core B's domain (request 0 = HIFIACC receive, 1 = transmit) | modules 76, 77, 78 |
 
-[TRM ch. 26-28 + AP30 + EM.] The FFT and MAC functions of HIFIACC are not used by any stock module [AP30]. The FLAC,
+[TRM ch. 26-28 + AP30 + EM.] The FFT and MAC functions of HIFIACC are not used by any stock module [AP30].
+
+**How exact is HIFIACC?** The Echo Mini from-scratch firmware project
+([iamcheyan/echo-mini-newfw](https://github.com/iamcheyan/echo-mini-newfw), same RKNanoD SoC) measured it on an Echo
+Mini: the FLAC LPC filter is bit-exact for orders 3-32 at 16 and 24 bit but gives wrong results for orders 1 and 2,
+and the ALAC filter is exact for orders 3-30 [EM, measured on an Echo Mini; not tested on an AP30]. The AP30's stock
+FLAC module fits that: it computes orders 1 and 2 in software and hands order 3 and up to HIFIACC [AP30, code]. The FLAC,
 ALAC, APE and DSF modules write the clock and reset unit themselves to enable HIFIACC and DMAC2 [AP30]. The TRM's
 IMDCT/SYNTH chapters show 0x6204xxxx addresses, which contradict its own memory map and the firmware; the firmware's
 addresses are the ones above [TRM vs AP30]. Register-level notes: [../hardware/dual_core.md](../hardware/dual_core.md).

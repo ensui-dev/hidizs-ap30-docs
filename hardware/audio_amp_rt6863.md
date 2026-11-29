@@ -107,7 +107,7 @@ powered while the player is paused. Full behaviour: [../firmware/audio_playback.
 | Detection | GPIO2_8 and GPIO0_13, polled every main-loop pass, **combined into one state** ("both low" vs "not both low"), 0.5 s debounce, one "headphone changed" event for either jack; the player pauses on it | [AP30] |
 | Jack identity in firmware | none: the firmware **does not tell the jacks apart**, and the DAC's own headphone detect is disabled | [AP30] |
 | Leftover | the volume routine reads both pins and discards the result | [AP30] |
-| Polarity, pin-to-jack mapping | open | [?] |
+| Polarity, pin-to-jack mapping | **3.5 mm = GPIO0_13**: 0 with the jack empty, 1 with a plug in. Inserting a 4.4 mm plug changed neither GPIO2_8 nor any other GPIO0-2 input or SAR-ADC channel 2-7, so how (or whether) the 4.4 mm jack is detected is open. The test left the pins as the boot loader sets them; the stock firmware enables pull-ups on both, which could change the readings | [AP30, device test with a custom image, one unit, 2026-11-29]; 4.4 mm [?] |
 | Headset microphone | the vendor spec claims headset-mic compatibility; a ~4 mm cylinder near the gold jack may be a microphone or buzzer; no microphone input is used by the firmware | [WEB], [AP30], [?] |
 
 ## Output power and battery life
@@ -139,7 +139,7 @@ outputs stay live during Bluetooth playback has not been checked. Details: [blue
 | RT6863 datasheet: pinout, gain pin, shutdown / mute pins, channel count | Richtek or a distributor; trace pins on the board |
 | Does the RT6863 drive both jacks, or does the CS43198's own stage drive one? What is `A80Q`? | continuity from DAC outputs and amp pins to the jack contacts |
 | Roles of GPIO2_1, GPIO2_14, GPIO2_2, GPIO1_4, GPIO0_12 | continuity; or toggle each from a test image while playing a tone |
-| Which detect pin is which jack, and the active level | read both GPIOs with each plug inserted |
+| Which detect pin is which jack (3.5 mm = GPIO0_13, 1 = plugged; 4.4 mm not found), and the levels with the stock pull-ups | read GPIO2_8 with the stock pull-up and a 4.4 mm plug |
 | Where the JieLi takes its analog input; are the wired outputs muted during Bluetooth | continuity; listen on a wired headphone while streaming |
 | Real output power and noise at both gains | measurement with a load and an analyser |
 

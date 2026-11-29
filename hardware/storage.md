@@ -117,7 +117,7 @@ request, host timeout, start-bit error. Initial CRU divider 32 from 24 MHz (750 
 |---|---|---|
 | Slot | metal slot on board side B, on the wheel edge | [AP30] |
 | Controller | SDMMC (controller 0) | [AP30] |
-| Card detect | **GPIO0_11 (GPIO0_B3, ball B6), active low**, polled; no detect interrupt; the controller's own detect pin is not muxed | [AP30] |
+| Card detect | **GPIO0_11 (GPIO0_B3, ball B6), active low**, polled; no detect interrupt; the controller's own detect pin is not muxed | [AP30]; level confirmed (1 empty, 0 with a card) [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Card types | SDSC, SDHC, SDXC by protocol (HCS accepted, CSD v2 capacity, 32-bit sector count, up to 2 TiB) | [AP30] |
 | Speed | High Speed 50 MHz, 4-bit; no UHS-I | [AP30 + TRM] |
 | Card power | controller `PWREN` only; no card-power switch GPIO seen | [AP30, ?] |

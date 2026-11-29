@@ -141,6 +141,7 @@ This hardware reset is the basis of the recovery procedure for a hung image:
 | Connection | soldered wires to pads BAT+ (red), BAT- (black), NTC (white) on board side B, edge opposite the jacks | [AP30] |
 | Protection | green strip PCB on the cell, under kapton (IC not readable) | [AP30] |
 | Measurement | SAR-ADC ch0 through a 2:1 divider (200k / 200k on the reference board [WEB] EVK); **mV = raw × 5000 / 1024** (2.5 V reference × 2) | [AP30] |
+| Readings | mean of 16 samples with that formula: about 3790-3800 mV with the cable out, and 3910-4020 mV with it in (charging) in two sessions | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | ADC reference | internal 2.5 V source, trimmable 2.4-2.6 V in GRF `VREF_CON` (reset value 2.5 V) | [TRM ch. 17] |
 | Sampling | the ADC rotates channels 1, 1, 1, 0 from the 10 ms key tick, so ch0 gets one sample every 40 ms | [AP30] |
 | NTC | not read by any firmware ADC channel (only ch0 and ch1 are used); probably wired to the charger's temperature input, i.e. hardware battery-temperature protection [?] | [AP30] + [?] |
@@ -163,6 +164,7 @@ The Echo Mini community firmware also shuts down below 3450 mV [EM]. Reviewer ba
 |---|---|---|
 | Charger IC | not identified. Candidates: `DP1 165` (leadless, power inductor beside it, side A right edge: a switching charger if so) or one of the SOT-23 parts `06T2` / `S2ZQ` / `705628` | [AP30], identity [?] |
 | "Full" status | GPIO2_3 (ball B1), input with pull, high = full; sampled every 5 s, more than 20 consecutive highs (≈ 100 s) → "full" | [AP30] |
+| "Full" pin on the device | reads 0 with the cable in (battery charging at about 3.9-4.0 V) and 1 with the cable out, changing in the same millisecond as the USB status bits (pins as the boot loader leaves them) | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Charge control | GPIO1_0 (ball G1, also the I2S1A MCLK pin) driven high when a charger / host is attached, held low in USB DAC mode | [AP30], role [?] |
 | Charge current / termination | no firmware control: the charge-current setter only stores a value, the charge hooks are empty; the charger sets its own current | [AP30] |
 | Charger present | VBUS seen and no USB host within 3 s (charger only), or an active USB session | [AP30] |

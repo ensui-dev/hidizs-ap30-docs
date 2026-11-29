@@ -81,8 +81,8 @@ chip; *role ?* = the firmware drives the pin but what it switches on the board i
 | GPIO1_4 | GPIO1_A4 | J1 | GPIO | output | **audio-path enable**: 1 at the first music start and in USB DAC mode, 0 on player exit and in File Transfer | role [?]: amp / analog enable (it follows both audio users) or part of the USB switch |
 | GPIO0_12 | GPIO0_B4 | C6 | GPIO | output | 0 for local playback (set again ~0.5 s after each start), 1 ~0.5 s after entering USB DAC mode | role [?]: output source select, Realtek enable/reset, or a charge-current select (its role on the Rockchip reference board) |
 | GPIO0_14 | GPIO0_B6 | A7 | GPIO | output | **USB data switch select**: 1 = USB to the RKNanoD (boot default), 0 = USB to the Realtek ALC5686 | role [?] (consistent with every use) |
-| GPIO2_8 | GPIO2_B0 | A6 | GPIO | input, pull-up | **headphone detect** (one jack) | [AP30]; which jack (4.4 mm on the Echo Mini [EM]) [?] |
-| GPIO0_13 | GPIO0_B5 | B7 | GPIO | input, pull-up | **headphone detect** (other jack) | [AP30]; 3.5 mm on the Echo Mini [EM] [?] |
+| GPIO2_8 | GPIO2_B0 | A6 | GPIO | input, pull-up | **headphone detect** (presumably 4.4 mm) | [AP30]; 4.4 mm on the Echo Mini [EM]; a 4.4 mm plug did not change it in a device test without the stock pull-up [?] |
+| GPIO0_13 | GPIO0_B5 | B7 | GPIO | input, pull-up | **headphone detect: 3.5 mm** (1 = plug in) | [AP30]; jack confirmed by a device test, 2026-11-29 |
 | GPIO2_0 | GPIO2_A0 | B5 | GPIO | input, SoC pull disabled | **volume wheel phase A** | [AP30] |
 | GPIO2_9 | GPIO2_B1 | C5 | GPIO | input, SoC pull disabled | **volume wheel phase B** | [AP30] |
 | SARADC ch1 | (analog) | — | ADC | 10-bit | **key ladder**, 8 face buttons | [AP30] |

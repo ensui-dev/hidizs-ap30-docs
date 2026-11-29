@@ -106,7 +106,8 @@ CRU and GRF registers have per-bit write masks in bits 31:16, so each core can c
 no read-modify-write race [TRM ch3.7, ch4]. `PMU_PWRDN_CON` has no mask: give it one owner.
 
 `PMU_CORE_PWRUP_CNT` resets to 0x5DC0 cycles of 24 MHz (about 1 ms); whether it governs PD_HIGH power-up time is not
-stated [TRM ch5.4; ?].
+stated [TRM ch5.4]. The measured power-up (status "up" about 5 µs after the request, see above) suggests it does not
+[inferred from the device test].
 
 ## Starting core B
 
