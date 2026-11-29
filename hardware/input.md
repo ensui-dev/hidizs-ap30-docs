@@ -5,7 +5,7 @@ Status: draft, 2026-11
 The AP30's controls are eight face buttons (D-pad, A, B and two pill buttons), an ALPS volume wheel and a Power
 key. The **eight face buttons share one resistor ladder on SAR-ADC channel 1**, so only one can be read at a time.
 The **wheel is a quadrature encoder on GPIO2_0 / GPIO2_9**. The **Power key is the SoC's dedicated PLAYON input
-(GPIO2_5)**; it has no tact switch of its own on the board and is almost certainly a push switch inside the wheel.
+(GPIO2_5)**; it has no tact switch of its own on the board: it is the **press of the volume wheel** (device-tested).
 D-pad Right sits on the ladder's 0 V slot, which makes it the boot loader's recovery button. This page gives the
 ladder thresholds and key codes, the wheel decoding, the Power key hardware and the scan timing of the stock
 firmware.
@@ -37,7 +37,7 @@ More photos: [photos.md](photos.md).
 |---|---|---|
 | D-pad, A, B, two pill buttons | 8 SMD tact switches on board side A, resistor ladder into SAR-ADC ch1 (10-bit) | [AP30] |
 | Volume wheel | ALPS encoder, phase A = GPIO2_0 (ball B5), phase B = GPIO2_9 (ball C5), SoC pulls disabled | [AP30] |
-| Power | PLAYON = GPIO2_5 (ball A2), input, no pull, high = pressed; wheel push switch [?] | [AP30], location [?] |
+| Power | PLAYON = GPIO2_5 (ball A2), input, no pull, high = pressed; the wheel's push switch | [AP30]; location device-tested |
 | Interrupts | none: the stock firmware polls everything (GPIO edge interrupts exist in the SoC [TRM]) | [AP30] |
 | Key tick | 10 ms (SysTick-driven software timer) | [AP30] |
 | Wheel sampling | every 200 µs from TIMER0 (and on every key tick) | [AP30] |
@@ -61,6 +61,14 @@ The SAR-ADC is ratiometric: 10-bit codes, full scale = the 2.5 V internal refere
 | ≥ 950 | ≥ 2.32 | 0 | released | |
 | 70–99, 184–199, 310–319, 430–441, 680–699 | | — | gaps: treated as "no new sample" (a key whose resistor drifts into a gap stops working instead of snapping to a neighbour) | |
 
+- **Our unit agrees:** settled codes Right 0, Up 121, Left 242, Down 365-366, Select 487, Start 608-609, B 731,
+  A 853-854, within 2 codes of the third-party readings. A sits only 3-4 codes above its lower edge (850) [AP30, device test with a custom image, one unit, 2026-11-29].
+- **The reading ramps, it does not step:** while a key goes down, the ADC code passes through the slots of higher
+  keys before it settles, 0-13 ms after leaving "released" (Right 0, A 0, Up 5, B 6, Left 8, Down 11, Select and
+  Start 13 ms, sampled every 1 ms); a press shows 5-13 slot changes, counting the release [AP30, device test with a custom image, one unit, 2026-11-29]. A scanner
+  that accepts the first slot that stays steady for a few milliseconds names the wrong key (Down read as Start, B as
+  A). Taking the **lowest** slot that stays for 3 samples at 1 ms, or waiting about 20 ms, names every key right. The
+  stock 10 ms tick mostly steps over the ramp.
 - **One key at a time:** two keys held together read as the lower-voltage key, priority Right > Up > Left > Down >
   Select > Start > B > A [WEB, follows from the ladder].
 - **8 switches, 8 codes:** the board has exactly eight tact switches, no button flex [AP30].
@@ -93,10 +101,10 @@ The SAR-ADC is ratiometric: 10-bit codes, full scale = the 2.5 V internal refere
 | Electrical | input, pull disabled, **high = pressed**; the key also drives the regulator enable directly (diode-OR with POWERHOLD and VBUS) | [AP30] + [WEB] EVK |
 | Power domain | GPIO2 is in the always-on PMU domain, so PLAYON stays valid when the logic domain is down; GPIO2 is the only wake source of the SoC's low-power mode | [TRM] |
 | Key code | `0x001`; read before the ladder on every scan and wins over any ladder key | [AP30] |
-| After USB insertion | the firmware ignores PLAYON for 5 s after VBUS appears and reads only the ladder; presumably plugging USB raises PLAYON for a while [?] | [AP30] |
+| After USB insertion | the firmware ignores PLAYON for 5 s after VBUS appears and reads only the ladder [AP30]. Plugging USB did **not** raise PLAYON on our unit (two insertions, 1 ms sampling), so the reason for that mask is open | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Long press (firmware) | held past ~2 s: power-off request | [AP30] |
 | Long press (hardware) | **~8 s**: an external circuit cuts power and reboots, **repeating about every 10.5 s** while held, whatever the software does; it clears the PMU boot-marker register (a power-on-class reset). With D-pad Right held it lands in loader USB mode | [AP30] measured |
-| Physical location | **no tact switch on the board** and nothing on any edge; all 8 switches are ladder keys. Six reviewers describe the wheel press as screen on/off and the wheel press-and-hold as power on/off, exactly the firmware's PLAYON behaviour (short release = screen toggle, 2 s hold = power off). So the ALPS encoder almost certainly has a **push switch wired to PLAYON** [?] | [AP30] + [WEB] |
+| Physical location | **the wheel press**: GPIO2_5 went high for each of three short wheel presses (about 0.3-0.4 s) and for a 3.6 s hold, and pressing anywhere else on the case did not change it. This matches the board (no tact switch for Power, all 8 switches on the ladder) and six reviewers, who describe the wheel press as screen on/off and press-and-hold as power on/off, the firmware's PLAYON behaviour | [AP30, device test with a custom image, one unit, 2026-11-29]; [WEB] |
 
 The long-press reset is described in [power.md](power.md#the-8-s-long-press-reset).
 
@@ -112,7 +120,8 @@ The long-press reset is described in [power.md](power.md#the-8-s-long-press-rese
 | Direction | `0x200` lowers the volume, `0x400` raises it; which physical direction is "up" follows from the wiring and was not tested | [AP30] |
 | Boot mask | wheel ignored for the first **3 s** after boot | [AP30] |
 | Steps | volume 0-100, one wheel step per unit (100 steps) | [AP30] + [WEB] |
-| Detents | steps per detent and detents per turn unknown | [?] |
+| Detents | **15 detents per turn**; each detent changes each phase once (2 steps of a ×4 decoder). The stock ×2 rule gives **one step per detent** (10 detents = 10 steps), so the 100-step volume takes about 6.7 turns. At rest the phases are mostly equal (00 or 11) | [AP30, device test with a custom image, one unit, 2026-11-29] |
+| Bounce | up to 7 extra edges on phase A in one detent (once 39 on B), as close as 2 µs apart; edge interrupts counted 3-5× the sampled edges. A decoder sampling at 10 kHz lost no step, even in fast spins, so sampling (the stock firmware samples at 5 kHz) works where raw edge counting does not | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Backlog | steps accumulate in two per-direction counters, but the UI takes one step per key-event request and the backlog is clamped to one pending step, so a fast spin loses steps (a firmware limitation) | [AP30] |
 | USB DAC mode | the RKNanoD keeps sampling the wheel, but audio then comes from the Realtek ALC5686 and the firmware has no channel to it, so the wheel does nothing | [AP30] + [WEB] |
 | GPIO2 domain | both phases are GPIO2 pins, so they could wake the SoC from its low-power mode; the ladder keys (ADC only) cannot | [TRM], not used by stock |
@@ -174,17 +183,18 @@ What the firmware does with these events (screen-off key filter with four modes,
 
 | # | Question | How it could be answered |
 |---|---|---|
-| 1 | Is the wheel push switch wired to PLAYON (ball A2)? | continuity, or log GPIO2_5 while pressing the wheel |
-| 2 | Encoder edges per detent, detents per turn, which direction is "up" | log A/B transitions per detent from a test image |
-| 3 | Why PLAYON is ignored for 5 s after VBUS insertion | scope GPIO2_5 while plugging USB |
+| 1 | ~~Is the wheel push switch wired to PLAYON?~~ Yes (device test, 2026-11-29) | — |
+| 2 | ~~Edges per detent, detents per turn~~ answered (device test); which physical direction the stock firmware treats as "up" | map a test image's direction to the stock ×2 rule |
+| 3 | Why PLAYON is ignored for 5 s after VBUS insertion (USB insertion did not raise it) | scope GPIO2_5 while plugging USB |
 | 4 | Ladder resistor values; real per-unit spread (A at 855 is close to its edge) | measure codes on several units |
-| 5 | Real ladder timings with the ADC rotation | timestamped key events from a test image |
+| 5 | Real ladder timings with the ADC rotation (settle times at 1 ms sampling are known) | timestamped key events from the stock firmware |
 
 ## Sources
 
 - [AP30] analysis of firmware V1.7.8 (key ladder routine, encoder poll and event routines, key timer and ADC
   channel table, Power-key handling) and of the boot loader's button check; board inspection (8 switches, ALPS
-  encoder, no power switch); measurements on a device (8 s reset, D-pad Right loader entry).
+  encoder, no power switch); measurements on a device (8 s reset, D-pad Right loader entry); a custom test image on
+  one unit, 2026-11-29 (ladder codes and settle times, wheel detents and bounce, wheel press = PLAYON).
 - [TRM] [RKNanoD TRM V1.0](https://rockchip.fr/Rockchip%20RKNanoD%20TRM%20V1.0.pdf) ch. 5 (PMU), 17 (SAR-ADC), 18
   (timer), 19 (GPIO); [DS] [RKNanoD datasheet V1.8](https://rockchip.fr/RKNanoD%20datasheet%20V1.8.pdf).
 - [WEB] ladder readings and key priority: [nkahoang/hidizs-ap30-game-emu](https://github.com/nkahoang/hidizs-ap30-game-emu)
