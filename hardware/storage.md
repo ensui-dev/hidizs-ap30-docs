@@ -100,7 +100,9 @@ storage clocks on.
 in 2.7 s) and about 7.5-8.9 MB/s from a microSD card. The rate is the same at 24 and 48 MHz card clock, so the CPU
 loop is the limit: these numbers are a floor, not the chip's speed. A single-sector read took about 160-185 µs
 internally and 730-905 µs on the microSD card; at the 400 kHz identification clock a sector takes about 11-13 ms.
-DMA rates have not been measured.
+**With DMA** [AP30, measured with a custom test image, one unit, 2026-11-30]: reading 2 MiB in 256-sector blocks (4-bit High Speed, core at 48 MHz) reached
+**19.8 MB/s** from the internal chip and **18.9 MB/s** from a microSD card, against 10.6 and 8.5 MB/s for the CPU
+copy on the same test. So the CPU, not the card, limits polled PIO at this clock; the stock firmware uses PIO.
 
 **Power and reset:** the stock code gates `hclk_emmc` around each access to the internal flash [AP30]. The firmware
 locks the firmware area against writes unless a software key ("NAND", 0x444E414E) is set around the updater's writes
@@ -199,11 +201,11 @@ End = 983 040 sectors (480 MiB); the loader sees 974 848 sectors (= 983 040 − 
 
 | Question | How it could be answered |
 |---|---|
-| Internal chip protocol: SD or MMC for sure? Vendor? | the loader UART banner (`BootDevType=`), or read CID / CSD / SCR from own code |
+| ~~Internal chip protocol~~ SD 2.0, standard capacity (device test, 2026-11-30). Still open: the vendor (the part-number match is not proof) | a vendor datasheet matching the chip's identification data |
 | Actual card clock during playback | compute from the PLL per clock profile, or scope the `CLK` test pad (if it is the storage clock) |
-| Real read latency and throughput of the SD-NAND and of typical microSD cards; PIO vs DMA | bare-metal benchmark of CMD18 at 1 / 8 / 64 / 256 sectors |
+| Throughput at higher core clocks (at 48 MHz: DMA 19.8 / 18.9 MB/s, CPU copy 10.6 / 8.5 MB/s, internal / microSD, device test 2026-11-30) | the same benchmark at 200 MHz |
 | Is the empty BGA footprint wired in parallel with the SD-NAND? | continuity |
-| Content of physical sectors 0..0x3F and 0x1C00..0x1FFF | not reachable through the loader's read commands; leave untouched |
+| ~~Content of physical sectors 0..0x3F and 0x1C00..0x1FFF~~ empty and erased (read by a custom test image, 2026-11-30) | — |
 
 ## Sources
 

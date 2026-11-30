@@ -319,8 +319,8 @@ grantee codes are [2A7ZP](https://fccid.io/2A7ZP) and [2ANW4](https://fccid.io/2
 | Charger IC; is GPIO1_0 its enable or a current select; where the NTC wire goes | continuity from balls G1 / B1 and the `NTC` pad to the `DP1 165` and SOT-23 parts |
 | Which part makes the ~8 s reset; does it cut power or pull the SoC reset | scope POWERHOLD and the reset ball during a long press |
 | `TX` pad = GPIO2_16? `CLK` pad = EMMC_CLK? | see [Test pads](#test-pads) |
-| Is the wheel push switch on PLAYON (ball A2) | continuity, or log GPIO2_5 while pressing the wheel |
-| Which headphone-detect pin belongs to which jack, and the polarity | read both pins with each plug inserted |
+| ~~Is the wheel push switch on PLAYON~~ yes (device test, 2026-11-29) | — |
+| How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, high with a plug; no tested input reacts to 4.4 mm) | continuity from the 4.4 mm jack's switch contacts |
 | Identity of `A80Q` (WSP6580Q?), `705628`, `4576`, `L2AOU`, `mBJ3H`, the unmarked 8-lead part, the battery protection IC | better photos / markings lookup |
 | Display FPC pinout; are RD and TE wired | continuity with the panel unplugged |
 | Is the empty BGA footprint wired in parallel with the SD-NAND | continuity from its CLK ball to the LGA pads |

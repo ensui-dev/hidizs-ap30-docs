@@ -383,7 +383,7 @@ that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30]
 * Where the ~2 s full-speed burst comes from, and why it was missing once.
 * Version 4.15 (banner) vs 4.16 (reported).
 * The meaning of the header bytes +0x50..0x5F, the trailer at +0x38 of each copy, and sector 1 +0x20.
-* Physical sectors 0..63 (unreachable with READ_SECTOR).
+* ~~Physical sectors 0..63 (unreachable with READ_SECTOR)~~ empty, read by a custom test image (2026-11-30).
 * The boot ROM's three words at 0x03050000 (the first compared with 0x30 = 48, possibly a frequency in MHz [?]).
 * Whether the software entry (`0x18AF` marker) reaches high-speed loader mode on the AP30.
 * Battery-only behaviour in loader mode (unplugged: the code predicts a powered, stuck player until the long press).

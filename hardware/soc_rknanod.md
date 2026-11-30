@@ -655,19 +655,20 @@ Collected here so nobody trips over them twice [TRM unless named]:
 
 ## Open questions
 
-1. **MPU present on either core?** Never probed. See [The MPU question](#the-mpu-question).
-2. **Core revision and line count:** `CPUID` and `ICTR` have not been read on a device; the 5-bit priority claim is
-   backed only by the firmware's priority values.
+1. ~~**MPU present on either core?**~~ No, on either core (device test, 2026-11-25; [The MPU question](#the-mpu-question)).
+2. ~~**Core revision and line count**~~ `CPUID` reads r2p0 on both cores and core A's `ICTR` reads 7 (device test,
+   2026-11-25). Still open: the 5-bit priority claim is backed only by the firmware's priority values.
 3. **Interrupt routing:** does every one of the 41 lines reach both NVICs (could core A take DMAC2's IRQ 40, could core
    B take DMAC1's IRQ 6)? Not documented.
 4. **Reset semantics:** what a watchdog reset, the global soft reset and `SYSRESETREQ` each reset, and whether
-   `PMU_SYS_REG0-2` and PMU-SRAM survive them.
+   `PMU_SYS_REG0-2` survive them. PMU-SRAM kept its contents across the resets of the custom test images but not
+   across a power-off (device tests, 2026-11-29); which reset types those were is not recorded here.
 5. **Boot-ROM handoff words** at 0x03050000 (saved by the loader to 0x03088000): only the first one (a MHz value) is
    understood.
 6. **SYSRAM0 gating map:** 8 gate bits for ten 32 KiB sub-blocks; and whether a gated bank keeps its data.
 7. **Peripheral bit-band alias** (0x42000000): wired or not.
 8. **Safe maximum clocks** for core A and core B (200 vs 250 MHz, 400/450/500 MHz) and the exact SRAM extra-cycle
-   threshold.
+   threshold. Core A at the stock 200 MHz with the extra SRAM cycle works (device test, 2026-11-25).
 9. **`CRU_STCLK_CON0/1`:** what the "stick clk counter" does, and whether SysTick's external reference is usable.
 10. **`noc_remap` = 1:** what it is for (PMU low-power wake-up is the likely use [?]).
 11. **Reserved bits the stock firmware sets:** CLKGATE0 bits 5 and 9, SOFTRST3 bit 4 are set at boot although the TRM

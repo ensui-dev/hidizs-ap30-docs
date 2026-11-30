@@ -136,7 +136,8 @@ Wrong data here costs settings, favourites or the library, nothing worse; the fi
 ## User volume (part 2)
 
 * Loader LBA 0x82000 (physical 0x84000) to the end: 442,368 sectors = 216 MiB [AP30].
-* Starts with an MBR; the FAT32 file system begins 64 sectors later [AP30].
+* Starts with an MBR; the FAT32 file system begins 64 sectors later [AP30]. Read directly from the chip: partition 1
+  has type 0x0B (FAT32) and starts at physical 0x84040; the file system uses 512-byte clusters [AP30, measured with a custom test image, one unit, 2026-11-30].
 * This is what File Transfer mode exposes as LUN 0 ("HIFI MP3 / USB MP3"), and where update files are copied [AP30].
 * The firmware formats it if mounting fails at boot [AP30].
 * **Stale layout:** a second MBR + FAT32 at loader LBA 0x71000 (511,936 sectors) with older files was found in a dump.
