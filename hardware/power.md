@@ -141,7 +141,7 @@ This hardware reset is the basis of the recovery procedure for a hung image:
 | Connection | soldered wires to pads BAT+ (red), BAT- (black), NTC (white) on board side B, edge opposite the jacks | [AP30] |
 | Protection | green strip PCB on the cell, under kapton (IC not readable) | [AP30] |
 | Measurement | SAR-ADC ch0 through a 2:1 divider (200k / 200k on the reference board [WEB] EVK); **mV = raw × 5000 / 1024** (2.5 V reference × 2) | [AP30] |
-| Readings | mean of 16 samples with that formula: about 3790-3800 mV with the cable out, and 3910-4020 mV with it in (charging) in two sessions | [AP30, device test with a custom image, one unit, 2026-11-29] |
+| Readings | mean of 16 samples with that formula: about 3790-3800 mV with the cable out, and 3910-4020 mV with it in (charging) in two sessions; on a later day, 4234-4262 mV charging (4 of 4 bars) and 4140-4158 mV just after unplugging [AP30, measured with a custom test image, one unit, 2026-11-29] | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | ADC reference | internal 2.5 V source, trimmable 2.4-2.6 V in GRF `VREF_CON` (reset value 2.5 V) | [TRM ch. 17] |
 | Sampling | the ADC rotates channels 1, 1, 1, 0 from the 10 ms key tick, so ch0 gets one sample every 40 ms | [AP30] |
 | NTC | not read by any firmware ADC channel (only ch0 and ch1 are used); probably wired to the charger's temperature input, i.e. hardware battery-temperature protection [?] | [AP30] + [?] |

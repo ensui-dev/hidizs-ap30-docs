@@ -174,10 +174,13 @@ Procedure for your own device: [../guides/backup.md](../guides/backup.md).
 
 ## Open questions
 
-* Physical sectors 0..63 (unreadable over USB).
-* Physical 0x1C00-0x1FFF, and whether the firmware ever writes its "reserved area" 0x1800-0x1BFF.
+* ~~Physical sectors 0..63 (unreadable over USB)~~ read by a custom test image: all empty (53 all-zero and 11
+  all-0xFF sectors) [AP30, measured with a custom test image, one unit, 2026-11-30].
+* ~~Physical 0x1C00-0x1FFF~~ all 1024 sectors erased (0xFF) [AP30, measured with a custom test image, one unit, 2026-11-30]; still open: whether the firmware ever
+  writes its "reserved area" 0x1800-0x1BFF.
 * Loader LBA 0x1F000 (block 4 of part 1).
-* The real chip type (SD-NAND vs eMMC) and whether other production runs use the eMMC footprint.
+* ~~The real chip type~~ SD protocol, standard capacity (see [../hardware/storage.md](../hardware/storage.md));
+  still open: whether other production runs use the eMMC footprint.
 * The origin of the FAT16 leftover in the hidden area.
 
 ## Sources

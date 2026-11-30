@@ -61,7 +61,7 @@ chip; *role ?* = the firmware drives the pin but what it switches on the board i
 
 | Pin | Datasheet name | Ball | Mux function used | Direction / level | Role on the AP30 | Confidence |
 |---|---|---|---|---|---|---|
-| GPIO2_5 | GPIO2_A5 | A2 | PLAYON (dedicated power-on input) | input, no pull, **high = pressed** | **Power key**; also drives the regulator enable directly and triggers the external ~8 s reset | wiring [AP30]; key location (wheel push switch) [?] |
+| GPIO2_5 | GPIO2_A5 | A2 | PLAYON (dedicated power-on input) | input, no pull, **high = pressed** | **Power key**; also drives the regulator enable directly and triggers the external ~8 s reset | wiring [AP30]; key = the wheel press [AP30, device test, 2026-11-29] |
 | GPIO2_6 | GPIO2_A6 | A1 | POWERHOLD | output, **1 = stay on**, 0 = release | **power latch**; set by the boot loader first, re-asserted by the firmware's pin setup | [AP30] |
 | GPIO2_4 | GPIO2_A4 | A3 | PWM0 (PWMB0 channel 0) | output; GPIO low when off | **backlight**, 15 kHz | [AP30] |
 | GPIO2_15 | GPIO2_B7 | A4 | GPIO | output, active-low reset | **LCD panel reset** (also JTAG0 TCK) | [AP30] |
@@ -81,7 +81,7 @@ chip; *role ?* = the firmware drives the pin but what it switches on the board i
 | GPIO1_4 | GPIO1_A4 | J1 | GPIO | output | **audio-path enable**: 1 at the first music start and in USB DAC mode, 0 on player exit and in File Transfer | role [?]: amp / analog enable (it follows both audio users) or part of the USB switch |
 | GPIO0_12 | GPIO0_B4 | C6 | GPIO | output | 0 for local playback (set again ~0.5 s after each start), 1 ~0.5 s after entering USB DAC mode | role [?]: output source select, Realtek enable/reset, or a charge-current select (its role on the Rockchip reference board) |
 | GPIO0_14 | GPIO0_B6 | A7 | GPIO | output | **USB data switch select**: 1 = USB to the RKNanoD (boot default), 0 = USB to the Realtek ALC5686 | role [?] (consistent with every use) |
-| GPIO2_8 | GPIO2_B0 | A6 | GPIO | input, pull-up | **headphone detect** (presumably 4.4 mm) | [AP30]; 4.4 mm on the Echo Mini [EM]; a 4.4 mm plug did not change it in a device test without the stock pull-up [?] |
+| GPIO2_8 | GPIO2_B0 | A6 | GPIO | input, pull-up | **headphone detect** (presumably 4.4 mm) | [AP30]; 4.4 mm on the Echo Mini [EM]; a 4.4 mm plug did not change it in device tests, with or without the stock pull-up [?] |
 | GPIO0_13 | GPIO0_B5 | B7 | GPIO | input, pull-up | **headphone detect: 3.5 mm** (1 = plug in) | [AP30]; jack confirmed by a device test, 2026-11-29 |
 | GPIO2_0 | GPIO2_A0 | B5 | GPIO | input, SoC pull disabled | **volume wheel phase A** | [AP30] |
 | GPIO2_9 | GPIO2_B1 | C5 | GPIO | input, SoC pull disabled | **volume wheel phase B** | [AP30] |
@@ -226,7 +226,7 @@ Read from the packages of an opened retail unit [AP30]; photos of each part in [
 | Part | Side, position | Marking (part code) | Package | Identification |
 |---|---|---|---|---|
 | SoC | A, upper left of centre | `Rockchip` / `RKNANOD-G` | LFBGA121 | Rockchip RKNanoD-G [AP30]; see [soc_rknanod.md](soc_rknanod.md) |
-| Storage | A, top edge | logo "TM" / `TM3F4GUAI` | 8-pad LGA, ~6×8 mm, 4 pads per long side | SD-NAND [?]; Titan Micro TM3F family by part-number match [WEB, ?]; "4G" = 4 Gbit [?]. See [storage.md](storage.md) |
+| Storage | A, top edge | logo "TM" / `TM3F4GUAI` | 8-pad LGA, ~6×8 mm, 4 pads per long side | SD-NAND (SD protocol confirmed by a device test, 2026-11-30); Titan Micro TM3F family by part-number match [WEB, ?]; "4G" = 4 Gbit [?]. See [storage.md](storage.md) |
 | (empty footprint) | A, top left | — | ~150-ball BGA site in rings (eMMC BGA-153 pattern [?]) | alternate eMMC fit, not populated |
 | RTC | A, right of the storage chip | `AnalogTek` / `AT85163S` | 8-pin MSOP | AnalogTek RTC, PCF85163-style [?]; see [rtc.md](rtc.md) |
 | RTC crystal | A, next to the RTC | `AQQT` (second line: lot/date code) | 2-pad SMD | 32.768 kHz by its position [?] |
@@ -275,7 +275,7 @@ an early Rockchip reference board; nothing calls it and those pins have other us
 | microSD | metal slot on side B, on the wheel edge | [AP30] |
 | Volume wheel | ALPS encoder in a board-edge notch, visible from both sides; orange knurled metal knob on side B; its rotor sits in a stamped metal frame marked `6M1`; a black housing with a small square window sticks out at the board edge; four slotted gold pads around it are mounting lugs [?] | [AP30] |
 | Face buttons | **8 SMD tact switches** directly on side A, matching the 8 ladder keys; the shell's D-pad, round A/B and two pill caps press on them; no button flex | [AP30] |
-| Power key | **no tact switch of its own** anywhere on the board, and nothing on any edge. Reviewers describe a press-and-hold of the volume wheel as power on/off and a short press as screen on/off, which matches the firmware's PLAYON behaviour: the ALPS encoder almost certainly contains a push switch wired to PLAYON [?] | [AP30] + [WEB] |
+| Power key | **no tact switch of its own** anywhere on the board, and nothing on any edge. Reviewers describe a press-and-hold of the volume wheel as power on/off and a short press as screen on/off, which matches the firmware's PLAYON behaviour. A device test confirmed it: pressing the wheel raises PLAYON, nothing else on the case does | [AP30] + [WEB]; [AP30, device test, 2026-11-29] |
 | Small cylinder | ~4 mm brass-topped cylinder with three holes, next to the gold jack on side B | electret microphone or buzzer [?]; the vendor spec mentions headset-mic compatibility [WEB] |
 | Gold edge strip | exposed gold strip with a via row along side A's wheel / microSD edge | shell ground contact [?] |
 

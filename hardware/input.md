@@ -63,6 +63,9 @@ The SAR-ADC is ratiometric: 10-bit codes, full scale = the 2.5 V internal refere
 
 - **Our unit agrees:** settled codes Right 0, Up 121, Left 242, Down 365-366, Select 487, Start 608-609, B 731,
   A 853-854, within 2 codes of the third-party readings. A sits only 3-4 codes above its lower edge (850) [AP30, device test with a custom image, one unit, 2026-11-29].
+- **At the moment of decision:** a scanner deciding 20 ms after the press saw Up 136-138, Left 278, Down 404,
+  Select 541, Start 661, B 824 and A 929 (Right 0): all inside their ranges, but 15-95 codes above the settled values,
+  because the code is still falling. This is a snapshot of one unit; thresholds may differ between units [AP30, measured with a custom test image, one unit, 2026-11-29].
 - **The reading ramps, it does not step:** while a key goes down, the ADC code passes through the slots of higher
   keys before it settles, 0-13 ms after leaving "released" (Right 0, A 0, Up 5, B 6, Left 8, Down 11, Select and
   Start 13 ms, sampled every 1 ms); a press shows 5-13 slot changes, counting the release [AP30, device test with a custom image, one unit, 2026-11-29]. A scanner
@@ -120,7 +123,7 @@ The long-press reset is described in [power.md](power.md#the-8-s-long-press-rese
 | Direction | `0x200` lowers the volume, `0x400` raises it; which physical direction is "up" follows from the wiring and was not tested | [AP30] |
 | Boot mask | wheel ignored for the first **3 s** after boot | [AP30] |
 | Steps | volume 0-100, one wheel step per unit (100 steps) | [AP30] + [WEB] |
-| Detents | **15 detents per turn**; each detent changes each phase once (2 steps of a ×4 decoder). The stock ×2 rule gives **one step per detent** (10 detents = 10 steps), so the 100-step volume takes about 6.7 turns. At rest the phases are mostly equal (00 or 11) | [AP30, device test with a custom image, one unit, 2026-11-29] |
+| Detents | **15 detents per turn**, no end stop (the wheel turns endlessly); each detent changes each phase once (2 steps of a ×4 decoder). The stock ×2 rule gives **one step per detent** (10 detents = 10 steps), so the 100-step volume takes about 6.7 turns. At rest the phases are mostly equal (00 or 11) | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Bounce | up to 7 extra edges on phase A in one detent (once 39 on B), as close as 2 µs apart; edge interrupts counted 3-5× the sampled edges. A decoder sampling at 10 kHz lost no step, even in fast spins, so sampling (the stock firmware samples at 5 kHz) works where raw edge counting does not | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Backlog | steps accumulate in two per-direction counters, but the UI takes one step per key-event request and the backlog is clamped to one pending step, so a fast spin loses steps (a firmware limitation) | [AP30] |
 | USB DAC mode | the RKNanoD keeps sampling the wheel, but audio then comes from the Realtek ALC5686 and the firmware has no channel to it, so the wheel does nothing | [AP30] + [WEB] |

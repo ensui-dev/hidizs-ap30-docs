@@ -109,9 +109,10 @@ The backlight timeout values are in [power_management.md](power_management.md#ba
   instead.
 * **Duty table** (6 entries, index = configuration byte +0x17): **85 / 80 / 70 / 60 / 40 / 95 %**. The UI offers
   brightness 1-5; how the five UI levels map to the six entries is not checked [?].
-* **Polarity** is not measured on the AP30. On the Snowsky Echo Mini (same code base, same PWM settings) the duty
-  value was measured to be the *off* time [EM]. If that holds here, the stock on-times are 15 / 20 / 30 / 40 / 60 /
-  5 %, and the brightest stock level is only ~60 % on [?].
+* **Polarity:** the duty value is the *off* time, measured on the AP30 as on the Snowsky Echo Mini [AP30, device
+  test with a custom image, one unit; EM]. So the stock on-times are 15 / 20 / 30 / 40 / 60 / 5 %, the brightest
+  stock level is only ~60 % on, and the 5 % entry would leave the screen dark (details:
+  [../hardware/display.md](../hardware/display.md#backlight)).
 * Off = PWM channel stopped (block clock gated when idle), pin back to GPIO output low. During boot the pin is held
   low until the boot logo is in the panel's memory, so no garbage is shown.
 

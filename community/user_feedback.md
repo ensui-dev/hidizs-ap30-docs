@@ -127,7 +127,7 @@ favourites against a list that is not reloaded on a disk change) [AP30]; FiiO fi
 | Only the power / wheel button wakes the screen | 1 | IC | |
 | Volume wheel cannot scroll menus | 1 | QA | wheel steps reach the UI as key events, so list scrolling would be a per-window key mapping [AP30 + ?] |
 | Volume wheel too small | 1 | CL | |
-| Wheel turns by accident when pressed | 1 | CI | the wheel's push switch is probably the Power key [?] |
+| Wheel turns by accident when pressed | 1 | CI | pressing the wheel is the Power key (device-tested, [hardware/input.md](../hardware/input.md)) |
 
 Wishes: customisable buttons (A = play/pause, Start/Select used in all apps) (2) [IR, EB]; pocket control with the
 screen off (2) [EB, CI2]; softer, clickier D-pad (1) [MS]; wheel scrolls lists (1) [QA].

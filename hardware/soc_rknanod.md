@@ -170,7 +170,7 @@ references `0x60090000 + 0x0C` from two routines that are never called (a second
 | HIGHRAM1 | `0x01020000-0x0105FFFF` | 256 KiB | PD_HIGH | `hdram0..7` CLKGATE3 bits 0-7, interface bit 8 | `highram1` SOFTRST2 bit 1 | core B's data RAM |
 | SYSRAM0 | `0x03000000-0x0304FFFF` | 320 KiB | PD_LOGIC | `iram0..7` CLKGATE7 bits 0-7, interface bit 8 | `sysram0` SOFTRST0 bit 12 | 10 × 32 KiB but 8 gate bits: mapping unknown |
 | SYSRAM1 | `0x03050000-0x0308FFFF` | 256 KiB | PD_LOGIC | `dram0..7` CLKGATE6 bits 0-7, interface bit 8 | `sysram1` SOFTRST0 bit 11 | |
-| PMU-SRAM | `0x03090000-0x0309FFFF` | 64 KiB | PD_PMU | `pmu_ram0/1` CLKGATE5 bits 7/8, interface bit 6 | — | "for low power sleep mode" |
+| PMU-SRAM | `0x03090000-0x0309FFFF` | 64 KiB | PD_PMU | `pmu_ram0/1` CLKGATE5 bits 7/8, interface bit 6 | — | "for low power sleep mode"; on the AP30 it keeps its contents across resets but **not across a power-off** (a real power-off drops the always-on domain too) [AP30, measured with a custom test image, one unit, 2026-11-29] |
 
 [TRM ch1.1, ch3.7, ch12.1]
 

@@ -4,8 +4,8 @@ Status: draft, 2026-11
 
 The RKNanoD has two copies of the same DesignWare-style SD/MMC host controller: **SDMMC** (4-bit pins), wired to the
 **microSD slot**, and **EMMC** (8-bit capable pins), wired to the **internal storage**. On the AP30 the internal
-storage is not a BGA eMMC but an 8-pad LGA chip marked `TM3F4GUAI`, almost certainly an **SD-NAND** (SD protocol in
-a solderable package, ~480 MiB usable); an empty eMMC BGA footprint sits next to it. The stock driver auto-detects SD
+storage is not a BGA eMMC but an 8-pad LGA chip marked `TM3F4GUAI`, an **SD-NAND** (SD protocol in a solderable
+package, 480 MiB usable; the protocol is confirmed on the device); an empty eMMC BGA footprint sits next to it. The stock driver auto-detects SD
 vs MMC, so it works with either. Data moves by CPU (interrupt-driven PIO), not DMA. The internal flash holds the
 boot loader, two firmware slots, a reserved partition and the user's FAT32 volume. This page covers the hardware;
 the byte-level flash layout is owned by
@@ -41,8 +41,8 @@ More photos: [photos.md](photos.md).
 | Item | Internal storage | microSD |
 |---|---|---|
 | Controller | EMMC, base `0x60030000`, IRQ 3 (vector 0x13) | SDMMC, base `0x60020000`, IRQ 4 (vector 0x14) |
-| Chip / medium | `TM3F4GUAI`, 8-pad LGA, SD-NAND [?] | microSD slot on board side B |
-| Protocol in use | SD (auto-detected; MMC path present) [AP30, ?] | SD 2.0: SDSC / SDHC / SDXC by protocol |
+| Chip / medium | `TM3F4GUAI`, 8-pad LGA, SD-NAND (SD protocol confirmed on the device) | microSD slot on board side B |
+| Protocol in use | SD 2.0, standard capacity, byte-addressed (auto-detected; MMC path present) [AP30, device test 2026-11-30] | SD 2.0: SDSC / SDHC / SDXC by protocol |
 | Bus width | 4-bit [?] (pins for 8 muxed) | 4-bit |
 | Clock | up to 50 MHz High Speed | up to 50 MHz High Speed |
 | Capacity | 983 040 sectors = 480 MiB | vendor: up to 256 GB; 512 GB reported working [WEB] |
@@ -84,9 +84,23 @@ More photos: [photos.md](photos.md).
 | The pin setup muxes all 8 data lines + RSTN | generic SDK code, no evidence either way | [AP30] |
 | The boot loader's flash-info answer says "Samsung eMMC" / "EMMC" | probably a default string, not a read CID | [AP30] + [?] |
 
-**Conclusion:** SD protocol, 4-bit, up to 50 MHz High Speed, block-addressed (SDHC-style) [?, high confidence, not
-proven]. Another production run might fit an eMMC in the BGA footprint, which the auto-detecting driver would also
-handle [?].
+**Confirmed on the device** [AP30, measured with a custom test image, one unit, 2026-11-30]: the chip answers the SD application command (CMD55), so it is an SD
+card, not eMMC. It reports SD physical layer 2.0, a **standard-capacity** card (CCS = 0, CSD structure 1.0), so it is
+**byte-addressed**, not block-addressed as guessed here before; 983 040 sectors = 480 MiB. Its SCR allows 1- and 4-bit
+buses, and in that test it accepted the 4-bit switch (ACMD6) and the switch to High Speed (CMD6); that shows the card
+takes the commands, not that the mode has been used for sustained transfers. Another production run might fit an
+eMMC in the BGA footprint, which the auto-detecting driver would also handle [?].
+
+**What the boot loader leaves** [AP30, measured with a custom test image, one unit, 2026-11-30]: the EMMC host in 1-bit mode, clocked from the 24 MHz crystal with
+divider 1, so the loader reads the internal chip at 24 MHz on one data line; FIFO threshold at the stock value; all
+storage clocks on.
+
+**Read rates by CPU polling** [AP30, measured with a custom test image, one unit, 2026-11-30]: a test image that moves every word by the CPU (polled PIO, core at
+48 MHz) reached about 10.6 MB/s from the internal chip (multi-block reads of 64 sectors and more; the 28 MiB FW2 slot
+in 2.7 s) and about 7.5-8.9 MB/s from a microSD card. The rate is the same at 24 and 48 MHz card clock, so the CPU
+loop is the limit: these numbers are a floor, not the chip's speed. A single-sector read took about 160-185 µs
+internally and 730-905 µs on the microSD card; at the 400 kHz identification clock a sector takes about 11-13 ms.
+DMA rates have not been measured.
 
 **Power and reset:** the stock code gates `hclk_emmc` around each access to the internal flash [AP30]. The firmware
 locks the firmware area against writes unless a software key ("NAND", 0x444E414E) is set around the updater's writes

@@ -73,7 +73,7 @@ flowchart TD
     CHG["charger IC (not identified) + NTC"]
     BAT["1200 mAh Li-po + protection PCB<br/>BAT+/-, NTC pads"]
     REG["regulators: discrete, no PMIC<br/>enable = PLAYON OR POWERHOLD OR VBUS<br/>[WEB EVK pattern, AP30 fits]"]
-    PK["Power key<br/>(wheel push switch [?])"]
+    PK["Power key<br/>(wheel press)"]
     SOC["Rockchip RKNanoD-G<br/>LFBGA121, 2× Cortex-M3<br/>24 MHz crystal"]
     USBC --> CHG
     CHG -->|"VBUS sense (GRF bit)<br/>“full” → GPIO2_3"| SOC
