@@ -76,7 +76,7 @@ chip; *role ?* = the firmware drives the pin but what it switches on the board i
 | GPIO2_13 | GPIO2_B5 | C1 | I2C1C_SCL | open-drain | **CS43198 control clock** (address 0x66, 400 kHz) | [AP30] |
 | GPIO2_12 | GPIO2_B4 | C2 | I2C1C_SDA | open-drain | **CS43198 control data** | [AP30] |
 | GPIO2_1 | GPIO2_A1 | A5 | GPIO | output, **1 = muted** | **audio mute line**: 1 on volume 0, before a stop, on USB-DAC exit; 0 shortly after playback starts and in USB DAC mode | behaviour [AP30]; which chip it mutes (DAC, amp, mute FET) [?] |
-| GPIO2_2 | GPIO2_A2 | B4 | GPIO | output | **audio power A**: 1 before the first DAC init, 0 when the player exits | role (power-rail enable) [?] |
+| GPIO2_2 | GPIO2_A2 | B4 | GPIO | output | **DAC power**: 1 before the first DAC init, 0 when the player exits; low = the CS43198 stops answering and comes back with reset values (supply switch or its RESET pin [?]) | behaviour [AP30]; DAC power [AP30, device test with a custom image, one unit, 2026-11-30] |
 | GPIO2_14 | GPIO2_B6 | B3 | GPIO | output | **audio line B**: high when idle, driven low ~0.5 s after each track start, high again on player exit (also JTAG0 TMS) | role (amp enable / shutdown, active low?) [?] |
 | GPIO1_4 | GPIO1_A4 | J1 | GPIO | output | **audio-path enable**: 1 at the first music start and in USB DAC mode, 0 on player exit and in File Transfer | role [?]: amp / analog enable (it follows both audio users) or part of the USB switch |
 | GPIO0_12 | GPIO0_B4 | C6 | GPIO | output | 0 for local playback (set again ~0.5 s after each start), 1 ~0.5 s after entering USB DAC mode | role [?]: output source select, Realtek enable/reset, or a charge-current select (its role on the Rockchip reference board) |
@@ -125,7 +125,7 @@ the wheel phases are external or inside the encoder, since the SoC pulls are dis
 |---|---|
 | Power | GPIO2_5 PLAYON (key in) · GPIO2_6 POWERHOLD (out) · VBUS (GRF) · GPIO2_3 charge full · GPIO1_0 charge ctl? |
 | Display | GPIO0_15..25 VOP i8080 · GPIO2_15 reset · GPIO2_4 PWM0 backlight |
-| Audio | GPIO1_0..3 I2S1A · GPIO2_12/13 I2C1C (DAC) · GPIO2_1 mute · GPIO2_2 / GPIO2_14 / GPIO1_4 / GPIO0_12 [roles ?] |
+| Audio | GPIO1_0..3 I2S1A · GPIO2_12/13 I2C1C (DAC) · GPIO2_1 mute · GPIO2_2 DAC power · GPIO2_14 / GPIO1_4 / GPIO0_12 [roles ?] |
 | Jacks | GPIO2_8 + GPIO0_13 headphone detect |
 | Input | SARADC ch1 ladder · GPIO2_0 / GPIO2_9 wheel |
 | Storage | EMMC GPIO0_0..10 + GPIO1_11 · SDMMC GPIO1_5..10 · GPIO0_11 card detect |
@@ -314,13 +314,13 @@ grantee codes are [2A7ZP](https://fccid.io/2A7ZP) and [2ANW4](https://fccid.io/2
 
 | Question | How it could be answered |
 |---|---|
-| What GPIO2_2, GPIO2_14, GPIO1_4 and GPIO0_12 switch, and which GPIO (if any) drives the CS43198 RESET | continuity to the DAC / amp / ALC5686 enable pins; or toggle one line at a time from a test image |
+| What GPIO2_14, GPIO1_4 and GPIO0_12 switch, and whether GPIO2_2 (which cuts the DAC) is a supply switch or its RESET line | continuity to the DAC / amp / ALC5686 enable pins; or toggle one line at a time from a test image |
 | Is GPIO0_14 the `7227`'s select pin; what does the `7227` switch (USB pair or I2S / clock lines) | continuity, power off |
 | Charger IC; is GPIO1_0 its enable or a current select; where the NTC wire goes | continuity from balls G1 / B1 and the `NTC` pad to the `DP1 165` and SOT-23 parts |
 | Which part makes the ~8 s reset; does it cut power or pull the SoC reset | scope POWERHOLD and the reset ball during a long press |
 | `TX` pad = GPIO2_16? `CLK` pad = EMMC_CLK? | see [Test pads](#test-pads) |
 | ~~Is the wheel push switch on PLAYON~~ yes (device test, 2026-11-29) | — |
-| How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, high with a plug; no tested input reacts to 4.4 mm) | continuity from the 4.4 mm jack's switch contacts |
+| How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, high with a plug; no tested input reacts to 4.4 mm, nor the CS43198's own detect input) | continuity from the 4.4 mm jack's switch contacts |
 | Identity of `A80Q` (WSP6580Q?), `705628`, `4576`, `L2AOU`, `mBJ3H`, the unmarked 8-lead part, the battery protection IC | better photos / markings lookup |
 | Display FPC pinout; are RD and TE wired | continuity with the panel unplugged |
 | Is the empty BGA footprint wired in parallel with the SD-NAND | continuity from its CLK ball to the LGA pads |

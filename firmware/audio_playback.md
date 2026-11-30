@@ -378,10 +378,17 @@ sets [AP30]. The policy: [power_management.md](power_management.md).
 
 ## Headphone jacks
 
-The firmware polls GPIO2_8 and GPIO0_13 on every main-loop pass, combines them into one state, debounces 0.5 s and
-sends message 0x25; **the player pauses** on that message. It does not tell the 3.5 mm and 4.4 mm jacks apart, and the
-DAC's own headphone detect is disabled [AP30]. Which pin is which jack is unknown on the AP30 [?] (Echo Mini:
-GPIO2_8 = 4.4 mm, GPIO0_13 = 3.5 mm [EM]).
+The firmware polls GPIO2_8 and GPIO0_13 on every main-loop pass and keeps one state: "both low" or "not both low".
+When that state changes and holds for 0.5 s it sends message 0x25, and a playing player pauses on it. It does not tell
+the 3.5 mm and 4.4 mm jacks apart, and the DAC's own headphone detect is disabled [AP30].
+
+**On the AP30 this pause never fires** [AP30, code; consistent with the measured levels; not tested on the device].
+Measured on one unit: GPIO0_13 = 3.5 mm detect (0 empty, 1 plugged), and GPIO2_8 reads 1 with no plug, with a
+3.5 mm plug and with a 4.4 mm plug. With GPIO2_8 always 1 the state is always "not both low", so pulling either plug
+changes nothing. The logic fits the Echo Mini's wiring (GPIO2_8 = 4.4 mm, GPIO0_13 = 3.5 mm [EM]), where it
+evidently came from. One message is sent about 0.5 s after boot (the tracked state starts as "unknown"); the player
+clears it before playback starts, so it has no visible effect [AP30]. See
+[known_bugs.md](known_bugs.md#playback-engine-eq-and-now-playing-screen).
 
 ## Differences between releases
 

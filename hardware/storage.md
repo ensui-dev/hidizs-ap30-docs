@@ -103,6 +103,9 @@ internally and 730-905 µs on the microSD card; at the 400 kHz identification cl
 **With DMA** [AP30, measured with a custom test image, one unit, 2026-11-30]: reading 2 MiB in 256-sector blocks (4-bit High Speed, core at 48 MHz) reached
 **19.8 MB/s** from the internal chip and **18.9 MB/s** from a microSD card, against 10.6 and 8.5 MB/s for the CPU
 copy on the same test. So the CPU, not the card, limits polled PIO at this clock; the stock firmware uses PIO.
+A model of the bus that adds a pause of about 3.0 µs (internal) and 4.1 µs (microSD) before each further block of a
+multi-block read reproduces both DMA rates to within 0.01 % [inferred from emulation: a fitted value, not a measurement
+of the cards]. The same model does not yet match the microSD PIO rate.
 
 **Power and reset:** the stock code gates `hclk_emmc` around each access to the internal flash [AP30]. The firmware
 locks the firmware area against writes unless a software key ("NAND", 0x444E414E) is set around the updater's writes

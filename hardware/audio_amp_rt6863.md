@@ -45,7 +45,7 @@ More photos: [photos.md](photos.md).
 | Output power (vendor) | 61 mW + 61 mW @ 32 Ω (3.5 mm SE), 137 mW + 137 mW @ 32 Ω (4.4 mm BAL) | [WEB] |
 | Gain | "High / Low" setting acts on the **DAC** full-scale register, not on an amplifier pin (as far as known) | [AP30]; amp gain pin [?] |
 | Headphone detect | GPIO2_8 + GPIO0_13, combined into one state | [AP30] |
-| Enable / mute | candidates GPIO2_1 (mute, 1 = muted), GPIO2_14, GPIO1_4, GPIO2_2 | behaviour [AP30], roles [?] |
+| Enable / mute | candidates GPIO2_1 (mute, 1 = muted), GPIO2_14, GPIO1_4; GPIO2_2 powers the DAC (device test), whether it also feeds the amplifier is unknown | behaviour [AP30], roles [?] |
 
 ## The RT6863
 
@@ -86,7 +86,7 @@ What the firmware does with each candidate line [AP30]; roles are inferred [?]. 
 |---|---|---|
 | GPIO2_1 (A5) | **1 = muted**: set on volume 0, before a user stop, when leaving USB DAC mode, at player exit and power-off; cleared ~0.5 s after playback starts, on any non-zero volume while playing, and in USB DAC mode | mute of the DAC, the amp or a mute FET [?]. On the Echo Mini this pin was the DAC reset [EM]; on the reference board it is the charger status pin [WEB] EVK |
 | GPIO2_14 (B3) | high before the first DAC init and when idle; driven **low ~0.5 s after each track start**; high again on player exit | amplifier enable / shutdown, active low [?] |
-| GPIO2_2 (B4) | 1 before the first DAC init; 0 when the player exits | audio power-rail enable [?] |
+| GPIO2_2 (B4) | 1 before the first DAC init; 0 when the player exits | **DAC power**: low = the CS43198 stops answering [AP30, device test with a custom image, one unit, 2026-11-30]; whether it also feeds the amplifier [?] |
 | GPIO1_4 (J1) | 1 at the first music start and when entering USB DAC mode; 0 on player exit, in File Transfer and on leaving DAC mode | amp / analog path enable (it follows both audio users) [?] or part of the USB switch |
 | GPIO0_12 (C6) | 0 for local playback (set again ~0.5 s after each start); 1 ~0.5 s after entering USB DAC mode | output source select between CS43198 and the ALC5686 [?], or a Realtek enable [?] |
 | GPIO2_8 (A6) | input, pull-up; headphone detect | one jack (4.4 mm on the Echo Mini [EM]) |
@@ -104,10 +104,10 @@ powered while the player is paused. Full behaviour: [../firmware/audio_playback.
 | Physical | two jacks on the USB edge of board side B: left gold-plated with a smaller barrel, right larger; USB-C between them | [AP30] |
 | Vendor spec | 3.5 mm single-ended + 4.4 mm balanced | [WEB] |
 | Which is which | not readable from the board; the barrel sizes suggest left = 3.5 mm, right = 4.4 mm [?] | [?] |
-| Detection | GPIO2_8 and GPIO0_13, polled every main-loop pass, **combined into one state** ("both low" vs "not both low"), 0.5 s debounce, one "headphone changed" event for either jack; the player pauses on it | [AP30] |
+| Detection | GPIO2_8 and GPIO0_13, polled every main-loop pass, **combined into one state** ("both low" vs "not both low"), 0.5 s debounce, one "headphone changed" event for either jack; the player pauses on it. Since GPIO2_8 reads 1 with or without either plug, the state never changes, so this pause never fires on the AP30 (code + measured levels; not tested on the device) | [AP30] |
 | Jack identity in firmware | none: the firmware **does not tell the jacks apart**, and the DAC's own headphone detect is disabled | [AP30] |
 | Leftover | the volume routine reads both pins and discards the result | [AP30] |
-| Polarity, pin-to-jack mapping | **3.5 mm = GPIO0_13**: 0 with the jack empty, 1 with a plug in. A 4.4 mm plug was **not found** among the inputs tried: neither GPIO2_8 nor any other GPIO0-2 input nor SAR-ADC channel 2-7 changed, both with the pins as the boot loader leaves them and with the stock pull-ups enabled (GPIO2_8 stays 1). How, or whether, the 4.4 mm jack is detected is open | [AP30, device test with a custom image, one unit, 2026-11-29]; 4.4 mm [?] |
+| Polarity, pin-to-jack mapping | **3.5 mm = GPIO0_13**: 0 with the jack empty, 1 with a plug in. A 4.4 mm plug was **not found** among the inputs tried: neither GPIO2_8 nor any other GPIO0-2 input nor SAR-ADC channel 2-7 changed, both with the pins as the boot loader leaves them and with the stock pull-ups enabled (GPIO2_8 stays 1). The CS43198's own headphone-detect input, enabled in a later test, reported "unplugged" with either jack in, so it does not see the jacks either (2026-11-30). How, or whether, the 4.4 mm jack is detected is open | [AP30, device test with a custom image, one unit, 2026-11-29]; 4.4 mm [?] |
 | Headset microphone | the vendor spec claims headset-mic compatibility; a ~4 mm cylinder near the gold jack may be a microphone or buzzer; no microphone input is used by the firmware | [WEB], [AP30], [?] |
 
 ## Output power and battery life
@@ -138,8 +138,8 @@ outputs stay live during Bluetooth playback has not been checked. Details: [blue
 |---|---|
 | RT6863 datasheet: pinout, gain pin, shutdown / mute pins, channel count | Richtek or a distributor; trace pins on the board |
 | Does the RT6863 drive both jacks, or does the CS43198's own stage drive one? What is `A80Q`? | continuity from DAC outputs and amp pins to the jack contacts |
-| Roles of GPIO2_1, GPIO2_14, GPIO2_2, GPIO1_4, GPIO0_12 | continuity; or toggle each from a test image while playing a tone |
-| How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, 1 = plugged; no GPIO input or ADC channel tried reacts to 4.4 mm, with or without pull-ups) | continuity from the 4.4 mm jack's switch contacts |
+| Roles of GPIO2_1, GPIO2_14, GPIO1_4, GPIO0_12 (GPIO2_2 = DAC power, measured) | continuity; or toggle each from a test image while playing a tone |
+| How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, 1 = plugged; no GPIO input or ADC channel tried reacts to 4.4 mm, with or without pull-ups, nor the DAC's detect input) | continuity from the 4.4 mm jack's switch contacts |
 | Where the JieLi takes its analog input; are the wired outputs muted during Bluetooth | continuity; listen on a wired headphone while streaming |
 | Real output power and noise at both gains | measurement with a load and an analyser |
 

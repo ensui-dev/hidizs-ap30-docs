@@ -44,6 +44,7 @@ More photos: [photos.md](photos.md).
 | Part | Cirrus Logic CS43198, QFN-40 | [AP30] marking |
 | Control | I2C1, pin group C: SCL GPIO2_13 (ball C1), SDA GPIO2_12 (ball C2); 400 kHz | [AP30] |
 | Address | 8-bit **0x66** = 7-bit 0x33 (ADR strap gives the low address bits 11) | [AP30] + [DS] |
+| Chip ID read on the device | 43 19 80, **revision A1**, sub-revision 06 | [AP30, device test with a custom image, one unit, 2026-11-30] |
 | Register addressing | 24-bit register numbers (3 MAP bytes) + control byte | [DS] |
 | Audio input | ASP (serial port) as **I2S slave**: SCLK = 64 fs, LRCK = fs, 32-bit slots, 24-bit data, I2S framing | [AP30] |
 | SoC side | I2S1 port A (GPIO1_0 MCLK, GPIO1_1 LRCK, GPIO1_2 SCLK, GPIO1_3 SDO), SoC = master | [AP30] |
@@ -55,7 +56,7 @@ More photos: [photos.md](photos.md).
 | Gain | high = 2 Vrms full scale; low = a register value the datasheet calls reserved | [AP30] + [DS] |
 | Volume | digital, 0.5 dB steps, 0xFF = mute; user volume 0-100 maps to ~0.6 dB per step | [AP30] + [DS] |
 | Mute line | GPIO2_1, 1 = muted (which chip it acts on is unknown) | [AP30], role [?] |
-| DAC headphone detect | **disabled**; the jacks are detected by two SoC GPIOs instead | [AP30] |
+| DAC headphone detect | **disabled**; the jacks are detected by two SoC GPIOs instead. Enabled in a test, it saw neither jack | [AP30]; test [AP30, device test with a custom image, one unit, 2026-11-30] |
 
 ## Wiring
 
@@ -102,8 +103,13 @@ flowchart LR
   from its own crystal [AP30, ?]. In USB DAC mode the firmware turns GPIO1_0 into a GPIO driven low.
 - **Reset:** no GPIO pulse on a dedicated reset line happens before the first init. The firmware raises GPIO2_14,
   GPIO2_2 and GPIO1_4 and waits 2 + 1 + 8 ms: the same waits as the Echo Mini, whose middle 1 ms is a reset pulse on
-  GPIO2_1 that the AP30 dropped [AP30 vs EM]. How RESET is driven on the AP30 is open [?]. Datasheet rule: VP first,
+  GPIO2_1 that the AP30 dropped [AP30 vs EM]. **GPIO2_2 cuts the DAC** [AP30, device test with a custom image, one unit, 2026-11-30]: with it low the CS43198 stops answering on I2C, and after it goes high again the registers hold their reset values. Driving GPIO1_4, GPIO2_14 or GPIO2_1 low does neither. Whether GPIO2_2 switches the DAC's supply or drives its RESET pin cannot be told apart this way [?]. Datasheet rule: VP first,
   release RESET last, at least 1.5 ms before the first I2C access [DS 5.2, 5.12.1].
+- **Power-up on the device** [AP30, device test with a custom image, one unit, 2026-11-30]: the boot loader leaves GPIO2_1, GPIO2_2, GPIO2_14 and GPIO1_4 as inputs
+  (they read 0), so the DAC does not answer at boot. With the stock firmware's order [AP30] (GPIO2_1 = 1, GPIO2_14 = 1,
+  2 ms, GPIO2_2 = 1, 1 ms, GPIO1_4 = 1) it answers within 20 ms. A read that worked: the 4-byte header write ending in
+  STOP, then a separate 1-byte read (tested at 100 kHz; the stock firmware runs the bus at 400 kHz). An unanswered address (NAK) left the SoC's I2C controller
+  stuck until the controller was reset, so a driver should reset it after a NAK.
 - Other control pins and their (inferred) roles: [board_ap30.md](board_ap30.md#pin-assignment-table).
 
 ## Control port (I2C)
@@ -189,7 +195,7 @@ ASP slave, 32-bit slots, crystal bias 0x02, headphone detect off, no wait for th
 
 | Step | Register = value | Meaning |
 |---|---|---|
-| 0 | GPIO2_14 = 1, GPIO2_2 = 1, GPIO1_4 = 1; waits 2 + 1 + 8 ms | audio power / enable lines up (roles [?]) |
+| 0 | GPIO2_14 = 1, GPIO2_2 = 1, GPIO1_4 = 1; waits 2 + 1 + 8 ms | audio lines up: GPIO2_2 powers the DAC (or releases its reset) [AP30, device test]; GPIO2_14 / GPIO1_4 roles [?] |
 | 1 | `0x0B0000` = 0x1E | Class H: adaptive supply (`ADPT_PWR` = 111), `HV_EN` = 1 (VP_LDO 3.0 V) |
 | 2 | `0x020052` = 0x02 | crystal bias 15 µA |
 | 3 | read `0x0F0000`; `0x0F0010` = 0xE7 | clear sticky interrupts; mask all except XTAL ready / error |
@@ -243,6 +249,11 @@ Every CS43198 register the stock firmware writes or reads, with the datasheet na
 | `0x0F0000`, `0x0F0001` | interrupt status (sticky) | read; `0x0F0000` is also written 0xFF at power-down although read-only | init, power-down |
 | `0x0F0010`, `0x0F0011` | interrupt masks | 0xE7 → 0x87, 0x07; all masked at power-down | init, power-down |
 | `0x180000` | undocumented | 0x45 | init |
+
+Values read back right after power-up, before any write [AP30, device test with a custom image, one unit, 2026-11-30]: `0x010006` = 06, `0x01000B` = 01,
+`0x020000` = FE, `0x020052` = 04, `0x080000` = 30, `0x090000` = 0A, `0x090001` / `0x090002` = 78, `0x0B0000` = 1E,
+`0x0D0000` = 04, `0x0D0001` = 00, `0x0F0000` / `0x0F0001` = 00, `0x0F0010` = FF. All match the datasheet's reset
+values except `0x090000`: 0x0A read, 0x02 documented [DS 7.5.2], so reserved bit 3 is set on this chip.
 
 ## Sample-rate handling
 
@@ -344,7 +355,7 @@ exits [AP30]. Pop avoidance at start / stop (mute line, 80 ms wait, fades) is fi
 | Feature | State on the AP30 |
 |---|---|
 | CS43198 PLL | never configured (routine without caller) [AP30] |
-| Headphone / plug detect | disabled (`0x0D0000` = 0x04) [AP30] |
+| Headphone / plug detect | disabled (`0x0D0000` = 0x04) [AP30]. Enabled in a device test with headphones attached, the status stayed "unplugged" with either jack plugged; only one plug event at enable. So the DAC's detect input sees neither jack [AP30, device test with a custom image, one unit, 2026-11-30] |
 | DSD / DoP input | unused [AP30] |
 | CLKOUT | no write enables it; the power-down register keeps its other bits set [AP30, ?] |
 | Interrupt pin | XTAL interrupts unmasked at init, but no SoC GPIO is read for them [AP30, wiring ?] |
@@ -363,7 +374,7 @@ tables. On the AP30 the I2C0A pins carry the RTC instead.
 
 | # | Question | How it could be answered |
 |---|---|---|
-| 1 | Which GPIO drives the CS43198 RESET? Roles of GPIO2_2, GPIO2_14, GPIO1_4, GPIO2_1 | continuity on the open board, or toggle one line at a time from a test image while watching I2C ACKs |
+| 1 | Is GPIO2_2 a supply switch or the CS43198 RESET line (it cuts the DAC either way, device test 2026-11-30)? Roles of GPIO2_14, GPIO1_4, GPIO2_1 | continuity on the open board |
 | 2 | `MCLK_INT` = 22.5792 MHz setting with a 24.576 MHz crystal: misconfiguration, or a different part? | enable CLKOUT (MCLK_INT / 2 on the CLKOUT pin) and measure; compare with `MCLK_INT` = 0 |
 | 3 | Is the SoC's I2S1A MCLK pin (GPIO1_0) wired to the DAC at all? | continuity GPIO1_0 → DAC pins |
 | 4 | How does the DAC cope with SCLK / LRCK from an unrelated clock domain (slips, ASRC)? | long-run sine test with an analyser; watch the ASP early / late interrupt bits in `0x0F0001` |
