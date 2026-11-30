@@ -23,6 +23,7 @@ web source. Nothing here depends on files outside it.
 | understand how the stock firmware works | [firmware/README.md](firmware/README.md) |
 | read or build the firmware image format | [formats/README.md](formats/README.md) |
 | recover a player that won't boot, back it up, or install firmware | [guides/README.md](guides/README.md) |
+| measure the board: multimeter, USB-serial, audio and other test equipment | [testing/README.md](testing/README.md) |
 | see the known firmware bugs and what users complain about | [firmware/known_bugs.md](firmware/known_bugs.md), [community/user_feedback.md](community/user_feedback.md) |
 | compare with the Snowsky Echo Mini and other projects on the same chip | [related/README.md](related/README.md) |
 | look up a term or a source | [overview/glossary.md](overview/glossary.md), [overview/sources.md](overview/sources.md) |
@@ -82,6 +83,16 @@ guides/
   backup.md                  full read-only flash backup
   installing_firmware.md     official update, downgrade, custom images
   modifying_resources.md     changing images/strings safely
+testing/
+  README.md                  index, probing rules, the hardware checks and the tools each needs
+  multimeter.md              continuity, DC and AC volts; jack switches, GPIO levels, wiring checks
+  audio_load.md              32 Ω dummy load, jack breakouts, hearing safety
+  usb_serial.md              3.3 V USB-serial adapter: loader console on the TX pad, Bluetooth link
+  usb_power_meter.md         inline USB-C meter: charge and supply current
+  audio_recording.md         recording the output: pitch per sample rate, level, track-change gaps
+  logic_analyser.md          8-channel analyser with sigrok: DAC I2C / I2S, UART decoding
+  oscilloscope.md            optional: storage clock, panel TE, the 8 s reset
+  hand_tools.md              probe tips, magnification, tack wires, ESD, opening the case
 related/
   README.md                  index
   snowsky_echo_mini.md       the sister device on the same SoC and code base; its firmware history

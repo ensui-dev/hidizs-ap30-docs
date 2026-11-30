@@ -23,6 +23,7 @@ const sections: { dir: string; title: string }[] = [
   { dir: 'firmware', title: 'Firmware' },
   { dir: 'formats', title: 'Formats' },
   { dir: 'guides', title: 'Guides' },
+  { dir: 'testing', title: 'Test equipment' },
   { dir: 'related', title: 'Related' },
   { dir: 'community', title: 'Community' },
 ]
@@ -138,6 +139,7 @@ export default defineConfig({
       { text: 'Photos', link: '/hardware/photos' },
       { text: 'Firmware', link: '/firmware/' },
       { text: 'Guides', link: '/guides/' },
+      { text: 'Testing', link: '/testing/' },
       { text: 'Contribute', link: '/CONTRIBUTING' },
     ],
     sidebar: sidebar(),
