@@ -60,7 +60,7 @@ Without callouts: [side-a.jpg](../images/board/side-a.jpg).
 | 5 | microSD slot | 14 | USB-C receptacle |
 | 6 | `L2AOU` and a `K2N` | 15 | gold-plated headphone jack |
 | 7 | battery wires `BAT+` / `BAT-` / `NTC` | 16 | larger headphone jack |
-| 8 | battery path: `D00HAV`, `SL`, `AFCP` | 17 | small brass cylinder (microphone or buzzer [?]) |
+| 8 | battery path: `D00HAV`, `SL`, `AFCP` | 17 | small brass cylinder (most likely an electret microphone [?]) |
 | 9 | `CLK` / `G` test pads | | |
 
 The large outlined area in the middle holds only traces and test pads. Without callouts:

@@ -340,7 +340,10 @@ The rate changes only at a track start (the chain is rebuilt anyway) [AP30]:
 3. The CRU divider and the I2S clock register are rewritten while I2S1 is held in reset [AP30].
 
 The PLL tables are identical to the Echo Mini's, where some entries (11.025 / 22.05 kHz, 64 kHz, 176.4 kHz) were
-measured off-frequency or not locking [EM]. Whether those rates play at the right speed on the AP30 is untested [?].
+measured off-frequency or not locking [EM]. On the AP30, a test image using the same settings measured 44.1, 48,
+88.2, 96 and 192 kHz exact and **176.4 kHz 0.68 % fast** (about 12 cents sharp) [AP30, device test with a custom
+image, one unit, 2026-11-30]; stock playback at 176.4 kHz is very likely sharp by the same amount. 11.025 / 22.05,
+64 and 128 kHz are untested [?].
 The clock table: [../hardware/soc_peripherals.md](../hardware/soc_peripherals.md).
 
 ## DSD
@@ -405,13 +408,16 @@ back the core-B decoders and the new limits are plausible ways that fix was made
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [pitch per sample rate](../testing/audio_recording.md#pitch-per-sample-rate), [gaps at track changes](../testing/audio_recording.md#gaps-at-track-changes), [output level](../testing/audio_recording.md#output-level).
+
 - The real gap per format on a device (record the output across an album; split fixed costs from storage costs).
 - V1.8.3: the early title switch, the elapsed time after a seek in a gaplessly entered track, and the end-of-track fade
   on MP3 (device checks) [?].
 - Whether a natural track start after a boundary gets a fade-in (the fade-flag reset path is unclear) [?].
-- Pin roles: GPIO2_1, GPIO2_2, GPIO2_14, GPIO1_4, GPIO0_12 (mute, power, amplifier, source switch) [?].
+- Pin role of GPIO2_14 [?] (GPIO2_1 = mute, GPIO2_2 = DAC power, GPIO1_4 = amplifier enable, GPIO0_12 = source
+  switch: measured, [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md)).
 - What output level the "low" gain setting really gives (reserved code) [?].
-- Do 11.025 / 22.05 / 64 / 128 / 176.4 kHz play at the right speed on the AP30? [?]
+- Do 11.025 / 22.05 / 64 / 128 kHz play at the right speed on the AP30? [?] (176.4 kHz: 0.68 % fast, measured.)
 - Does the custom EQ really stay off for hi-res files in V1.7.8 (audible check)? [?]
 - Which detect pin belongs to which jack [?].
 

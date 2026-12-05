@@ -171,7 +171,7 @@ the table [AP30]:
 | 11 025 / 22 050 | 28.224 | 5.6448 | 512 / 256 | ÷8 / ÷4 | Echo Mini: PLL does not lock (VCO 141 MHz) [EM] |
 | 44 100 | 56.448 | 11.2896 | 256 | ÷4 | |
 | 88 200 | 56.448 | 11.2896 | 128 | ÷2 | |
-| 176 400 | 112.896 | 22.5792 | 128 | ÷2 | Echo Mini: −0.28 % [EM] |
+| 176 400 | 112.896 | 22.5792 | 128 | ÷2 | **AP30: +0.68 % fast** (177 606 Hz, about 12 cents sharp) [AP30, device test with a custom image, one unit, 2026-11-30]; the table's own target value for this entry disagrees with its dividers, so the entry looks miscalculated [?]. Echo Mini: −0.28 % [EM] |
 | 12 000 / 24 000 | 30.72 | 6.144 | 512 / 256 | ÷8 / ÷4 | |
 | 48 000 | 61.44 | 12.288 | 256 | ÷4 | |
 | 96 000 | 122.88 | 24.576 | 256 | ÷4 | divider inconsistent with 88.2 k (a firmware bug, see [../firmware/known_bugs.md](../firmware/known_bugs.md)) |
@@ -179,6 +179,11 @@ the table [AP30]:
 
 The AP30's PLL table equals the Echo Mini's, so the Echo Mini's device measurements (usable VCO range about
 184-369 MHz) very likely apply [AP30 vs EM, ?].
+
+**Measured on the AP30** [AP30, device test with a custom image, one unit, 2026-11-30]: with the stock settings, 44.1, 48, 88.2, 96 and 192 kHz run exactly at
+their rate (within ±15 ppm; the frame rate was timed against a timer on the same crystal), and 176.4 kHz runs at
+177 606 Hz, 0.68 % fast. The stock firmware uses the same table entry, so stock playback of 176.4 kHz files is very
+likely sharp by the same amount [inferred]. 8-32, 11.025 / 22.05, 64 and 128 kHz are not measured yet.
 
 ### DMA
 
@@ -372,6 +377,8 @@ tables. On the AP30 the I2C0A pins carry the RTC instead.
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [MCLK to the DAC](../testing/multimeter.md#mclk-to-the-dac), [pitch per sample rate](../testing/audio_recording.md#pitch-per-sample-rate), [DAC traffic in USB DAC mode](../testing/logic_analyser.md#dac-traffic-in-usb-dac-mode).
+
 | # | Question | How it could be answered |
 |---|---|---|
 | 1 | Is GPIO2_2 a supply switch or the CS43198 RESET line (it cuts the DAC either way, device test 2026-11-30)? Roles of GPIO2_14, GPIO1_4, GPIO2_1 | continuity on the open board |
@@ -379,7 +386,7 @@ tables. On the AP30 the I2C0A pins carry the RTC instead.
 | 3 | Is the SoC's I2S1A MCLK pin (GPIO1_0) wired to the DAC at all? | continuity GPIO1_0 → DAC pins |
 | 4 | How does the DAC cope with SCLK / LRCK from an unrelated clock domain (slips, ASRC)? | long-run sine test with an analyser; watch the ASP early / late interrupt bits in `0x0F0001` |
 | 5 | What level does the reserved "low gain" value 0x10 produce? | measure full-scale output at both gains; compare with 0x20 |
-| 6 | Do 11.025 / 22.05 / 64 / 128 / 176.4 kHz files play at the right speed? (Echo Mini measured failures) | 1 kHz test tones, measure the output frequency |
+| 6 | Do 11.025 / 22.05 / 64 / 128 kHz files play at the right speed? (Echo Mini measured failures; 176.4 kHz measured +0.68 % fast on the AP30; 44.1 / 48 / 88.2 / 96 / 192 kHz exact) | 1 kHz test tones, measure the output frequency |
 | 7 | Is 64 kHz additionally mis-clocked by the ÷2 I2S divider? | same test; read I2S1's clock register while playing |
 | 8 | Is the DAC's interrupt pin wired to the SoC? | continuity |
 

@@ -157,8 +157,11 @@ Settings [124]
 Notes [AP30 unless tagged]:
 
 * **Recording Settings** and **Radio** come from the SDK's menu sheet. The AP30 has no recorder and no FM tuner
-  (their task slots are empty), so these nodes are not reachable from the normal UI [AP30 task table; reachability
-  from the Settings root not traced, [?]].
+  (their task slots are empty), so these nodes are not reachable from the normal UI [AP30 task table]. Both
+  are **unreachable** [AP30, code check]: they sit in the Settings root list, which is never opened (every entry
+  point opens one of its submenus directly); the record menu strings and the recording commands are never used, no
+  microphone register is written, and the code paths that would switch to the radio task never trigger (its task
+  slot is empty).
 * The **Filter** values go to the CS43198's filter register (0x090000); **Gain Adjustment** goes to register
   0x080000 (see [hardware/audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md)). The low-gain value is one the
   DAC data sheet marks reserved (see [known_bugs.md](known_bugs.md)).
@@ -333,7 +336,6 @@ Only the UI-level bugs are listed here; full descriptions with triggers and work
 
 * Offsets of the EQ, play order, repeat, scan, filter and gain fields in the configuration block.
 * Meaning of +0x16 (the {80, 100} gate), +0x2a and +0x2c.
-* Whether the Recording Settings and Radio nodes can be reached at all.
 * Why the language list appears twice (first-boot language picker? [?]).
 * Mapping of the 5 brightness levels to the 6-entry duty table.
 * Who writes the `FWUP` tag.

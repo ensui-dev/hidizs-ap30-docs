@@ -34,7 +34,7 @@ Tags: as in [README.md](README.md).
 
 | Question | Known so far | Status |
 |---|---|---|
-| Do 11.025 / 22.05 / 64 / 128 / 176.4 kHz files play at the right speed? | the Echo Mini (same code base) measured failures at some of these rates [EM]; the AP30's clock tables are identical [AP30] | open |
+| Do 11.025 / 22.05 / 64 / 128 kHz files play at the right speed? | the Echo Mini (same code base) measured failures at some of these rates [EM]; the AP30's clock tables are identical [AP30]. A test image measured 44.1 / 48 / 88.2 / 96 / 192 kHz exact and 176.4 kHz 0.68 % fast [measured] | open for the remaining rates; a stock recording confirms the 176.4 kHz error |
 | Is 64 kHz additionally mis-clocked? | a ÷2 divider in the I2S setup is suspected [AP30, ?] | open |
 | Level at "low" gain | a register value the DAC datasheet calls reserved [AP30 + DS] | open |
 | Gap and fade at track changes | V1.7.8 fades each track out over ~250 ms and leaves a gap (estimated ~100-280 ms) [AP30, code]; V1.8.3 is gapless for FLAC → FLAC with the same format [AP30, device] | open: measure |

@@ -45,7 +45,7 @@ More photos: [photos.md](photos.md).
 | Output power (vendor) | 61 mW + 61 mW @ 32 Ω (3.5 mm SE), 137 mW + 137 mW @ 32 Ω (4.4 mm BAL) | [WEB] |
 | Gain | "High / Low" setting acts on the **DAC** full-scale register, not on an amplifier pin (as far as known) | [AP30]; amp gain pin [?] |
 | Headphone detect | GPIO2_8 + GPIO0_13, combined into one state | [AP30] |
-| Enable / mute | candidates GPIO2_1 (mute, 1 = muted), GPIO2_14, GPIO1_4; GPIO2_2 powers the DAC (device test), whether it also feeds the amplifier is unknown | behaviour [AP30], roles [?] |
+| Enable / mute | GPIO1_4 = amplifier enable (1 = on), GPIO2_1 = mute (1 = muted), GPIO0_12 = source switch (1 = away from the RKNanoD path), GPIO2_2 = DAC power; GPIO2_14 no audible effect | behaviour [AP30]; roles [AP30, device test with a custom image, one unit, 2026-11-30] |
 
 ## The RT6863
 
@@ -79,16 +79,16 @@ have not been traced on the board [?].
 
 ## Control and detect lines
 
-What the firmware does with each candidate line [AP30]; roles are inferred [?]. Full pin table:
+What the firmware does with each line [AP30], and what a test image measured by switching each line while a tone played [AP30, device test with a custom image, one unit, 2026-11-30]. The CS43198 kept answering on I2C in every case. Full pin table:
 [board_ap30.md](board_ap30.md#pin-assignment-table).
 
 | Pin (ball) | Behaviour | Candidate role |
 |---|---|---|
-| GPIO2_1 (A5) | **1 = muted**: set on volume 0, before a user stop, when leaving USB DAC mode, at player exit and power-off; cleared ~0.5 s after playback starts, on any non-zero volume while playing, and in USB DAC mode | mute of the DAC, the amp or a mute FET [?]. On the Echo Mini this pin was the DAC reset [EM]; on the reference board it is the charger status pin [WEB] EVK |
-| GPIO2_14 (B3) | high before the first DAC init and when idle; driven **low ~0.5 s after each track start**; high again on player exit | amplifier enable / shutdown, active low [?] |
+| GPIO2_1 (A5) | **1 = muted**: set on volume 0, before a user stop, when leaving USB DAC mode, at player exit and power-off; cleared ~0.5 s after playback starts, on any non-zero volume while playing, and in USB DAC mode | **mute: 1 silences the output** [measured]; which part it acts on (DAC, amp or a mute FET) [?]. On the Echo Mini this pin was the DAC reset [EM]; on the reference board it is the charger status pin [WEB] EVK |
+| GPIO2_14 (B3) | high before the first DAC init and when idle; driven **low ~0.5 s after each track start**; high again on player exit | switching it high while playing has **no audible effect** [measured]; role open [?] |
 | GPIO2_2 (B4) | 1 before the first DAC init; 0 when the player exits | **DAC power**: low = the CS43198 stops answering [AP30, device test with a custom image, one unit, 2026-11-30]; whether it also feeds the amplifier [?] |
-| GPIO1_4 (J1) | 1 at the first music start and when entering USB DAC mode; 0 on player exit, in File Transfer and on leaving DAC mode | amp / analog path enable (it follows both audio users) [?] or part of the USB switch |
-| GPIO0_12 (C6) | 0 for local playback (set again ~0.5 s after each start); 1 ~0.5 s after entering USB DAC mode | output source select between CS43198 and the ALC5686 [?], or a Realtek enable [?] |
+| GPIO1_4 (J1) | 1 at the first music start and when entering USB DAC mode; 0 on player exit, in File Transfer and on leaving DAC mode | **amplifier enable, active high**: 0 while playing silences the output [measured] |
+| GPIO0_12 (C6) | 0 for local playback (set again ~0.5 s after each start); 1 ~0.5 s after entering USB DAC mode | **output source switch**: 1 while playing silences the RKNanoD / CS43198 path [measured], fitting the hand-over to the ALC5686 in USB DAC mode; which part switches [?] |
 | GPIO2_8 (A6) | input, pull-up; headphone detect | one jack (4.4 mm on the Echo Mini [EM]) |
 | GPIO0_13 (B7) | input, pull-up; headphone detect | the other jack (3.5 mm on the Echo Mini [EM]) |
 
@@ -106,9 +106,10 @@ powered while the player is paused. Full behaviour: [../firmware/audio_playback.
 | Which is which | not readable from the board; the barrel sizes suggest left = 3.5 mm, right = 4.4 mm [?] | [?] |
 | Detection | GPIO2_8 and GPIO0_13, polled every main-loop pass, **combined into one state** ("both low" vs "not both low"), 0.5 s debounce, one "headphone changed" event for either jack; the player pauses on it. Since GPIO2_8 reads 1 with or without either plug, the state never changes, so this pause never fires on the AP30 (code + measured levels; not tested on the device) | [AP30] |
 | Jack identity in firmware | none: the firmware **does not tell the jacks apart**, and the DAC's own headphone detect is disabled | [AP30] |
+| Both outputs live | **both jacks play at the same time**: a tone plays on the 4.4 mm jack alone and on both at once; nothing switches between them. The firmware has no single-ended / balanced setting either; the only output-stage choice is Gain (DAC register `0x080000`) | [AP30, device test with a custom image, one unit, 2026-11-30]; firmware [AP30] |
 | Leftover | the volume routine reads both pins and discards the result | [AP30] |
 | Polarity, pin-to-jack mapping | **3.5 mm = GPIO0_13**: 0 with the jack empty, 1 with a plug in. A 4.4 mm plug was **not found** among the inputs tried: neither GPIO2_8 nor any other GPIO0-2 input nor SAR-ADC channel 2-7 changed, both with the pins as the boot loader leaves them and with the stock pull-ups enabled (GPIO2_8 stays 1). The CS43198's own headphone-detect input, enabled in a later test, reported "unplugged" with either jack in, so it does not see the jacks either (2026-11-30). How, or whether, the 4.4 mm jack is detected is open | [AP30, device test with a custom image, one unit, 2026-11-29]; 4.4 mm [?] |
-| Headset microphone | the vendor spec claims headset-mic compatibility; a ~4 mm cylinder near the gold jack may be a microphone or buzzer; no microphone input is used by the firmware | [WEB], [AP30], [?] |
+| Headset microphone | the vendor spec claims headset-mic compatibility; the small cylinder near the gold jack (≈ 3.2 mm across) is most likely an electret microphone capsule wired to the Realtek USB-audio chip (see [board_ap30.md](board_ap30.md)); the RKNanoD firmware has no reachable recording or microphone path (code check) | [WEB], [AP30], [?] |
 
 ## Output power and battery life
 
@@ -134,11 +135,13 @@ outputs stay live during Bluetooth playback has not been checked. Details: [blue
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [output level](../testing/multimeter.md#output-level-ac-volts), [jack detect switches](../testing/multimeter.md#jack-detect-switches), [dummy load](../testing/audio_load.md).
+
 | Question | How it could be answered |
 |---|---|
 | RT6863 datasheet: pinout, gain pin, shutdown / mute pins, channel count | Richtek or a distributor; trace pins on the board |
 | Does the RT6863 drive both jacks, or does the CS43198's own stage drive one? What is `A80Q`? | continuity from DAC outputs and amp pins to the jack contacts |
-| Roles of GPIO2_1, GPIO2_14, GPIO1_4, GPIO0_12 (GPIO2_2 = DAC power, measured) | continuity; or toggle each from a test image while playing a tone |
+| Role of GPIO2_14 (GPIO1_4, GPIO2_1, GPIO0_12 and GPIO2_2 are measured); which parts GPIO2_1 and GPIO0_12 act on | continuity; or toggle each from a test image while playing a tone |
 | How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, 1 = plugged; no GPIO input or ADC channel tried reacts to 4.4 mm, with or without pull-ups, nor the DAC's detect input) | continuity from the 4.4 mm jack's switch contacts |
 | Where the JieLi takes its analog input; are the wired outputs muted during Bluetooth | continuity; listen on a wired headphone while streaming |
 | Real output power and noise at both gains | measurement with a load and an analyser |

@@ -167,6 +167,8 @@ and the boot loader in [../firmware/boot_loader.md](../firmware/boot_loader.md).
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [the full check list](../testing/README.md#the-checks-and-the-tools-they-need).
+
 - No schematic exists publicly; every board-level role marked [?] comes from firmware behaviour or part markings.
   The biggest gaps: which GPIO resets the CS43198, what GPIO2_2 / GPIO2_14 / GPIO1_4 / GPIO0_12 switch, the charger
   IC, the source of the ~8 s reset, where the JieLi takes its audio, and what the `TX` / `CLK` test pads connect to.

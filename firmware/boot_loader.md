@@ -377,6 +377,8 @@ that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30]
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [the boot loader console](../testing/usb_serial.md#the-boot-loader-console).
+
 * Roles of stage A/B (identical, 2 KiB, stack 0x03002000) [?].
 * The common init routine at 0x030006c0 in detail.
 * The full Rockusb command set of loader 4.16 and what the DEVICE_RESET sub-codes do on this loader.

@@ -128,12 +128,12 @@ Entering USB DAC mode, in this order [AP30]:
 | Step | Pin | Value | Meaning (role [?] unless noted) |
 |---|---|---|---|
 | 1 | — | DAC-mode flag set | firmware state |
-| 2 | GPIO1_4 | 1 | audio-path enable (also set by local playback) |
+| 2 | GPIO1_4 | 1 | amplifier enable [measured, test image, 2026-11-30] (also set by local playback): the headphone amp serves DAC mode too |
 | 3 | GPIO0_14 | 0 | USB data lines to the Realtek |
 | 4 | GPIO2_1 | 0 | unmute |
 | 5 | GPIO1_0 | switched from I2S1A MCLK to GPIO, driven low; "suppress charging" flag set, so it is not raised and "full" is never reported | charge control [?] |
 | 6 | — | the RKNanoD's own USB stack is **not** started | |
-| 7 | GPIO0_12 | 1, 0.5 s later | Realtek enable / reset, output source select, or charge-current select [?] |
+| 7 | GPIO0_12 | 1, 0.5 s later | output source switch: 1 takes the RKNanoD / CS43198 path off the output [measured, test image, 2026-11-30], presumably handing it to the ALC5686 [?] |
 
 Leaving DAC mode reverses it: GPIO1_4 = 0, GPIO0_14 = 1, GPIO2_1 = 1, GPIO0_12 = 0, then GPIO1_0 = 1 if VBUS is
 still present (charging back on); the key-timer interrupt is re-registered [AP30].
@@ -192,10 +192,12 @@ it. On the AP30 it needs GPIO0_14 = 1 (switch to the RKNanoD) and a USB-C breako
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [DAC traffic in USB DAC mode](../testing/logic_analyser.md#dac-traffic-in-usb-dac-mode), [supply current per mode](../testing/usb_power_meter.md).
+
 | Question | How it could be answered |
 |---|---|
 | `7227` wiring: is GPIO0_14 its select; does it switch the USB pair or I2S / clock lines? | continuity from its pins to USB-C D+/D-, the ALC5686, the SoC USB balls and GPIO0_14 (ball A7) |
-| What GPIO1_4 and GPIO0_12 really enable | continuity to the DAC / amp supply enables and the ALC5686 reset pin |
+| Which parts GPIO1_4 (amplifier enable) and GPIO0_12 (source switch) act on | continuity to the DAC / amp supply enables and the ALC5686 reset pin |
 | Who configures the CS43198 in DAC mode; how the ALC5686 reaches the output | logic analyser on the DAC's I2C and I2S pins in DAC mode |
 | ALC5686 descriptors: rates, HID usages, volume control | `lsusb -v -d 0bda:4a35`, ALSA capture |
 | Why charging is off in DAC mode | measure VBUS current in DAC mode |

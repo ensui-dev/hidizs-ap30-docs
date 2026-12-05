@@ -211,6 +211,8 @@ reset [AP30]. The boot loader and firmware use its low half as a boot-mode marke
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [charge current](../testing/usb_power_meter.md), [the 8 s reset](../testing/oscilloscope.md#the-8-s-reset).
+
 | Question | How it could be answered |
 |---|---|
 | Charger IC, its charge current; is GPIO1_0 its enable or a current select? | continuity from balls G1 / B1 to the `DP1 165` / SOT-23 parts; USB power meter with and without DAC mode |

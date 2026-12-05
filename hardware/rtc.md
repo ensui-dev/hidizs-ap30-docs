@@ -75,6 +75,8 @@ next boot; a lost-power RTC (VL set) with plausible values is not detected; year
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [RTC wiring](../testing/multimeter.md#rtc-wiring).
+
 | Question | How it could be answered |
 |---|---|
 | Is the AT85163S register-compatible with the PCF85163 in every detail (timer, CLKOUT default, VL behaviour)? | read all 16 registers over I2C and compare with the NXP datasheet |

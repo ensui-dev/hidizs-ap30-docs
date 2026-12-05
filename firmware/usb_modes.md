@@ -158,12 +158,12 @@ Realtek ALC5686 and gets out of the audio path [AP30; pin roles from code only, 
 | Step | Pin / action | Value | Role |
 |---|---|---|---|
 | 1 | DAC-mode flag | set | |
-| 2 | GPIO1_4 | 1 | audio-path enable [?] (it also goes high when local playback starts, so DAC/amp power is more likely than a USB switch) |
+| 2 | GPIO1_4 | 1 | amplifier enable [measured, test image, 2026-11-30]; it also goes high when local playback starts |
 | 3 | **GPIO0_14** | **0** | USB data switch → Realtek [?] |
 | 4 | GPIO2_1 | 0 | CS43198 mute line released |
 | 5 | GPIO1_0 | held low, "suppress charging" flag set | charge control [?] (also the I2S1A clock pin) |
 | 6 | RKNanoD USB stack | **not started** | |
-| 7 | GPIO0_12 | 1, 0.5 s later | Realtek enable / reset [?] |
+| 7 | GPIO0_12 | 1, 0.5 s later | output source switch away from the RKNanoD path [measured, test image, 2026-11-30], presumably to the ALC5686 [?] |
 
 **Exit** reverses it: GPIO1_4 = 0, GPIO0_14 = 1, GPIO2_1 = 1, GPIO0_12 = 0; then GPIO1_0 = 1 if USB power is still
 present (charging back on), and the key timer interrupt is re-registered [AP30].
@@ -221,7 +221,9 @@ Full entries in [known_bugs.md](known_bugs.md#usb):
 
 ## Open questions
 
-* Is GPIO0_14 really the select line of the `7227` switch; what do GPIO1_4 and GPIO0_12 enable?
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [DAC traffic in USB DAC mode](../testing/logic_analyser.md#dac-traffic-in-usb-dac-mode).
+
+* Is GPIO0_14 really the select line of the `7227` switch; which parts do GPIO1_4 (amplifier enable) and GPIO0_12 (source switch) act on?
 * Who configures the CS43198 in DAC mode, and how does the ALC5686 reach it?
 * ALC5686 capabilities (rates, HID usages, volume control).
 * Why charging is off in DAC mode.

@@ -202,6 +202,8 @@ End = 983 040 sectors (480 MiB); the loader sees 974 848 sectors (= 983 040 − 
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [`CLK` pad](../testing/oscilloscope.md#storage-clock-on-the-clk-pad).
+
 | Question | How it could be answered |
 |---|---|
 | ~~Internal chip protocol~~ SD 2.0, standard capacity (device test, 2026-11-30). Still open: the vendor (the part-number match is not proof) | a vendor datasheet matching the chip's identification data |

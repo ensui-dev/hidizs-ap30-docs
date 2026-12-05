@@ -184,6 +184,8 @@ a paired-device list of 0x26-byte entries (6-byte address + 32-byte UTF-8 name) 
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [capturing the Bluetooth link](../testing/usb_serial.md#capturing-the-bluetooth-link), [`TX` pad wiring](../testing/multimeter.md#tx-pad-to-the-bluetooth-chip).
+
 | Question | How it could be answered |
 |---|---|
 | JieLi part number and capabilities (sink, AAC) | confirm AC6956C4 (`-56C4`); read the chip ID over its programming interface if found |

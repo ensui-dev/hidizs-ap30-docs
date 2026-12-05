@@ -286,6 +286,8 @@ with DUTY = off time (measured). Same VOP, same PWM block, same GPIO2_15 reset l
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [panel TE pin](../testing/oscilloscope.md#panel-te-pin).
+
 | # | Question | How it could be answered |
 |---|---|---|
 | 1 | Exact controller part (JD9853?) | compare the init table with a JD9853 datasheet; read the ID (0x04 / 0xDA-0xDC) with a bit-banged RD once the RD pin is known |

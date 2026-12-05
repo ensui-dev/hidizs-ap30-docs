@@ -75,11 +75,11 @@ chip; *role ?* = the firmware drives the pin but what it switches on the board i
 | GPIO1_3 | GPIO1_A3 | J2 | I2S1A_SDO | output | **I2S data** to the CS43198 | [AP30] |
 | GPIO2_13 | GPIO2_B5 | C1 | I2C1C_SCL | open-drain | **CS43198 control clock** (address 0x66, 400 kHz) | [AP30] |
 | GPIO2_12 | GPIO2_B4 | C2 | I2C1C_SDA | open-drain | **CS43198 control data** | [AP30] |
-| GPIO2_1 | GPIO2_A1 | A5 | GPIO | output, **1 = muted** | **audio mute line**: 1 on volume 0, before a stop, on USB-DAC exit; 0 shortly after playback starts and in USB DAC mode | behaviour [AP30]; which chip it mutes (DAC, amp, mute FET) [?] |
+| GPIO2_1 | GPIO2_A1 | A5 | GPIO | output, **1 = muted** | **audio mute line**: 1 on volume 0, before a stop, on USB-DAC exit; 0 shortly after playback starts and in USB DAC mode | behaviour [AP30]; 1 silences the output [AP30, device test with a custom image, one unit, 2026-11-30]; which chip it mutes (DAC, amp, mute FET) [?] |
 | GPIO2_2 | GPIO2_A2 | B4 | GPIO | output | **DAC power**: 1 before the first DAC init, 0 when the player exits; low = the CS43198 stops answering and comes back with reset values (supply switch or its RESET pin [?]) | behaviour [AP30]; DAC power [AP30, device test with a custom image, one unit, 2026-11-30] |
-| GPIO2_14 | GPIO2_B6 | B3 | GPIO | output | **audio line B**: high when idle, driven low ~0.5 s after each track start, high again on player exit (also JTAG0 TMS) | role (amp enable / shutdown, active low?) [?] |
-| GPIO1_4 | GPIO1_A4 | J1 | GPIO | output | **audio-path enable**: 1 at the first music start and in USB DAC mode, 0 on player exit and in File Transfer | role [?]: amp / analog enable (it follows both audio users) or part of the USB switch |
-| GPIO0_12 | GPIO0_B4 | C6 | GPIO | output | 0 for local playback (set again ~0.5 s after each start), 1 ~0.5 s after entering USB DAC mode | role [?]: output source select, Realtek enable/reset, or a charge-current select (its role on the Rockchip reference board) |
+| GPIO2_14 | GPIO2_B6 | B3 | GPIO | output | **audio line B**: high when idle, driven low ~0.5 s after each track start, high again on player exit (also JTAG0 TMS) | high while playing has no audible effect [AP30, device test with a custom image, one unit, 2026-11-30]; role [?] |
+| GPIO1_4 | GPIO1_A4 | J1 | GPIO | output | **amplifier enable**, active high: 1 at the first music start and in USB DAC mode, 0 on player exit and in File Transfer | behaviour [AP30]; 0 silences the output [AP30, device test with a custom image, one unit, 2026-11-30] |
+| GPIO0_12 | GPIO0_B4 | C6 | GPIO | output | **output source switch**: 0 for local playback (set again ~0.5 s after each start), 1 ~0.5 s after entering USB DAC mode | behaviour [AP30]; 1 silences the RKNanoD / CS43198 path [AP30, device test with a custom image, one unit, 2026-11-30]; which part switches [?] |
 | GPIO0_14 | GPIO0_B6 | A7 | GPIO | output | **USB data switch select**: 1 = USB to the RKNanoD (boot default), 0 = USB to the Realtek ALC5686 | role [?] (consistent with every use) |
 | GPIO2_8 | GPIO2_B0 | A6 | GPIO | input, pull-up | **headphone detect** (presumably 4.4 mm) | [AP30]; 4.4 mm on the Echo Mini [EM]; a 4.4 mm plug did not change it in device tests, with or without the stock pull-up [?] |
 | GPIO0_13 | GPIO0_B5 | B7 | GPIO | input, pull-up | **headphone detect: 3.5 mm** (1 = plug in) | [AP30]; jack confirmed by a device test, 2026-11-29 |
@@ -125,7 +125,7 @@ the wheel phases are external or inside the encoder, since the SoC pulls are dis
 |---|---|
 | Power | GPIO2_5 PLAYON (key in) · GPIO2_6 POWERHOLD (out) · VBUS (GRF) · GPIO2_3 charge full · GPIO1_0 charge ctl? |
 | Display | GPIO0_15..25 VOP i8080 · GPIO2_15 reset · GPIO2_4 PWM0 backlight |
-| Audio | GPIO1_0..3 I2S1A · GPIO2_12/13 I2C1C (DAC) · GPIO2_1 mute · GPIO2_2 DAC power · GPIO2_14 / GPIO1_4 / GPIO0_12 [roles ?] |
+| Audio | GPIO1_0..3 I2S1A · GPIO2_12/13 I2C1C (DAC) · GPIO2_1 mute · GPIO2_2 DAC power · GPIO1_4 amp enable · GPIO0_12 source switch · GPIO2_14 [role ?] |
 | Jacks | GPIO2_8 + GPIO0_13 headphone detect |
 | Input | SARADC ch1 ladder · GPIO2_0 / GPIO2_9 wheel |
 | Storage | EMMC GPIO0_0..10 + GPIO1_11 · SDMMC GPIO1_5..10 · GPIO0_11 card detect |
@@ -249,7 +249,7 @@ Read from the packages of an opened retail unit [AP30]; photos of each part in [
 | Unknown | B, next to USB-C | `mBJ3H` | SOT-23-6 | ESD array or USB switch [?] |
 | Unknown | B, below the encoder frame | `L2AOU` | DFN | not identified |
 | Unknown | A, below the encoder | unmarked | 8 gull-wing leads, thick body | not identified (I2C device? only because of the pad silk next to it) [?] |
-| Small parts | both | `K2N`, `3T` (SOT-23), `4J` (SC-70), many `88` (SOD-523) | | small transistors / ESD diodes [?] |
+| Small parts | both | `K2N`, `3T` (SOT-23), `4J` (SC-70), many `88` (SOD-523) | | small transistors / ESD diodes [?]; the `88` group by the round capsule looks like a microphone input network [?] |
 | Bluetooth | B, top edge (top-left in the jacks-at-bottom view) | JL logo / `…-56C4` (the part before the dash is a serial number) | QFN-32 (one side has a gap of about two leads) | JieLi Bluetooth SoC [AP30]; JieLi [hides the chip name after the dash](https://kagaimiq.github.io/jielie/chips/chip-marks.html), so probably an **AC6956C4** (AC695N family, QFN-32) [WEB, ?]; see [bluetooth.md](bluetooth.md) |
 | BT crystal | B, beside the JieLi | `24.000 MHZ` | 4-pad | 24 MHz |
 | Antenna | back cover | FPC sticker `B_1597-2.4G_A1`, reached by a coax pigtail whose crimp tab is soldered to a board pad (no U.FL socket) | | [AP30] |
@@ -276,7 +276,7 @@ an early Rockchip reference board; nothing calls it and those pins have other us
 | Volume wheel | ALPS encoder in a board-edge notch, visible from both sides; orange knurled metal knob on side B; its rotor sits in a stamped metal frame marked `6M1`; a black housing with a small square window sticks out at the board edge; four slotted gold pads around it are mounting lugs [?] | [AP30] |
 | Face buttons | **8 SMD tact switches** directly on side A, matching the 8 ladder keys; the shell's D-pad, round A/B and two pill caps press on them; no button flex | [AP30] |
 | Power key | **no tact switch of its own** anywhere on the board, and nothing on any edge. Reviewers describe a press-and-hold of the volume wheel as power on/off and a short press as screen on/off, which matches the firmware's PLAYON behaviour. A device test confirmed it: pressing the wheel raises PLAYON, nothing else on the case does | [AP30] + [WEB]; [AP30, device test, 2026-11-29] |
-| Small cylinder | ~4 mm brass-topped cylinder with three holes, next to the gold jack on side B | electret microphone or buzzer [?]; the vendor spec mentions headset-mic compatibility [WEB] |
+| Small cylinder | brass-topped cylinder, top face ≈ 3.2 mm across (3.0-3.5 mm, measured on rectified photos), with three holes, next to the gold jack on side B | most likely an **electret microphone capsule** [?]: the small `88` parts beside it look like single-line TVS diodes with capacitors (a small-signal input network), and the traces from that group appear to run to the Realtek ALC5686 USB-audio chip, so a microphone on the USB-audio side, not on the RKNanoD [?, reading of photos]. The vendor spec mentions headset-mic compatibility [WEB]. The RKNanoD image carries SDK recording leftovers (record menu strings, an ADPCM encoder set-up in core B), but **none of it is reachable**: the strings and the Recording Settings menu are never used, the encoder commands are never sent, no register of the SoC's own audio ADC or microphone bias is written, and the Bluetooth protocol has no call / headset-profile command [AP30, code check]. So if the capsule is a microphone, only the Realtek chip could use it [?]. Checks: does USB DAC mode offer a capture device on a computer; continuity capsule → ALC5686; the capsule's resistance (a microphone's built-in FET reads diode-like, a buzzer coil tens of ohms) |
 | Gold edge strip | exposed gold strip with a via row along side A's wheel / microSD edge | shell ground contact [?] |
 
 ## Reference-design lineage
@@ -312,9 +312,11 @@ grantee codes are [2A7ZP](https://fccid.io/2A7ZP) and [2ANW4](https://fccid.io/2
 
 ## Open questions
 
+Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [jack detect switches](../testing/multimeter.md#jack-detect-switches), [GPIO levels](../testing/multimeter.md#gpio-levels-in-stock-modes), [`TX` pad console](../testing/usb_serial.md#the-boot-loader-console), [`CLK` pad](../testing/oscilloscope.md#storage-clock-on-the-clk-pad).
+
 | Question | How it could be answered |
 |---|---|
-| What GPIO2_14, GPIO1_4 and GPIO0_12 switch, and whether GPIO2_2 (which cuts the DAC) is a supply switch or its RESET line | continuity to the DAC / amp / ALC5686 enable pins; or toggle one line at a time from a test image |
+| What GPIO2_14 does; which parts GPIO1_4 (amp enable) and GPIO0_12 (source switch) act on; whether GPIO2_2 (which cuts the DAC) is a supply switch or its RESET line | continuity to the DAC / amp / ALC5686 enable pins; or toggle one line at a time from a test image |
 | Is GPIO0_14 the `7227`'s select pin; what does the `7227` switch (USB pair or I2S / clock lines) | continuity, power off |
 | Charger IC; is GPIO1_0 its enable or a current select; where the NTC wire goes | continuity from balls G1 / B1 and the `NTC` pad to the `DP1 165` and SOT-23 parts |
 | Which part makes the ~8 s reset; does it cut power or pull the SoC reset | scope POWERHOLD and the reset ball during a long press |

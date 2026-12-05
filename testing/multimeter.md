@@ -33,7 +33,7 @@ Tags: as in [README.md](README.md). General advice carries no tag.
 | [Wheel press](#wheel-press) | continuity, then DC V | off, then on | **answered**: the wheel press is the PLAYON power-key input [measured] ([input.md](../hardware/input.md)) |
 | [`TX` pad to the Bluetooth chip](#tx-pad-to-the-bluetooth-chip) | continuity | off | open |
 | [MCLK to the DAC](#mclk-to-the-dac) | continuity | off | open |
-| [GPIO levels in stock modes](#gpio-levels-in-stock-modes) | DC V | on | open; GPIO2_2 = DAC power [measured] |
+| [GPIO levels in stock modes](#gpio-levels-in-stock-modes) | DC V | on | mostly answered: GPIO1_4 = amp enable, GPIO2_1 = mute, GPIO0_12 = source switch, GPIO2_2 = DAC power [measured]; GPIO2_14 and the parts each line acts on are open |
 | [RTC wiring](#rtc-wiring) | continuity | off | open |
 | [Output level (AC volts)](#output-level-ac-volts) | AC V | on, playing | open |
 | Panel flex pinout | continuity | off, flex unplugged | open; see [oscilloscope.md](oscilloscope.md#panel-te-pin) |
@@ -155,7 +155,9 @@ No connection means the DAC is clocked by its crystal only, which the stock sett
 
 ### GPIO levels in stock modes
 
-**Question:** what GPIO1_4, GPIO0_12 and GPIO2_14 switch. GPIO2_2 is answered: it powers the DAC [measured]. The
+**Question:** what GPIO2_14 does, and which parts the other audio lines act on. A test image answered the audio
+roles [measured]: GPIO1_4 = amplifier enable (1 = on), GPIO2_1 = mute (1 = muted), GPIO0_12 = source switch (1 =
+away from the RKNanoD path), GPIO2_2 = DAC power; switching GPIO2_14 high had no audible effect. The
 firmware drives each line in a known pattern [AP30, [audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md)], so the
 level at the pin is known in advance; the useful part is **finding where each line goes** and what changes on that
 part when the line switches.
