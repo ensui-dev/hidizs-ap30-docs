@@ -13,6 +13,8 @@ through the boot loader's USB mode on 2026-11-18 [AP30].
 - [Overview](#overview)
 - [AP30: hidizs-ap30-game-emu (nkahoang)](#ap30-hidizs-ap30-game-emu-nkahoang)
 - [AP30: ap30emu](#ap30-ap30emu)
+- [AP30: MUNIX](#ap30-munix)
+- [AP30: Aerogel](#ap30-aerogel)
 - [Echo Mini: echo-mini-newfw and its ETUDE study](#echo-mini-echo-mini-newfw-and-its-etude-study)
 - [Echo Mini: ReChord](#echo-mini-rechord)
 - [Echo Mini: EchoPod](#echo-mini-echopod)
@@ -28,8 +30,10 @@ through the boot loader's USB mode on 2026-11-18 [AP30].
 
 | Project | Device | Kind | Licence | Relevance for the AP30 |
 |---|---|---|---|---|
-| [nkahoang/hidizs-ap30-game-emu](https://github.com/nkahoang/hidizs-ap30-game-emu) | **AP30** | Game Boy / Game & Watch emulator in a stock game slot; firmware notes | MIT | the only other AP30 project: key ladder, game API, image tools |
+| [nkahoang/hidizs-ap30-game-emu](https://github.com/nkahoang/hidizs-ap30-game-emu) | **AP30** | Game Boy / Game & Watch emulator in a stock game slot; firmware notes | MIT | the first public AP30 project: key ladder, game API, image tools |
 | [ensui-dev/ap30emu](https://github.com/ensui-dev/ap30emu) | **AP30** | whole-player emulator (both cores, display, storage, audio) that runs official firmware images and test images | MIT | checks firmware behaviour without a device; its findings are tagged by how they were established |
+| [ensui-dev/munix](https://github.com/ensui-dev/munix) | **AP30** (RKNanoD boards) | free nanokernel and firmware written from scratch; developer test images, no music player yet | GPL-2.0 | the "device test with a custom image" results in this collection come from its test images |
+| [mime-r/aerogel](https://github.com/mime-r/aerogel) | **AP30** | replacement firmware with a music player, built from ReChord's source | GPL-3.0 | the first usable replacement firmware for the AP30; experimental |
 | [iamcheyan/echo-mini-newfw](https://github.com/iamcheyan/echo-mini-newfw) | Echo Mini | from-scratch firmware + `ETUDE.md` study | MIT | first public RKNanoD study |
 | [berettavexee/echo-mini-newfw](https://github.com/berettavexee/echo-mini-newfw) | Echo Mini | the same project, much further along (study of ~5000 lines, 2026-11) | MIT | core-B mailbox protocol, core-B start, accelerators, loader |
 | [brnomt/ReChord](https://github.com/brnomt/ReChord) | Echo Mini (FiiO) | from-source firmware | GPL-3.0 (repository) | vendors a Rockchip SDK; mailbox notes; core-B memory budget |
@@ -114,6 +118,39 @@ the DAC, the RTC, the keys and the volume wheel. It runs RKnanoFW images in a wi
 * **Findings:** its [findings page](https://ap30emu.ensui.dev/validation/findings) tags each fact as inferred from
   emulation, confirmed in code, or measured. Facts in this collection tagged "inferred from emulation" come from it;
   where a fact was also checked in code or on a device, its tag says so.
+
+## AP30: MUNIX
+
+[ensui-dev/munix](https://github.com/ensui-dev/munix) (GPL-2.0; documentation at
+[munix.ensui.dev](https://munix.ensui.dev), source in [ensui-dev/munix-docs](https://github.com/ensui-dev/munix-docs))
+is a free, modular nanokernel and firmware for the RKNanoD, with the AP30 as its first board. It is a developer
+project: it builds test images that each check one part of the hardware (cores, display, keys, storage read-only,
+audio out) on a real player, and it has no music player for end users yet [WEB, project README].
+
+Its test images are the source of the facts in this collection tagged "device test with a custom image"
+([conventions.md](../overview/conventions.md#provenance-tags)); the procedure and result of each test are published in the MUNIX
+documentation. MUNIX is written from specifications, not from the vendor code. Test images replace the firmware in
+slot FW1: have a working [recovery path](../guides/recovery.md) and a [backup](../guides/backup.md) first.
+
+## AP30: Aerogel
+
+[mime-r/aerogel](https://github.com/mime-r/aerogel) (GPL-3.0, first release 2026-12-15,
+[releases](https://github.com/mime-r/aerogel/releases)) is a replacement firmware for the AP30, built from the source
+of [ReChord](#echo-mini-rechord), the from-source firmware for the Echo Mini [WEB]. Its own description, in short
+[WEB, project README]:
+
+* **Experimental**, tested on one AP30, not supported by Hidizs. Installs over stock V1.7.8 or V1.8.3 with its own
+  installer, which backs up the player first and can put the stock firmware back.
+* A new UI with a library (artist, album, genre and more, index kept on the microSD card), MP3, FLAC, WAV, AIFF, ALAC,
+  AAC, Ogg Vorbis, Opus and DSD (as PCM) up to 24-bit / 192 kHz, gapless within one format, album art, playlists,
+  favourites, CJK text with an optional font, and a Game Boy emulator.
+* USB storage, and a USB DAC mode described as UAC2 up to 24 / 192 (the stock DAC mode is the Realtek chip's, 24 / 48:
+  [usb.md](../hardware/usb.md)); how Aerogel provides it is not checked here [?].
+* It needs a folder of add-on code, decoders and the font on the microSD card (`/.rechord`), from the same release.
+
+The recovery facts in this collection apply to it as to any firmware in the FW1 slot: the boot loader and its USB mode
+sit in a flash area that no firmware install writes ([recovery.md](../guides/recovery.md)). The
+[ap30emu](#ap30-ap30emu) emulator runs its releases.
 
 ## Echo Mini: echo-mini-newfw and its ETUDE study
 

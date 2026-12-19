@@ -94,7 +94,8 @@ taken from it carry the tag [EM]. [../related/snowsky_echo_mini.md](../related/s
 [firmware_releases.md](firmware_releases.md#file-names-hifiyfnn-and-echomini)
 
 **eMMC / SD-NAND** — managed NAND flash with an MMC/SD interface. The RKNanoD has an eMMC host; the AP30's internal
-flash chip is an 8-pad LGA package of the SD-NAND kind [AP30 + ?]. [../hardware/storage.md](../hardware/storage.md)
+flash chip is a Titan Micro TM3F04GUAI SD NAND (4 Gbit, 8-pad LGA, by its marking), run over the SD 2.0 protocol on the
+eMMC host [AP30, measured]. [../hardware/storage.md](../hardware/storage.md)
 
 **EVK** — Rockchip's RKNanoD evaluation (reference) board. Some AP30 board choices follow it [?].
 [../hardware/board_ap30.md](../hardware/board_ap30.md)
@@ -279,7 +280,7 @@ date/version, then the system settings [AP30]. [../formats/idb_and_flash_layout.
 **Section** — one record of the stage-3 table: code, data and BSS ranges (address, load address, size). Section 0 is
 resident; the others are overlays [AP30]. [../formats/stage3_sections.md](../formats/stage3_sections.md)
 
-**SFC** — the RKNanoD's serial (SPI) flash controller [DS]; the AP30 boots from its eMMC-style flash instead [AP30].
+**SFC** — the RKNanoD's serial (SPI) flash controller [DS]; the AP30 boots from its SD NAND on the eMMC host instead [AP30].
 
 **Stage 3 (code stage)** — the blob holding all code and data sections; boot stages 0-2 are empty in AP30 images
 (the loader lives in the IDB instead) [AP30]. [../formats/stage3_sections.md](../formats/stage3_sections.md)

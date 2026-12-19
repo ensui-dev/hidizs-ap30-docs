@@ -12,7 +12,7 @@ cross-checked against public datasheets, the SoC technical reference manual and 
 This collection is **self-contained**: every link points either to another page in this collection or to a public
 web source. Nothing here depends on files outside it.
 
-> **Status:** first edition, being written (2026-11). Pages marked *draft* may still change.
+> **Status:** first edition, being written (2026-11, updated 2026-12). Pages marked *draft* may still change.
 
 ## How to navigate
 
@@ -26,6 +26,7 @@ web source. Nothing here depends on files outside it.
 | measure the board: multimeter, USB-serial, audio and other test equipment | [testing/README.md](testing/README.md) |
 | see the known firmware bugs and what users complain about | [firmware/known_bugs.md](firmware/known_bugs.md), [community/user_feedback.md](community/user_feedback.md) |
 | compare with the Snowsky Echo Mini and other projects on the same chip | [related/README.md](related/README.md) |
+| run other firmware or try firmware without a device: Aerogel (replacement firmware), MUNIX (free firmware, test images), ap30emu (emulator) | [related/community_projects.md](related/community_projects.md) |
 | look up a term or a source | [overview/glossary.md](overview/glossary.md), [overview/sources.md](overview/sources.md) |
 
 ## Layout
@@ -123,7 +124,8 @@ images/                      teardown photos used by the pages (board/, parts/, 
    contents of anyone's backup. Community sources are cited by public URL and public handle only.
 6. **Safety first.** Any procedure that writes to the device carries a warning box, the recovery path, and what
    must never be written.
-7. **Scope.** The AP30 and everything connected to it. Work on new open-source firmware is documented elsewhere.
+7. **Scope.** The AP30 and everything connected to it. Work on new open-source firmware is documented elsewhere (for example [MUNIX](https://munix.ensui.dev)); the
+   [community projects](related/community_projects.md) page lists it.
 
 How to contribute: [CONTRIBUTING.md](CONTRIBUTING.md). How we treat each other: [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).
 Security or safety problems: [SECURITY.md](SECURITY.md).

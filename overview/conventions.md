@@ -41,6 +41,10 @@ Rules:
 * A **[?]** stays a [?] until someone checks it. Pages never upgrade it silently.
 * **Measured** values say how: "measured on a device with a phone video", "seen in Linux `dmesg`", "read from a full
   flash read-out".
+* "Device test with a custom image" means a [MUNIX](../related/community_projects.md#ap30-munix) test image run on one
+  unit, with the date; the test's procedure and raw result are in the MUNIX documentation.
+* "Inferred from emulation" means seen in the [ap30emu](../related/community_projects.md#ap30-ap30emu) emulator and not
+  yet checked on a device; where code or a device also confirms it, the tag says so.
 * "[AP30, chip marking]" means a marking read on an opened retail unit. Lot and date codes of that unit are not given.
 * When two sources disagree, both are given with their tags, and the page says which one we believe and why.
 

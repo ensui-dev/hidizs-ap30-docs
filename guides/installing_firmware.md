@@ -123,6 +123,10 @@ bytes to loader LBA 0 (FW1). This also works when the firmware no longer boots. 
 [recovery.md](recovery.md#restore-fw1). Note that the stock firmware reads its overlays and resources from FW1, so FW1 is
 the slot that matters [AP30].
 
+**Third-party firmware.** [Aerogel](../related/community_projects.md#ap30-aerogel) (a replacement firmware) comes with its
+own installer, and [MUNIX](../related/community_projects.md#ap30-munix) test images are written to FW1 through loader
+USB mode. Both depend on the same recovery path: practise it and take a [backup](backup.md) before installing either.
+
 ## The header date and version
 
 | Field | Effect in V1.7.8 | Tag |

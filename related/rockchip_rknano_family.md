@@ -156,8 +156,8 @@ The boot loader lives in the flash's hidden IDB area and is never part of an upd
 * There is **no Rockbox port** for an RKNano player [?: none known]. A port is not realistic: Rockbox targets
   usually have megabytes of RAM for the core, codecs and buffers, while the RKNanoD has about 1 MB of SRAM in total,
   split between two cores, and no external RAM [AP30 + TRM; feasibility judgement ?].
-* Community replacement firmwares for the Echo Mini (EchoPod, ReChord, echo-mini-newfw, RECHO) show the practical
-  route instead: bare-metal firmware with decoders on core B ([community_projects.md](community_projects.md)).
+* Community replacement firmwares for the Echo Mini (EchoPod, ReChord, echo-mini-newfw, RECHO) and, for the AP30,
+  Aerogel (built from ReChord) and MUNIX show the practical route instead: bare-metal firmware with decoders on core B ([community_projects.md](community_projects.md)).
 
 ## Open questions
 
