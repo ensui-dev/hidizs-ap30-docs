@@ -14,6 +14,21 @@ web source. Nothing here depends on files outside it.
 
 > **Status:** first edition, being written (2026-11, updated 2026-12). Pages marked *draft* may still change.
 
+## Projects for the AP30
+
+Open-source software that runs on the AP30 or helps you work on it. Each is a separate project with its own licence
+and maintainers; details, what each found and how it relates to this collection: [community projects](related/community_projects.md).
+
+| Project | What it is | For whom | Licence |
+|---|---|---|---|
+| [**Aerogel**](https://github.com/mime-r/aerogel) | replacement firmware with a full music player (library, playlists, album art, many formats), built from ReChord's source. **Experimental**: take a [backup](guides/backup.md) and know the [recovery](guides/recovery.md) first | owners who want a different player firmware | GPL-3.0 |
+| [**MUNIX**](https://munix.ensui.dev) | free nanokernel and firmware written from scratch; test images, no music player yet | developers | GPL-2.0 |
+| [**ap30emu**](https://ap30emu.ensui.dev) | emulator of the whole player: runs official firmware (your own copy), Aerogel and MUNIX test images | developers, anyone trying firmware without a device | MIT |
+| [**hidizs-ap30-game-emu**](https://github.com/nkahoang/hidizs-ap30-game-emu) | Game Boy / Game & Watch emulator in a stock game slot | owners, developers | MIT |
+
+Projects for the Snowsky Echo Mini, which uses the same chip and firmware code base, are listed on the same page.
+None of these projects is made or supported by Hidizs.
+
 ## How to navigate
 
 | If you want to… | Start here |
@@ -26,7 +41,7 @@ web source. Nothing here depends on files outside it.
 | measure the board: multimeter, USB-serial, audio and other test equipment | [testing/README.md](testing/README.md) |
 | see the known firmware bugs and what users complain about | [firmware/known_bugs.md](firmware/known_bugs.md), [community/user_feedback.md](community/user_feedback.md) |
 | compare with the Snowsky Echo Mini and other projects on the same chip | [related/README.md](related/README.md) |
-| run other firmware or try firmware without a device: Aerogel (replacement firmware), MUNIX (free firmware, test images), ap30emu (emulator) | [related/community_projects.md](related/community_projects.md) |
+| run other firmware or try firmware without a device | [Projects for the AP30](#projects-for-the-ap30), [related/community_projects.md](related/community_projects.md) |
 | look up a term or a source | [overview/glossary.md](overview/glossary.md), [overview/sources.md](overview/sources.md) |
 
 ## Layout
@@ -96,9 +111,9 @@ testing/
   hand_tools.md              probe tips, magnification, tack wires, ESD, opening the case
 related/
   README.md                  index
+  community_projects.md      projects on the AP30 (Aerogel, MUNIX, ap30emu, ...) and the Echo Mini, what each found
   snowsky_echo_mini.md       the sister device on the same SoC and code base; its firmware history
   rockchip_rknano_family.md  RKNanoC vs RKNanoD, the RKnano SDK, other players on the chip
-  community_projects.md      other projects on the AP30 / Echo Mini, what each found
 community/
   user_feedback.md           what owners report: pain points and wishes, counted per source
 images/                      teardown photos used by the pages (board/, parts/, other/)

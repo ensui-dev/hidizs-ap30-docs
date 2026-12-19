@@ -24,7 +24,7 @@ const sections: { dir: string; title: string }[] = [
   { dir: 'formats', title: 'Formats' },
   { dir: 'guides', title: 'Guides' },
   { dir: 'testing', title: 'Test equipment' },
-  { dir: 'related', title: 'Related' },
+  { dir: 'related', title: 'Related projects' },
   { dir: 'community', title: 'Community' },
 ]
 
@@ -59,7 +59,7 @@ function sidebar(): DefaultTheme.SidebarItem[] {
     return {
       text: title,
       link: hasIndex ? `/${dir}/` : undefined,
-      collapsed: dir !== 'overview',
+      collapsed: dir !== 'overview' && dir !== 'related',
       items,
     }
   })
@@ -140,6 +140,7 @@ export default defineConfig({
       { text: 'Firmware', link: '/firmware/' },
       { text: 'Guides', link: '/guides/' },
       { text: 'Testing', link: '/testing/' },
+      { text: 'Projects', link: '/related/community_projects', activeMatch: '^/related/' },
       { text: 'Contribute', link: '/CONTRIBUTING' },
     ],
     sidebar: sidebar(),

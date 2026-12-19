@@ -9,9 +9,9 @@ carry over, and where the AP30 differs.
 
 | Page | What it covers |
 |---|---|
+| [community_projects.md](community_projects.md) | **every community project on the AP30 or the Echo Mini**: for the AP30 the replacement firmware Aerogel, the free firmware MUNIX, the whole-player emulator ap30emu and the Game Boy emulator in a game slot; for the Echo Mini from-scratch firmwares, patchers, theme editors and recovery guides. What each found, licence, where our results agree or disagree |
 | [snowsky_echo_mini.md](snowsky_echo_mini.md) | the sister player on the same SoC and the same firmware code base: hardware differences, all 26 official Echo Mini firmware releases compared with the AP30, shared decoder modules, update file names, bugs FiiO fixed that the AP30 may share |
 | [rockchip_rknano_family.md](rockchip_rknano_family.md) | RKNanoC vs RKNanoD, their datasheets and manual, the RKnano SDK lineage the firmware comes from, other players on the chip, Rockbox status |
-| [community_projects.md](community_projects.md) | every community project on the AP30 or the Echo Mini (from-scratch firmwares, patchers, theme editors, recovery guides, the AP30 Game Boy emulator, the whole-player emulator ap30emu, the free firmware MUNIX, the replacement firmware Aerogel): what each found, licence, where our results agree or disagree |
 
 ## In one picture
 
@@ -22,7 +22,8 @@ flowchart TD
     SOC --> EM["<b>Snowsky / FiiO Echo Mini (2025-)</b><br/>320×170 panel, 2× CS43131<br/>USB DAC = RKNanoD itself (overlay 11)<br/>HIFIECnn.IMG / MINIVnnn.IMG / ECHOMINI.IMG<br/>loader 4.06"]
     SOC --> AP["<b>Hidizs AP30 Music Boy (2026-)</b><br/>296×240 panel, CS43198 + RT6863<br/>USB DAC = separate Realtek ALC5686<br/>HIFIYFnn.IMG / ECHOMINI.IMG<br/>loader 4.16"]
     EM --> EMC["community: echo-mini-newfw (ETUDE), ReChord,<br/>EchoPod, RECHO, Customizer, flame-ocean,<br/>snowsky recovery, echo-mini-opus"]
-    AP --> APC["community: hidizs-ap30-game-emu,<br/>this collection"]
+    AP --> APC["community: Aerogel (from ReChord), MUNIX,<br/>ap30emu, hidizs-ap30-game-emu, this collection"]
+    EMC -.->|"ReChord source"| APC
 ```
 
 Tags on these pages: [EM] marks an Echo Mini fact not checked on the AP30; [AP30] marks what we confirmed in the
