@@ -12,6 +12,7 @@ through the boot loader's USB mode on 2026-11-18 [AP30].
 
 - [Overview](#overview)
 - [AP30: hidizs-ap30-game-emu (nkahoang)](#ap30-hidizs-ap30-game-emu-nkahoang)
+- [AP30: ap30emu](#ap30-ap30emu)
 - [Echo Mini: echo-mini-newfw and its ETUDE study](#echo-mini-echo-mini-newfw-and-its-etude-study)
 - [Echo Mini: ReChord](#echo-mini-rechord)
 - [Echo Mini: EchoPod](#echo-mini-echopod)
@@ -28,6 +29,7 @@ through the boot loader's USB mode on 2026-11-18 [AP30].
 | Project | Device | Kind | Licence | Relevance for the AP30 |
 |---|---|---|---|---|
 | [nkahoang/hidizs-ap30-game-emu](https://github.com/nkahoang/hidizs-ap30-game-emu) | **AP30** | Game Boy / Game & Watch emulator in a stock game slot; firmware notes | MIT | the only other AP30 project: key ladder, game API, image tools |
+| [ensui-dev/ap30emu](https://github.com/ensui-dev/ap30emu) | **AP30** | whole-player emulator (both cores, display, storage, audio) that runs official firmware images and test images | MIT | checks firmware behaviour without a device; its findings are tagged by how they were established |
 | [iamcheyan/echo-mini-newfw](https://github.com/iamcheyan/echo-mini-newfw) | Echo Mini | from-scratch firmware + `ETUDE.md` study | MIT | first public RKNanoD study |
 | [berettavexee/echo-mini-newfw](https://github.com/berettavexee/echo-mini-newfw) | Echo Mini | the same project, much further along (study of ~5000 lines, 2026-11) | MIT | core-B mailbox protocol, core-B start, accelerators, loader |
 | [brnomt/ReChord](https://github.com/brnomt/ReChord) | Echo Mini (FiiO) | from-source firmware | GPL-3.0 (repository) | vendors a Rockchip SDK; mailbox notes; core-B memory budget |
@@ -93,6 +95,25 @@ device at 0xA2, the dormant USB-audio overlay 11, and the header-last firmware c
 
 Four complete games have code and task windows but no menu entry (tasks 33 and 44 in overlay 100, 45 in overlay 110,
 46 in overlay 111); a slot launcher like the emulator's could start them [AP30]. [../firmware/games.md](../firmware/games.md)
+
+## AP30: ap30emu
+
+[ensui-dev/ap30emu](https://github.com/ensui-dev/ap30emu) (MIT, in development; documentation at
+[ap30emu.ensui.dev](https://ap30emu.ensui.dev), source in
+[ensui-dev/ap30emu-docs](https://github.com/ensui-dev/ap30emu-docs)) is an emulator of the whole player: both Cortex-M3
+cores, the display controller and panel, the internal storage and a microSD card built from a folder on the computer,
+the DAC, the RTC, the keys and the volume wheel. It runs RKnanoFW images in a window or headless with scripted input.
+
+* **Official firmware:** from your own copy (none is included), V1.8.3, V1.7.8, the factory 5.0.0 and the July 0.0.0
+  build start to their UI, keep their settings between runs and play WAV, FLAC, ALAC, MP3, AAC and Ogg Vorbis from
+  the emulated microSD card [WEB, project README].
+* **Test images:** it also runs the test images of [MUNIX](https://github.com/ensui-dev/munix), a free firmware for
+  the player, several checked against device measurements (for example the 176.4 kHz rate running 0.68 % fast, as in
+  [audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md)) [WEB].
+* **Not modelled yet:** USB, Bluetooth, and high-compression APE [WEB].
+* **Findings:** its [findings page](https://ap30emu.ensui.dev/validation/findings) tags each fact as inferred from
+  emulation, confirmed in code, or measured. Facts in this collection tagged "inferred from emulation" come from it;
+  where a fact was also checked in code or on a device, its tag says so.
 
 ## Echo Mini: echo-mini-newfw and its ETUDE study
 

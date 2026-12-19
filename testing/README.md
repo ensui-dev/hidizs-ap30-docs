@@ -83,7 +83,9 @@ Where the pads are: [board_ap30.md § Test pads](../hardware/board_ap30.md#test-
 
 ## The checks and the tools they need
 
-Every check below works with the stock firmware: no test image and no write to the player. "Status" is the state
+Every check below works with the stock firmware: no test image and no write to the player. Questions about firmware
+*behaviour* (rather than board wiring) can often be tried first without a device in the AP30 emulator
+([community_projects.md](../related/community_projects.md#ap30-ap30emu)). "Status" is the state
 on 2026-11-30.
 
 | Check | Answers | Tools | Status | How |

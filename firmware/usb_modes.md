@@ -178,6 +178,7 @@ User-visible consequences, explained by the code:
 * **The wheel does nothing in DAC mode** [WEB, reviews]: key events are only forwarded to a USB-audio handler when the
   SoC's own USB audio class is selected, which never happens on the AP30. The image contains no Realtek string,
   address or command, so there is no control channel to the ALC5686 [AP30].
+* **DAC mode has a microphone**: the Realtek chip also offers a mono capture device ("AP30") fed by the small capsule on the board; it works only in DAC mode, the RKNanoD never records [measured, 2026-12-06; [usb.md](../hardware/usb.md#the-realtek-alc5686-usb-dac-mode)].
 * **DAC mode does not charge** [WEB, Hidizs support quoted by a reviewer]: the firmware deliberately keeps the charge
   line low in DAC mode [AP30]. Why is unknown [?].
 * **24-bit / 48 kHz limit** [WEB, reviews]: set by the ALC5686 and its own firmware; the RKNanoD image cannot change

@@ -125,7 +125,7 @@ Part identifications from the package markings of an opened retail unit [AP30]; 
 | SoC | Rockchip **RKNanoD-G** | LFBGA121 | [AP30] marking |
 | DAC | Cirrus Logic **CS43198** | QFN-40 | [AP30] marking |
 | Headphone amplifier | Richtek **RT6863** (marked `6863D`) | QFN, 12-16 leads | [AP30] marking + vendor spec [WEB] |
-| Internal storage | marked **`TM3F4GUAI`** (logo "TM"), Titan Micro TM3F SD-NAND family [?] | 8-pad LGA, ~6×8 mm | marking [AP30], vendor [?] |
+| Internal storage | marked **`TM3F4GUAI`** (logo "TM"), Titan Micro **TM3F04GUAI**, 4 Gbit SD NAND (by marking, high confidence) | 8-pad LGA, ~6×8 mm | marking [AP30], vendor [?] |
 | USB-audio chip (DAC mode) | Realtek **ALC5686** | QFN-48 | [AP30] marking + USB IDs |
 | Bluetooth | **JieLi** SoC marked `…-56C4` (probably AC6956C4 [?]) | QFN-32 | [AP30] marking |
 | RTC | AnalogTek **AT85163S** (PCF85163-style numbering [?]) | 8-pin MSOP | [AP30] marking |

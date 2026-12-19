@@ -185,6 +185,9 @@ their rate (within ±15 ppm; the frame rate was timed against a timer on the sam
 177 606 Hz, 0.68 % fast. The stock firmware uses the same table entry, so stock playback of 176.4 kHz files is very
 likely sharp by the same amount [inferred]. 8-32, 11.025 / 22.05, 64 and 128 kHz are not measured yet.
 
+**Long run** [AP30, device test with a custom image, one unit, 2026-12-06]: 10 minutes of continuous output at
+48 kHz ran clean (no buffer underrun, no ring stop, no DAC serial-port error).
+
 ### DMA
 
 I2S1 is fed by **DMAC1 channel 5, hardware request 2** (I2S1 TX), destination the fixed I2S1 TX data register,
@@ -337,6 +340,10 @@ On player exit [AP30]: mask all interrupts; power down the headphone stage (`PDN
 way `0x0F0000`, a read-only status register, is written 0xFF); then the ASP only. The datasheet sequence waits for
 `PDN_DONE` between headphone-stage and port power-down [DS 5.5.1]; the firmware does not. The surrounding GPIO
 order: GPIO1_4 = 0, GPIO2_1 = 1, DAC power-down, GPIO2_14 = 1, GPIO2_2 = 0 [AP30].
+
+A full power-down and power-up (datasheet sequence with `PDN_DONE`, then GPIO2_2 = 0, after which the DAC no longer
+answers on I2C, then power-up and playback) passed twice on the device [AP30, device test with a custom image, one
+unit, 2026-12-06].
 
 The DAC stays powered while the music task is alive, also when paused; it is powered down only when the player
 exits [AP30]. Pop avoidance at start / stop (mute line, 80 ms wait, fades) is firmware behaviour:

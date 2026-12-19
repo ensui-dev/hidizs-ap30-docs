@@ -141,7 +141,7 @@ Not on the board: no FM tuner, no Wi-Fi, no dedicated PMIC [AP30]. The main boar
 | Mode | VID:PID | Identity | Page |
 |---|---|---|---|
 | File Transfer (mass storage, RKNanoD) | `071b:3203` | high-speed; SCSI INQUIRY vendor "HIFI MP3", product "USB MP3" (LUN 0, internal) / "SD" (LUN 1), revision "1.00" [AP30, device] | [../firmware/usb_modes.md](../firmware/usb_modes.md) |
-| USB DAC (Realtek ALC5686) | `0bda:4a35` | high-speed; manufacturer "Realtek", product "AP30"; audio interface + HID interface [AP30, device] | [../hardware/usb.md](../hardware/usb.md) |
+| USB DAC (Realtek ALC5686) | `0bda:4a35` | high-speed; manufacturer "Realtek", product "AP30"; audio interface + HID interface, and a mono microphone capture device [AP30, device] | [../hardware/usb.md](../hardware/usb.md) |
 | Loader USB mode (Rockusb, boot loader) | `2207:262d` | entered with D-pad Right + Power with USB connected, or by a vendor SCSI command [AP30, device] | [../guides/recovery.md](../guides/recovery.md) |
 
 When the player is plugged into a host while powered, it asks "USB Audio" or "File Transfer". In V1.7.8 the menu

@@ -11,7 +11,7 @@ carry over, and where the AP30 differs.
 |---|---|
 | [snowsky_echo_mini.md](snowsky_echo_mini.md) | the sister player on the same SoC and the same firmware code base: hardware differences, all 26 official Echo Mini firmware releases compared with the AP30, shared decoder modules, update file names, bugs FiiO fixed that the AP30 may share |
 | [rockchip_rknano_family.md](rockchip_rknano_family.md) | RKNanoC vs RKNanoD, their datasheets and manual, the RKnano SDK lineage the firmware comes from, other players on the chip, Rockbox status |
-| [community_projects.md](community_projects.md) | every community project on the AP30 or the Echo Mini (from-scratch firmwares, patchers, theme editors, recovery guides, the AP30 Game Boy emulator): what each found, licence, where our results agree or disagree |
+| [community_projects.md](community_projects.md) | every community project on the AP30 or the Echo Mini (from-scratch firmwares, patchers, theme editors, recovery guides, the AP30 Game Boy emulator, the whole-player emulator ap30emu): what each found, licence, where our results agree or disagree |
 
 ## In one picture
 

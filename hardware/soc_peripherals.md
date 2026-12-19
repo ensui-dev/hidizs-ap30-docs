@@ -621,6 +621,20 @@ I2S0 to it, `GRF_IOMUX_CON` bit 12), **and its own PLL**.
   [EM].
 * Gates clk_acodec 0x0E, pclk_acodec 0x96; reset 0x30 [TRM ch3.7].
 
+**Input side** [TRM ch9; DS pin table]: two differential microphone inputs (MIC1 on balls K8 / L7, MIC2 on K9 / L8, MIC2
+shares its balls with line-in 1), bias outputs (J6 / J7, voltage set in `LICFG0` bits 6:4; the TRM describes no bias
+power bit), boost 0 / 10 / 20 / 30 dB, a mux gain of −18 to +27 dB, and an ADC with ALC, noise gate and high-pass
+filter. The ADC data leaves through the codec's own I2S transmitter, which reaches I2S0 when `GRF_IOMUX_CON` bit 12 = 1.
+
+* **`LICFG4` (+0x190) is a power-down register**, not the copy of `LICFG3` with reset value 0x00 that the TRM prints:
+  it reads **0x33** after reset; bits 5 / 4 power down the mic amplifier L / R and bits 1 / 0 the input mux L / R
+  (1 = off). Until the bits for the wanted inputs are cleared the ADC delivers the same words whatever the input
+  [measured, test image, 2026-12-06; matches Rockchip's driver]. See [known_bugs.md](../firmware/known_bugs.md#errors-in-public-reference-material).
+* With `LICFG4` cleared, the whole input path works on the AP30 (inputs, boost, mux, ADC, codec I2S, I2S0 receive;
+  samples right-justified 24-bit, one channel per 32-bit word), but **no microphone is connected to these inputs**:
+  taps and speech change nothing, and the bias setting doesn't move the DC level [measured, test image, 2026-12-06].
+  The board's microphone belongs to the Realtek USB-audio chip ([usb.md](usb.md#the-realtek-alc5686-usb-dac-mode)).
+
 Stock: only the PLL is used, as the audio master clock source (per-rate table, 5 ms settle instead of 200 µs); the
 codec's analogue parts are unused because the AP30 has an external CS43198 DAC [AP30] →
 [audio_dac_cs43198.md](audio_dac_cs43198.md).

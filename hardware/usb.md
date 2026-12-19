@@ -62,7 +62,10 @@ flowchart LR
 ```
 
 - The `7227` marking and its 10-lead package match the 7227 family of DPDT analog / USB 2.0 switches (WillSemi
-  WAS7227Q, Full-Way FSW7227) [?, marking lookup]. It sits between the 24.576 MHz crystal and the SoC on side A
+  WAS7227Q, Full-Way FSW7227, SGMicro SGM7227) [?, marking lookup]. The board reading draws GPIO0_14 (ball A7) on its
+  select pin, select = 1 → RKNanoD, 0 → Realtek (continuity not yet checked) [?]. GPIO0_12, which silences the
+  RKNanoD / CS43198 output, is not this switch (a USB data switch could not silence audio): it drives some other
+  audio-path select, part unknown [?]. It sits between the 24.576 MHz crystal and the SoC on side A
   [AP30]. Whether it switches the USB pair, or I2S / clock lines between the RKNanoD and the ALC5686, is not traced
   [?].
 - Every firmware use of GPIO0_14 fits "1 = USB to the RKNanoD, 0 = USB to the Realtek": 1 at boot and in File
@@ -113,6 +116,7 @@ MSC + audio device, does not fit in 3 endpoints [TRM, ?]. Register-level notes:
 | Enumeration | `0bda:4a35`, high-speed, bcdDevice 0.02, Manufacturer "Realtek", Product "AP30", a serial string built from VID, PID and a date-like number (probably the same on every unit [?]) | [AP30] measured on a device |
 | Interfaces | USB audio (interface 2 shows a descriptor quirk in the Linux log: "no altsetting 3/6") + **HID** (interface 3, HID 1.11, probably media / volume keys [?]) | [AP30] measured |
 | Firmware | its own: no Realtek string, address or `0bda:4a35` anywhere in the RKNanoD image. The ALC5686 is documented with embedded flash and a FLASH_CS pin | [AP30] + [WEB] Igor's Lab |
+| Microphone | the board's small brass capsule (side B, by the gold jack) is the ALC5686's microphone. In USB DAC mode the device declares two microphone input terminals besides the headphone output, and Linux lists an "AP30" capture device. An 8 s capture at 48 kHz / 16-bit with nothing in either jack idles at −66 to −70 dBFS RMS and rises to −15 to −25 dBFS RMS (peaks −5 to −10 dBFS) with taps next to the capsule or speech; left and right are sample-identical, so one mono mic. Only usable in USB DAC mode: the RKNanoD cannot record it ([board_ap30.md](board_ap30.md)) | [measured, 2026-12-06] |
 | Rate limit | 24-bit / 48 kHz (reviewers); set by the ALC5686 and its firmware, which the RKNanoD firmware cannot change | [WEB] + [AP30] |
 | Audio output path | the ALC5686 has its own DAC and headphone driver (product class); in DAC mode the analog output may come from it through a switch, or it may feed the CS43198 over I2S. Not traced. The firmware does not run the CS43198 init on entering DAC mode | [WEB] + [AP30] + [?] |
 | Volume | from the host only; the wheel does nothing (see below) | [WEB] + [AP30] |
@@ -199,7 +203,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 | `7227` wiring: is GPIO0_14 its select; does it switch the USB pair or I2S / clock lines? | continuity from its pins to USB-C D+/D-, the ALC5686, the SoC USB balls and GPIO0_14 (ball A7) |
 | Which parts GPIO1_4 (amplifier enable) and GPIO0_12 (source switch) act on | continuity to the DAC / amp supply enables and the ALC5686 reset pin |
 | Who configures the CS43198 in DAC mode; how the ALC5686 reaches the output | logic analyser on the DAC's I2C and I2S pins in DAC mode |
-| ALC5686 descriptors: rates, HID usages, volume control | `lsusb -v -d 0bda:4a35`, ALSA capture |
+| ALC5686 descriptors: rates, HID usages, volume control (the capture side is answered: one mono mic) | `lsusb -v -d 0bda:4a35` |
 | Why charging is off in DAC mode | measure VBUS current in DAC mode |
 | Can the board source VBUS (host mode)? CC configuration? | trace the VBUS power path and the CC pins |
 | Is the OTG controller's DMA mode usable? | bare-metal test |

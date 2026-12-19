@@ -37,7 +37,7 @@ AP30 and disassembled, plus what was measured on the device.
 | Why the two numbers differ | unknown | [?] |
 | Echo Mini loader, for comparison | 4.06 | [EM] |
 | Chip ID it reports (Rockusb READ_CHIP_INFO) | ASCII `C262` followed by `USBC` (same as the Echo Mini) | [AP30] |
-| Flash info it reports (Rockusb READ_FLASH_INFO) | vendor field "Samsung eMMC", 983,040 sectors (480 MiB), block 512 KiB, page 8 KiB, ECC 0, CS0. The vendor field is probably a default value, not a read CID: the part on the board looks like an SD-NAND (see [../hardware/storage.md](../hardware/storage.md)) | [AP30]; vendor field meaning [?] |
+| Flash info it reports (Rockusb READ_FLASH_INFO) | vendor field "Samsung eMMC", 983,040 sectors (480 MiB), block 512 KiB, page 8 KiB, ECC 0, CS0. The vendor field is probably a default value, not a read CID: the part is a Titan Micro SD NAND, its own ID names no Samsung, and the stock driver runs it over the SD 2.0 protocol (see [../hardware/storage.md](../hardware/storage.md)) | [AP30]; vendor field meaning [?] |
 | Main stage linked at | 0x03000000 | [AP30] |
 
 The loader version is the same before and after installing V1.7.8 (4.16 both times), which confirms that updates do
