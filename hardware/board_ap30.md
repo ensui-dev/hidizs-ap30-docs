@@ -32,6 +32,7 @@ reference-board documents from public SDK copies are cited as "[WEB] EVK") · **
 |---|---|---|
 | Board silk, side A (faces screen and buttons) | `HT9102_V2.1` | [AP30] |
 | Board silk, side B (faces the battery) | `HDS_YXJ_20260420_V2.1` (inside a large outlined area that holds only test pads and traces; "HDS" is probably Hidizs, 20260420 a design date [?]) | [AP30] |
+| Board size | about **42.6 × 56.6 mm** (±0.3 mm), measured on two flat photos (one per side) straightened to the board edges and mounting holes; the scale agrees on four parts of known size (SoC 7.0 × 7.1 mm, DAC, USB-C shell 9.0 mm against the 8.94 mm standard) | [AP30] photo |
 | Side A carries | SoC, storage chip, empty eMMC BGA footprint, RTC, DAC, 24.576 MHz crystal, Realtek ALC5686, `7227` switch, 8 tact switches, 22-pin display connector | [AP30] |
 | Side B carries | both headphone jacks, USB-C, microSD slot, ALPS volume wheel, JieLi Bluetooth chip + coax to the antenna, RT6863 amplifier, battery pads | [AP30] |
 | Orientation | side B is side A mirrored left-right, the jack edge at the bottom on both sides (fixed by the five through-holes) | [AP30] |
@@ -232,7 +233,7 @@ Read from the packages of an opened retail unit [AP30]; photos of each part in [
 | RTC crystal | A, next to the RTC | `AQQT` (second line: lot/date code) | 2-pad SMD | 32.768 kHz by its position [?] |
 | DAC | A, centre | `CIRRUS` / `CS43198` | QFN-40 | Cirrus Logic CS43198 [AP30]; see [audio_dac_cs43198.md](audio_dac_cs43198.md) |
 | DAC crystal | A, above the DAC | `24.576` / `MHZ` | 4-pad SMD | 24.576 MHz (512 × 48 kHz), the CS43198's crystal [AP30 + DS] |
-| USB-audio chip | A, lower left | `ALC5686` | QFN-48 | Realtek ALC5686 [AP30]; see [usb.md](usb.md) |
+| USB-audio chip | A, lower left | `ALC5686` | QFN-48, 6 × 6 mm (measured on the straightened photo) | Realtek ALC5686 [AP30]; see [usb.md](usb.md) |
 | ALC5686 crystal | A, beside it | `24.000 MHZ` | 4-pad | 24.000 MHz |
 | SoC crystal | A, below the SoC | `24.000` / `MHZ` | 4-pad | 24 MHz SoC oscillator (the only crystal next to the SoC) [?] |
 | Switch | A, between the 24.576 MHz part and the SoC | `7227` | 10-lead leadless (3+2+3+2), ~1.4×1.8 mm | 7227 family of DPDT analog / USB 2.0 switches (WillSemi WAS7227Q, Full-Way FSW7227) [?]; fits the USB mux selected by GPIO0_14, or an I2S / clock switch between the RKNanoD and the ALC5686 [?] |

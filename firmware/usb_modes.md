@@ -55,7 +55,11 @@ That serial is probably the same on every unit [?]; it is not reproduced here.
 [AP30]
 
 1. USB power (VBUS, a GRF status bit) is polled from the main loop and must be stable for 0.5 s (50 ticks).
-2. The firmware powers the USB PHY, resets the controller and waits up to **3 s** for host activity.
+2. The firmware powers the USB PHY, resets the controller, connects its pull-up and waits up to **3 s** for host
+   activity. Host activity means a **bus suspend followed by a bus reset**: a real host leaves the bus idle while it
+   debounces the new connection (long enough for the controller to report suspend), then resets it. Once a suspend
+   has been seen the 3 s limit no longer applies and the firmware waits for the reset. A reset with no suspend before
+   it is not counted, so the player falls back to charger only [AP30, code; V1.8.3 behaves the same in ap30emu].
 3. **Host seen** → task 11 (overlay 9), the USB mode menu.
 4. **Timeout** → charger only: charging starts, no USB function.
 5. USB power removed → the session ends (message 0x0a), the idle power-off timer restarts, the charger flags clear.

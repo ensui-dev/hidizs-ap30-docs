@@ -88,6 +88,7 @@ flowchart LR
 | Host mode | 4 channels, one root port; no HNP / SRP |
 | FIFO | 308 × 35 bits in total |
 | DMA | the TRM says both "AHB slave only, no internal DMA" and "internal DMA logic"; the stock driver copies FIFOs by CPU [AP30] |
+| FIFO sizes | the stock firmware never sets the receive or transmit FIFO sizes: it keeps the controller's values after reset. The bulk IN endpoint shares transmit FIFO 0 with EP0, so a 512-byte packet needs that FIFO to be at least 128 words deep after reset. The reset sizes themselves are not in the TRM and have not been read on a device [AP30, code; sizes ?] |
 | PHY control | GRF `USBPHY_CON0-11` (0x80-0xAC), `UOC_CON0-2` (0xB0-0xB8; CON2 holds VBUS charge / discharge enables), status `SOC_USB_STATUS` (0xE8) |
 | VBUS status bits | bit 0 `utmiotg_vbusvalid`, **bit 1 `utmisrp_bvalid`** (used as "USB power present"), bit 2 `utmiotg_avalid`, bit 3 `utmisrp_sessend` |
 | On the device | `0xE` (bits 1-3) with the cable in; on unplugging it steps 0xE → 0xC → 0x8 → 0 within about 1 ms (bit 1 clears first, then 2, then 3), the reverse on plugging in; bit 0 was never set [AP30, device test with a custom image, one unit, 2026-11-29] |
@@ -112,7 +113,7 @@ MSC + audio device, does not fit in 3 endpoints [TRM, ?]. Register-level notes:
 
 | Item | Value | Tag |
 |---|---|---|
-| Part | Realtek ALC5686, QFN-48, board side A lower left, own 24.000 MHz crystal | [AP30] marking |
+| Part | Realtek ALC5686, QFN-48 (6 × 6 mm, measured on a photo), board side A lower left, own 24.000 MHz crystal | [AP30] marking |
 | Enumeration | `0bda:4a35`, high-speed, bcdDevice 0.02, Manufacturer "Realtek", Product "AP30", a serial string built from VID, PID and a date-like number (probably the same on every unit [?]) | [AP30] measured on a device |
 | Interfaces | USB audio (interface 2 shows a descriptor quirk in the Linux log: "no altsetting 3/6") + **HID** (interface 3, HID 1.11, probably media / volume keys [?]) | [AP30] measured |
 | Firmware | its own: no Realtek string, address or `0bda:4a35` anywhere in the RKNanoD image. The ALC5686 is documented with embedded flash and a FLASH_CS pin | [AP30] + [WEB] Igor's Lab |
