@@ -154,6 +154,8 @@ The ones an owner is most likely to notice, with links to the full entries:
 | exFAT size check can never fail | The 64-bit total-sector count is cut to 32 bits before the "more than 2^32 sectors" check (~0x030583c6). | Volumes above 2 TiB keep a truncated size. | – | Hidizs | [AP30, ?] |
 | exFAT close writes size twice | On close the file size is written to both "valid data length" and "data length" (fine for sequential writes); an unused long-name buffer is built. | Harmless for normal use. | – | Hidizs | [AP30, ?] |
 | Dead second file-system probe; empty format branches | A second probe routine (0x0305892c) has no caller; the formatter keeps empty branches where the SDK created folders. | Harmless. | – | Hidizs | [AP30] |
+| First start reformats a valid user volume | On a first start (empty settings partition, factory defaults) the user volume is formatted even when it already holds a valid FAT32. The format writes one FAT copy and the boot sector, so remains of an older, differently placed FAT or root directory are not overwritten. | Only when the settings area is empty (new unit, or after it was erased): files on the internal disk are lost. | Back up the internal disk first. | Hidizs [?] | [V1.7.8, inferred from emulation] |
+| Interrupted first-start format is not redone | A first-start format of the user volume that is cut by a power loss is not repeated at the next start. | A half-formatted internal disk until it is formatted again. | – (no tested way yet) | Hidizs [?] | [V1.8.3, inferred from emulation, one cut position] |
 
 ## Media library, favourites, tags and CUE sheets
 

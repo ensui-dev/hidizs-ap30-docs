@@ -166,7 +166,8 @@ Notes [AP30 unless tagged]:
   0x080000 (see [hardware/audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md)). The low-gain value is one the
   DAC data sheet marks reserved (see [known_bugs.md](known_bugs.md)).
 * **Screen Off** is the backlight timeout ([power_management.md](power_management.md)); the table behind it also has
-  a "never" entry that the menu does not offer [AP30].
+  a "never" entry that the menu does not offer [AP30]. With default settings V1.8.3 turns the screen off about 60 s
+  after the last key, and only Power wakes it [inferred from emulation].
 * **Brightness** shows 5 levels, while the firmware's duty table has 6 entries; the mapping of UI level to table
   index is not checked ([display_and_input.md](display_and_input.md)) [?].
 * **Screen-Off Button Settings**: which keys still work with the screen off. Full table in

@@ -124,6 +124,9 @@ Part 1 is addressed in blocks of 0x400 sectors (512 KiB) [AP30]:
 | 0x1400 + 0x40000 … | 0x5F400 … | library: 16-byte tree/index entries; a 0x20-sector directory map at +0x42000; group and sort tables at +0x44000 / +0x50000 / +0x51000 / +0x54000 (sort lists, favourites header area) | scan, sort, record delete |
 | byte offsets 0xA600000 / 0xA800000 | | u16 sort-order index per category | sort |
 
+With a 5,000-track card, V1.7.8 and V1.8.3 wrote nothing above part-1 sector 0x5441F, and nothing at or above
+0x5CE00 [inferred from emulation, write log].
+
 [AP30; the data found in a device dump falls on these offsets.] The library database begins after the first five
 blocks [AP30]. There is **one library at a time**: it describes the disk that was scanned last. Writing part 1 is
 "safe" in the sense that bad data costs settings or the library, nothing worse [AP30].
@@ -183,6 +186,11 @@ blocks [AP30]. There is **one library at a time**: it describes the disk that wa
   message [AP30].
 - A card change seen by the library menu marks the library dirty, and the rebuild runs on the newly selected disk
   [AP30]. That rebuild is what loses favourites (below).
+- **No check for changed files.** The library is rebuilt only after a card change while the player runs, a start
+  without the card followed by an insertion, an unclean power loss, or a write from a computer over USB. Tags edited or
+  files added or removed on the card in another device while the player is off are not noticed at the next start:
+  pull the card and insert it again with the player on to force a rebuild [V1.8.3, inferred from emulation; matches one user's
+  report from a device].
 
 ## The media library
 

@@ -108,7 +108,7 @@ tasks that share a window can never run together.
 | 11 | USB audio class 1 + HID (48 kHz / 16-bit) | 0x03082928 | never selected on the AP30 [AP30]; the Echo Mini's USB DAC [EM] |
 | 12 | USB mass storage (bulk-only, SCSI, Rockchip vendor commands) | 0x03083610 | |
 | 17 | picture viewer (task 6) | main | |
-| 18 | image service: cover art from ID3, APE, FLAC/OGG, ASF, MP4 tags; EXIF thumbnails | 0x03084664 | |
+| 18 | image service: cover art from ID3, APE, FLAC/OGG, ASF, MP4 tags; EXIF thumbnails. An embedded cover is shown only if it is a baseline (not progressive) JPEG of at most 600 × 600 pixels and 256 KiB; anything else gets the default artwork [AP30, code; V1.8.3 inferred from emulation] | 0x03084664 | |
 | 19 / 20 | baseline JPEG decoder / BMP decoder | 0x03089654 | |
 | 21 | main menu (task 0); also runs the firmware update | main | |
 | 22 | library menu (task 1) | main | |

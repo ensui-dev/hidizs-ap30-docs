@@ -312,7 +312,8 @@ Register `0x080000` [AP30 + DS 7.5.1]; setting stored at settings-block offset +
 | Low | 0x10 | `OUT_FS` = 01, which the datasheet marks **reserved**; the documented low option would be 0x20 = 1.41 V |
 
 - The datasheet allows `OUT_FS` changes only while the headphone stage is powered down (`PDN_HP` = 1); the settings
-  menu writes the register directly [AP30].
+  menu writes the register directly [AP30], also during playback with the headphone stage powered (V1.7.8 and V1.8.3,
+  inferred from emulation). No audible effect is known [?].
 - Whether the RT6863 has a gain pin of its own is unknown [?].
 - Vendor output figures (61 mW SE / 137 mW BAL at 32 Ω) are on [audio_amp_rt6863.md](audio_amp_rt6863.md).
 
