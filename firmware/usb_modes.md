@@ -198,7 +198,7 @@ buffer → DMA channel 5 → I2S1 → CS43198; HID keys for next / previous / pl
 AP30: the class selector (configuration block +0x2e8) is only ever written with 0 [AP30]. The Snowsky Echo Mini added
 USB DAC mode through this class in its V2.4.0 firmware (48 kHz) [EM, see
 [related/snowsky_echo_mini.md](../related/snowsky_echo_mini.md)]. A custom firmware could use it instead of the Realtek
-chip; limits are three device endpoints besides EP0 and CPU FIFO copies [TRM ch14, ?].
+chip; limits are three device endpoints besides EP0 and FIFO copies by the CPU or DMAC1 [TRM ch14, ?].
 
 ## Charging in each mode
 

@@ -87,7 +87,7 @@ flowchart LR
 | Device mode | EP0 + 3 endpoints, of which one periodic IN endpoint ≤ 64 bytes |
 | Host mode | 4 channels, one root port; no HNP / SRP |
 | FIFO | 308 × 35 bits in total |
-| DMA | the TRM says both "AHB slave only, no internal DMA" and "internal DMA logic"; the stock driver copies FIFOs by CPU [AP30] |
+| DMA | the TRM says both "AHB slave only, no internal DMA" and "internal DMA logic"; the stock driver moves packets of 512 bytes and more with DMAC1 (memory to memory, through the FIFO window) and smaller ones by CPU [AP30, code] |
 | FIFO sizes | the stock firmware never sets the receive or transmit FIFO sizes: it keeps the controller's values after reset [AP30, code]. Read on the device after reset: receive FIFO **147 words**, one shared transmit FIFO of **128 words** (exactly one 512-byte packet) for EP0 and every bulk IN endpoint, a 16-word FIFO 1; 308 words in all. The controller is built in **shared-FIFO mode**, core release 2.91a (`GSNPSID` 0x4F54291A) [AP30, device test with a custom image, one unit, 2026-12-21] |
 | Transfer limits | 11-bit transfer-size and 4-bit packet counters: one IN transfer is at most **2047 bytes and 15 packets** (three full 512-byte packets); the non-periodic request queue has 2 entries. A larger transfer hung [AP30, device test with a custom image, one unit, 2026-12-22; TRM of the RK3128's controller of the same family for the field meanings] |
 | PHY control | GRF `USBPHY_CON0-11` (0x80-0xAC), `UOC_CON0-2` (0xB0-0xB8; CON2 holds VBUS charge / discharge enables), status `SOC_USB_STATUS` (0xE8) |

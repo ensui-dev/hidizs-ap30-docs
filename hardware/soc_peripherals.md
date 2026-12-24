@@ -608,7 +608,8 @@ Stock: unused (gated and held in reset at boot) [AP30].
 * Gate hclk_usbc 0x6A, clk_usbphy 0x07; resets usbotg 0x00, usbphy 0x01, usbglb 0x02 [TRM ch3.7].
 * The USB PHY's 480 MHz output can clock the cores and some peripherals (`CRU_MODE_CON` bit 4) [TRM ch3].
 
-Stock: device mode only, CPU FIFO copies (no DMA); mass storage (`071b:3203`) with Rockchip vendor SCSI commands;
+Stock: device mode only; the controller has no DMA of its own in use, DMAC1 copies packets of 512 bytes and more to
+and from the FIFOs, the CPU smaller ones; mass storage (`071b:3203`) with Rockchip vendor SCSI commands;
 the boot loader uses the same controller for Rockusb (`2207:262d`); USB DAC mode is a separate Realtek chip, not this
 controller [AP30] → [usb.md](usb.md), [usb_modes.md](../firmware/usb_modes.md).
 
