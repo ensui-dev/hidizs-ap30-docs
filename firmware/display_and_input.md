@@ -198,7 +198,7 @@ The backlight timeout values are in [power_management.md](power_management.md#ba
 * Steps go into two per-direction counters; the UI takes **one step per request** and the backlog is capped at one,
   so **fast turns lose steps** (see [known_bugs.md](known_bugs.md)). A wheel step restarts the backlight idle timer.
 * Wheel steps arrive as type-4 (release) events with code 0x200 / 0x400.
-* Steps per detent and detents per turn are unknown [?]; reviewers report 100 volume steps [WEB].
+* One volume step per detent and 12 detents per turn, so the 100 volume steps take about 8.3 turns [AP30, device test with a custom image, one unit, 2026-12-21]; see [input.md](../hardware/input.md).
 * In USB DAC mode the wheel is still read, but the events go nowhere (the Realtek chip plays the audio; see
   [usb_modes.md](usb_modes.md)).
 
@@ -265,7 +265,8 @@ Full entries in [known_bugs.md](known_bugs.md#display-text-and-input):
 * WR pulse width in ns; which clock the VOP timing register counts.
 * Backlight polarity and the UI-level → duty-table mapping.
 * Meaning of configuration bytes +0x16 and +0x2c, and of message 0x1aa.
-* Encoder edges per detent, detents per turn, which direction is "up".
+* Which physical turning direction is "up" (edges per detent and detents per turn are answered by device tests, see
+  [input.md](../hardware/input.md)).
 * Whether the wheel push switch is on PLAYON.
 * Why Power is ignored for 5 s after USB power appears.
 * Real ladder timings (the 4/3 stretch is derived).

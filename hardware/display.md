@@ -235,6 +235,10 @@ Registers the stock driver uses [AP30]:
   transfer.** The stock driver avoids this simply because it never reads the VOP (a search of the whole image finds
   no read of the status or interrupt-status registers [AP30]); the next window starts with a mode write, after the
   synchronous DMA flush.
+* **A mode write right after a store is safe** [AP30, device test with a custom image, one unit, 2026-12-21; slowest bus timing]: a RAM-write
+  command already on the bus when `VOP_MCU_CON` was written still completed, and one data byte queued behind it was
+  sent as well, before the mode change took effect. What the earlier test lost were whole queued bursts; whether a
+  queue deeper than one byte can be cut was not measured [?].
 * In the split (two- or four-phase) modes a write to the command register sends an extra command cycle, so panel
   commands have to be sent in byte mode (as the stock window routine does).
 

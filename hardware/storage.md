@@ -107,6 +107,19 @@ A model of the bus that adds a pause of about 3.0 µs (internal) and 4.1 µs (mi
 multi-block read reproduces both DMA rates to within 0.01 % [inferred from emulation: a fitted value, not a measurement
 of the cards]. The same model does not yet match the microSD PIO rate.
 
+**DMA read rate by read size** [AP30, device test with a custom image, one unit, 2026-12-21]: 4 MiB read with DMA, best of three, in KiB/s. The DMA
+burst length (4, 8 or 16 words) made no difference (within 0.5 %); only the number of sectors per multi-block read
+matters:
+
+| Sectors per read command | 8 | 32 | 128 | 256 | 256, CPU polling instead of sleeping |
+|---|---|---|---|---|---|
+| internal chip | 8 000 | 16 000 | 18 287 | 19 350 | 19 696 |
+| microSD (Kingston Canvas Select Plus 512 GB, A1) | 4 007 | 11 160 | 17 289 | 19 717 | 19 940 |
+
+Each read command costs about 1 ms extra on the microSD card and about 0.5 ms on the internal chip, so one sector
+costs nearly as much as eight: reading the FAT or a directory a sector at a time is slow, and large reads reach
+about 19-20 MB/s on both. A task that sleeps in 200 µs steps while the DMA runs loses 1-2 % of the rate.
+
 **Power and reset:** the stock code gates `hclk_emmc` around each access to the internal flash [AP30]. The firmware
 locks the firmware area against writes unless a software key ("NAND", 0x444E414E) is set around the updater's writes
 [AP30]; see [../firmware/storage_and_filesystems.md](../firmware/storage_and_filesystems.md).
@@ -169,7 +182,7 @@ No throughput has been benchmarked on the SD-NAND or the microSD path. Known fig
 | Figure | Value | Tag |
 |---|---|---|
 | Bus maximum (HS, 4-bit) | 25 MB/s | [TRM] |
-| Effective sequential read, estimate | ~10-15 MB/s (bus minus PIO, command and interrupt overhead) | [?] |
+| Effective sequential read | about 19-20 MB/s with DMA and reads of 128 sectors or more; about 10.6 MB/s (internal) and 7.5-8.9 MB/s (microSD) by CPU copy at 48 MHz (above) | [AP30, device tests] |
 | PIO cost, estimate | ~100 cycles per 64 bytes ≈ 1.6 cycles/byte (~1.6 % of a 100 MHz core at 1 MB/s) | [?] |
 | Loader USB mode read speed | 1.18 MiB/s measured over Rockusb (limited by the loader and its 16-sector reads) | [AP30] measured |
 | Highest stock stream rate | DSD256 DSF ≈ 2.8 MB/s; 24/192 WAV ≈ 1.15 MB/s | arithmetic |

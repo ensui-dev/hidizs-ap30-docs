@@ -320,7 +320,8 @@ The e-book reader (overlay 30, TXT only: code page or UTF-16, line wrap by glyph
    location) or, in folder modes, by the N-th-file walk [AP30].
 
 Steady-state bandwidth is ample: the heaviest streams (DSD256 about 2.8 MB/s, 24/192 PCM about 1.15 MB/s) are well
-below the 10-15 MB/s a 4-bit 50 MHz bus can deliver with PIO [estimate]. The storage share of the track-change gap is
+below the 7.5-10.6 MB/s a CPU copy (PIO, as the stock driver uses) reached in a device test at 48 MHz, and far below
+the 19-20 MB/s of DMA reads ([storage.md](../hardware/storage.md#throughput)) [AP30, device tests]. The storage share of the track-change gap is
 about 15-70 ms, mostly the core-B module reload and per-track tag parsing, more in folder mode with big folders
 [estimate]. The whole gap: [audio_playback.md](audio_playback.md#track-change-and-the-gap).
 

@@ -410,6 +410,10 @@ route C for the CS43198 DAC (address 0x66, 400 kHz); one common interrupt handle
 * Gates 0x10/0x12/0x13 (I2S1 clocks), 0x14/0x16 (I2S0), 0x81/0x82 (pclk); resets 0x03 (I2S0), 0x04 (I2S1)
   [TRM ch3.7; AP30].
 * The SoC has no DSD interface; DSD can only leave as DoP inside PCM frames [TRM ch13].
+* **An underrun keeps the channel order** [AP30, device test with a custom image, one unit, 2026-12-21]: after the TX FIFO runs dry, the next word
+  goes to the left slot again. A left-only tone stayed on the left in 9 of 9 trials: after the DAC set-up (which
+  underran by itself) and after 8 deliberate underruns of 2 ms plus 1 to 8 slots, odd and even. So neither a start
+  from an empty FIFO nor an underrun can swap left and right, and no realignment step is needed.
 
 Stock: I2S1 route A, master, 24-bit samples in 32-bit slots, SCLK = 64 fs, MCLK from the ACODEC PLL through
 `CLKSEL3` ÷ 5; fed by DMAC1 channel 5, one transfer per PCM block re-armed from the DMA interrupt [AP30] →
@@ -593,6 +597,9 @@ Stock: unused (gated and held in reset at boot) [AP30].
   channels, one port. Data FIFO 308 × 35 bits in total. The feature list mentions SRP/HNP; ch14 says no HNP/SRP
   [TRM ch1.1 vs ch14.1].
 * DMA: the TRM says both "AHB slave only, no internal DMA" and "internal DMA logic" [TRM ch14.1.1 vs 14.2.1].
+* **Measured configuration** [AP30, device test with a custom image, one unit, 2026-12-21/22]: shared-FIFO mode; after reset RX 147 words, the shared
+  non-periodic TX FIFO 128 words, FIFO 1 16 words; at most 2047 bytes and 15 packets per transfer; 2-entry request
+  queue. Details: [usb.md](usb.md#rknanod-usb-otg-controller).
 * PHY control in the GRF: `GRF_USBPHY_CON0-11`, `GRF_UOC_CON0-2`; status `GRF_SOC_USB_STATUS` [TRM ch4].
 * **UART bypass (UART0B)** [TRM ch14.3]: with the PHY in bypass mode the USB pads become UART0. Transmit drives D−;
   receive comes through the single-ended D+ line indicator (the TRM table labels the receive pin both "D−" and "DP":

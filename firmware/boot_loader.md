@@ -354,6 +354,11 @@ that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30]
   parameter `00 00` instead of `00 01` it jumps to the MaskROM USB entry at ROM 0x8C. On the device the firmware obeys
   (black screen), but in early tests the high-speed `2207:262d` did not appear; this path is untested since the loader
   logic was understood. Details: [usb_modes.md](usb_modes.md), [../guides/recovery.md](../guides/recovery.md).
+* **A reset request does not reset the clock unit or the GRF.** Clock gates, soft resets and the USB PHY controls keep
+  whatever the firmware left in them. A custom image that requested the loader reboot with the USB block's clock
+  gated, held in reset or its PHY suspended from the GRF left the loader invisible on USB, with or without a re-plug
+  [AP30, device test with a custom image, one unit, 2026-12-21/22]; the stock reboot path puts these back first [AP30, code]. The loader serves USB
+  as long as USB power is present, so the cable can stay in [AP30, loader code].
 * **The `FWUP` tag** [AP30]: at boot the firmware reads sectors 1-2 of IDB copy 0 (op 0x04 addresses 1-2); if the bytes
   `F W U P` are present it overwrites them with 0xFF and writes the sector back. Only those four bytes change. When this
   happens the settings fail their check and the firmware falls back to factory defaults. The tag was not present on the

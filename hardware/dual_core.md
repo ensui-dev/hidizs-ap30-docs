@@ -87,6 +87,20 @@ protection unit). The SoC overview is in [soc_rknanod.md](soc_rknanod.md); regis
   does not cover the mailbox [TRM fig 2-1]; [WEB] Arm.
 * **RAM timing:** HIGHRAM0/1 have their own "one more response cycle" bits (`GRF_INTER_CON0` bits 14/15) for high core-B
   clocks ([soc_rknanod.md § SRAM response cycles](soc_rknanod.md#sram-response-cycles)) [TRM ch4, ch12.3].
+* **Access costs** [AP30, device test with a custom image, one unit, 2026-12-21; cycles of the measuring core per access, best of 3; core B at 48 /
+  100 MHz]:
+
+  | Access | Core A, 48 MHz | Core A, 200 MHz | Core B, 48 MHz | Core B, 100 MHz |
+  |---|---|---|---|---|
+  | SYSRAM0 load / store | 1.24 / 1.11 | 2.27 / 1.25 | 9.41 / 8.65 | 7.26 / 5.76 |
+  | SYSRAM1 load | 1.87 | 3.48 | | |
+  | HIGHRAM0 load / store | 8.37 / 7.76 | 12.5 / 11.75 | | |
+  | HIGHRAM1 load / store | 9.37 / 8.75 | 14.5 / 13.76 | 1.25 (load) | 1.25 (load) |
+  | Peripheral (APB) load / store | 4.12 (load) | 15.5 (load) | 12.41 / 8.70 | 12.1 / 7.63 |
+
+  Reaching the other core's RAM costs about 6-15 cycles per access. A peripheral load takes about the same time at
+  either clock (about 80-85 ns), so it does not get faster with the core. At 200 MHz the SRAM response cycle adds
+  about one cycle per load.
 
 ## Core B control: clock, reset, power
 
@@ -249,6 +263,9 @@ layouts, timeouts and the info structure: [core_b_codecs.md](../firmware/core_b_
 * **Not documented:** whether every peripheral line reaches both NVICs (could core A take IRQ 40, could core B take
   DMAC1's IRQ 6 or a GPIO line?). The TRM's "20 external interrupts" per NVIC (ch7.1.1) contradicts the 41-line table
   and core B's use of IRQ 40 [TRM vs AP30].
+* **Seen on the device** [AP30, device test with a custom image, one unit, 2026-12-22]: core B's NVIC latches DMAC1's line 6, the TIMER (19), the
+  SAR-ADC (20) and mailbox A→B lines 11 and 12; mailbox B→A channels reach core A only. So peripheral lines do reach
+  core B; whether every line does is still open.
 * Each core's NVIC is private: core A cannot pend, enable or mask core B's interrupts directly; it can only signal
   through the mailbox or a peripheral [WEB] Arm.
 * The stock core B's RAM vector table and initial SP are both at 0x01022000 [AP30].
@@ -262,7 +279,7 @@ layouts, timeouts and the info structure: [core_b_codecs.md](../firmware/core_b_
 | Channels | 6 | 2 |
 | Hardware requests | I2S0/1, SPI0/1, UART0/2, UART1, SDMMC, eMMC, VOP | 0 HIFIACC RX, 1 HIFIACC TX |
 | Stock user | core A only | core B only (feeds HIFIACC) |
-| Known reach | reads HIGHRAM1 (stock audio copy) [AP30]; PMU-SRAM [EM]; HIGHRAM0 untested | HIGHRAM, HIFIACC; SYSRAM untested |
+| Known reach | SYSRAM0 to and from SYSRAM0, HIGHRAM0, HIGHRAM1 and PMU-SRAM, with every pairing of its two AHB masters, also while core B loads HIGHRAM1 [AP30, device test with a custom image, one unit, 2026-12-22] | HIGHRAM, HIFIACC; SYSRAM untested |
 
 [TRM ch2.4, ch8; AP30; EM]
 
@@ -430,6 +447,11 @@ starts or stops core B:
   first.
 * **`hclk_cal_core` must be on before touching HIGHRAM:** with it gated, core-A stores to HIGHRAM never complete and no
   mailbox status bit rises.
+* **Audio played from HIGHRAM1 under load** [AP30, device test with a custom image, one unit, 2026-12-22]: DMAC1 fed I2S1 at 192 kHz from a ring in
+  HIGHRAM1 for over 13 minutes while core B ran a read-modify-write loop over 96 KiB of HIGHRAM1 (about 35 MB/s): no
+  underrun, the I2S FIFO never fell below half (16 of 32 words), rate within ±4 ppm. Rings in PMU-SRAM and SYSRAM0
+  ran clean too (shorter runs). A 4 KiB DMA copy between SYSRAM0 and HIGHRAM1 takes about 225 µs (about 245 µs with
+  core B's load).
 * **No mailbox traffic while core B is in reset:** writing an A2B command or data word raises no A2B status bit, and a
   write by core A into the B2A registers raises no B2A status bit.
 
@@ -446,8 +468,10 @@ running.
 2. ~~Cross-core exclusives~~ answered: no global monitor (device test 2026-11-25). Still open: bit-band atomicity on a
    0x400x_xxxx register from both cores.
 3. ~~MPU~~ answered: neither core has one (device test 2026-11-25).
-4. **Interrupt routing:** does every line reach both NVICs; is `ICTR` the same on both cores?
-5. **DMA reach:** can DMAC2 access SYSRAM and PMU-SRAM; can DMAC1 access HIGHRAM0?
+4. **Interrupt routing:** does every line reach both NVICs; is `ICTR` the same on both cores? (Lines 6, 11, 12, 19
+   and 20 reach core B: device test, 2026-12-22.)
+5. **DMA reach:** can DMAC2 access SYSRAM and PMU-SRAM? (~~DMAC1 and HIGHRAM0~~ answered: it reaches all four RAMs,
+   device test 2026-12-22.)
 6. ~~PD_HIGH power-down~~ answered by a device test (2026-11-25): HIGHRAM keeps its contents with only its clocks gated
    (1 ms tested) and loses all banks across a 10 ms power-down; `PMU_PWRDN_ST` reports "down" about 1.4 µs after the
    request and "up" about 5 µs after power-on. See [Power, clocks and the mailbox: device facts](#power-clocks-and-the-mailbox-device-facts).

@@ -102,7 +102,7 @@ One line per chip; the full board description (pin assignment, power tree, test 
 | **JieLi** Bluetooth SoC (QFN-32, JL logo, marking `…-56C4`, probably AC6956C4 [?]) | Bluetooth 5.3 transmitter, SBC | own 24 MHz crystal, coax to an FPC antenna on the back cover; UART link to the RKNanoD [AP30] | [../hardware/bluetooth.md](../hardware/bluetooth.md) |
 | **AnalogTek AT85163S** (MSOP-8) | real-time clock | PCF8563-compatible at I2C address 0xA2, 32.768 kHz crystal [AP30 + ?] | [../hardware/rtc.md](../hardware/rtc.md) |
 | Storage chip, 8-pad LGA, marked "TM3F4GUAI" | internal flash (FW1 / FW2 / settings / user volume) | SD-NAND-style package, ≈ 4 Gbit [?]; vendor not identified; an empty BGA footprint next to it looks like an alternative eMMC site [?] | [../hardware/storage.md](../hardware/storage.md) |
-| ALPS rotary encoder | volume wheel | quadrature on two GPIOs, 15 detents per turn; pressing the wheel is the Power key (device-tested) | [../hardware/input.md](../hardware/input.md) |
+| ALPS rotary encoder | volume wheel | quadrature on two GPIOs, 12 detents per turn; pressing the wheel is the Power key (device-tested) | [../hardware/input.md](../hardware/input.md) |
 | 2.0" IPS panel, 22-pin FPC "FDT0201B015-V02" | display | no controller marking visible; init sequence known [AP30] | [../hardware/display.md](../hardware/display.md) |
 | 1200 mAh Li-po ("923033") | battery | soldered to pads BAT+ / BAT- / NTC, protection PCB on the cell [AP30] | [../hardware/power.md](../hardware/power.md) |
 | Crystals | 24.000 MHz (SoC), 24.576 MHz (audio clock), 24.000 MHz (ALC5686), 24.000 MHz (JieLi), 32.768 kHz (RTC, by position [?]) | [AP30] | [../hardware/board_ap30.md](../hardware/board_ap30.md) |
