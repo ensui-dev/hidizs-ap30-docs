@@ -320,8 +320,9 @@ The TRM has **no register list** for it. What is known comes from the stock modu
 | +0x00 | DMA/general control; stock writes 0x01080108 once | [AP30]; [EM] |
 | +0x04 | interrupt control; stock writes 0x00830083; bit 15 = LPC mode, set before a block and cleared after | [AP30]; [EM] |
 | +0x08 | status: bit 15 = block done | [EM] |
-| +0x0C | function and start: bits 31:29 function (0 APE channel X, 1 APE channel Y, 2 FFT, 3 ALAC, 4 MAC, 5 FLAC), bits 27:15 block length (13 bits, ≤ 8191), low bits = 3 to start; write 0 after the block (and before reading FFT results) | [EM] |
+| +0x0C | function and start: bits 31:29 function (0 and 1 the two APE channels, 2 FFT, 3 ALAC, 4 MAC, 5 FLAC), bits 27:15 block length (13 bits, ≤ 8191), low bits = 3 to start; write 0 after the block (and before reading FFT results) | [EM] |
 | +0x10 | clear; stock writes 3 | [AP30] |
+| +0x20 | APE: filter configuration (level and file version); bit 31 for file versions from 3980; bit 21 clears the filter memories | [EM]; [AP30, inferred from emulation] |
 | +0x24 | FFT: size code in bits 31:29 (64 → 0 … 1024 → 4), bit 27 no scaling, bit 20 real input | [EM, measured] |
 | +0x28 | ALAC: `bps << 24` OR `order << 16` OR `quantisation << 8` | [AP30]; [EM] |
 | +0x2C | FLAC LPC: `order << 16` OR `shift << 8` | [AP30]; [EM] |
@@ -338,6 +339,20 @@ The TRM has **no register list** for it. What is known comes from the stock modu
   outputs come out in natural order, forward transform only, twiddles of about 14 bits; while the function field still
   says FFT, the data memory returns a fixed value.
 * The MAC and FFT functions are not used by any stock module [AP30].
+* **APE filters, as the stock module drives them** [AP30, inferred from emulation of all four official releases; the
+  same steps as in the Echo Mini study, which read them from code; not measured on a device]:
+  1. *When a stream opens:* +0x0C gets the block length 4096 (0x08000000); +0x20 gets 0x80000000, then the
+     configuration (0xC40BDF00 for level 5000, file version 3990), then the configuration with bit 21 set, which clears
+     both channels' filter memories; +0x10 = 3; +0x00 = 0x01080108; +0x04 = 0x00830083; then one start without data.
+  2. *For each channel and block of up to 4096 samples:* +0x0C gets the function and the length, +0x20 is written again
+     (0x80000000, then the configuration), bits 1:0 of +0x0C start it, and DMAC2 moves the block from HIGHRAM to the
+     input FIFO and from the output FIFO back to the same buffer.
+  3. *The end* is taken from DMAC2's raw transfer status, not from +0x08.
+
+  An emulator that treats the block as Monkey's Audio's NN filters, with separate memories per channel, decodes levels
+  2000-5000 (file versions 3970 and 3990, 16 and 24 bits, mono and stereo) bit-exact. Open: which of functions 0 and 1
+  is channel X and which is Y (the sources disagree), and what the hardware does when its 32-bit sums overflow or its
+  sample history saturates.
 * Clock gate: the Echo Mini study names CLKGATE7 bit 15 for HIFIACC; the TRM register table puts `hclk_hifi` at
   CLKGATE3 bit 9 (id 0x39), and that is the bit the AP30's core-B modules use. CLKGATE7 bit 15 is `hclk_lcdc`
   [TRM ch3.7; AP30 vs EM].
@@ -478,7 +493,8 @@ running.
 7. **HIGHRAM extra-cycle threshold:** the stock firmware switches at 300 MHz, the TRM says ~150 MHz, and the Echo Mini
    saw faults at 200 MHz without it.
 8. **IMDCT36 / SYNTH power domain:** PD_LOGIC (block diagram) or tied to PD_HIGH? Test: access them with PD_HIGH off.
-9. **HIFIACC MAC function** and the APE filter registers: mapped from code only, not measured.
+9. **HIFIACC MAC function** and the APE filter registers: mapped from code and emulation only, not measured; for APE
+   also the channel order and the overflow cases ([HIFIACC](#hifiacc)).
 
 ## Sources
 
