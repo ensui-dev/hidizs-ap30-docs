@@ -320,7 +320,7 @@ The TRM has **no register list** for it. What is known comes from the stock modu
 | +0x00 | DMA/general control; stock writes 0x01080108 once | [AP30]; [EM] |
 | +0x04 | interrupt control; stock writes 0x00830083; bit 15 = LPC mode, set before a block and cleared after | [AP30]; [EM] |
 | +0x08 | status: bit 15 = block done | [EM] |
-| +0x0C | function and start: bits 31:29 function (0 and 1 the two APE channels, 2 FFT, 3 ALAC, 4 MAC, 5 FLAC), bits 27:15 block length (13 bits, ≤ 8191), low bits = 3 to start; write 0 after the block (and before reading FFT results) | [EM] |
+| +0x0C | function and start: bits 31:29 function (0 APE channel Y, 1 APE channel X, see below; 2 FFT, 3 ALAC, 4 MAC, 5 FLAC), bits 27:15 block length (13 bits, ≤ 8191), low bits = 3 to start; write 0 after the block (and before reading FFT results) | [EM] |
 | +0x10 | clear; stock writes 3 | [AP30] |
 | +0x20 | APE: filter configuration (level and file version); bit 31 for file versions from 3980; bit 21 clears the filter memories | [EM]; [AP30, inferred from emulation] |
 | +0x24 | FFT: size code in bits 31:29 (64 → 0 … 1024 → 4), bit 27 no scaling, bit 20 real input | [EM, measured] |
@@ -350,9 +350,13 @@ The TRM has **no register list** for it. What is known comes from the stock modu
   3. *The end* is taken from DMAC2's raw transfer status, not from +0x08.
 
   An emulator that treats the block as Monkey's Audio's NN filters, with separate memories per channel, decodes levels
-  2000-5000 (file versions 3970 and 3990, 16 and 24 bits, mono and stereo) bit-exact. Open: which of functions 0 and 1
-  is channel X and which is Y (the sources disagree), and what the hardware does when its 32-bit sums overflow or its
-  sample history saturates.
+  2000-5000 (file versions 3970 and 3990, 16 and 24 bits, mono and stereo) bit-exact. Open: what the hardware does when
+  its 32-bit sums overflow or its sample history saturates.
+* **APE channels:** the stock firmware uses function 0 for channel Y (the difference, right − left) and function 1 for
+  channel X, Y first in each block [V1.8.3, inferred from emulation, 2026-12-25]: a file with left = right feeds
+  function 0 only zeros, one with left = −right feeds function 1 only zeros. The Echo Mini study labels them the other
+  way round [EM]. This is how the firmware uses the two functions; they may well be the same filter with separate
+  memories.
 * Clock gate: the Echo Mini study names CLKGATE7 bit 15 for HIFIACC; the TRM register table puts `hclk_hifi` at
   CLKGATE3 bit 9 (id 0x39), and that is the bit the AP30's core-B modules use. CLKGATE7 bit 15 is `hclk_lcdc`
   [TRM ch3.7; AP30 vs EM].
@@ -494,7 +498,7 @@ running.
    saw faults at 200 MHz without it.
 8. **IMDCT36 / SYNTH power domain:** PD_LOGIC (block diagram) or tied to PD_HIGH? Test: access them with PD_HIGH off.
 9. **HIFIACC MAC function** and the APE filter registers: mapped from code and emulation only, not measured; for APE
-   also the channel order and the overflow cases ([HIFIACC](#hifiacc)).
+   also the overflow cases ([HIFIACC](#hifiacc)).
 
 ## Sources
 
