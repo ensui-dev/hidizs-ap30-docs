@@ -96,7 +96,7 @@ Wishes: **more output power (3)** [CL, PI, SS]; gapless playback (1) [JR]; param
 | Item | Count | Sources | What the firmware analysis says |
 |---|---|---|---|
 | **microSD / library limited to 256 GB** | **13** | SU, EB, MS, CL, JR, PI, CI, AB, CH, SS, MN, TT, DE | cards above 256 GB are **not refused**; the limit is the library: at most **7,168 song records** and 28,672 files + folders per scan [AP30]. 7,168 CD-quality FLAC tracks ≈ 250 GB, probably the origin of "256 GB" [?]. A 512 GB card is reported to work [RQ] |
-| Embedded cover art slow or fails to load | 5 | EB, JR, SL, RQ, IC | the cover decoder handles **baseline JPEG only** (no progressive) [AP30]; reviewers saw large (> 300 × 300) covers or some ID3 versions fail, and re-saving as ID3v2.3 helped [EB, JR] |
+| Embedded cover art slow or fails to load | 5 | EB, JR, SL, RQ, IC | a cover shows only if it is a **baseline JPEG** (not progressive) of at most **600 × 600 pixels and 256 KiB** [AP30]; how to fix blank ones: [album art that shows](../firmware/audio_playback.md#album-art-that-shows). Reviewers saw large (> 300 × 300) covers or some ID3 versions fail, and re-saving as ID3v2.3 helped [EB, JR] |
 | Slow initial library scan | 5 | EB, SL, CH, JQ, QA | reports range from "under 40 s" [MS] to 3 min [CH] and 7-10 min [EB] for a full 256 GB card. The rebuild runs after an unclean shutdown, a format or a USB write [AP30] |
 | Songs listed / shown by file name, not the title tag | 4 | CI, CI2, CH, MN | the tag reader extracts the title [AP30]; which string the song lists and Now Playing use is not yet documented [?] |
 | Tiny internal storage (~210 MB) | 3 | CL, JR, BE | the user volume is 216 MiB of a ≈ 480 MiB flash; the rest holds two firmware copies, settings and library data [AP30] |

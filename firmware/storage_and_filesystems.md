@@ -181,7 +181,12 @@ blocks [AP30]. There is **one library at a time**: it describes the disk that wa
 - A latch compares the pin with its last state and raises a "changed" flag that the media layer reads; the USB
   mass-storage code uses it to report a medium change on LUN 1 [AP30].
 - **At boot**: if the microSD was the last-used disk and a card is present, it becomes the current disk; if no card is
-  present, the internal disk is used and the library is marked dirty [AP30].
+  present, the internal disk is used and the library is marked dirty [AP30]. "Last-used" is the disk of the last
+  library build, which is saved with the settings.
+- **The first time a card is used** (a new unit, or the last build was of the internal disk): the player starts on the
+  internal disk even with a card inserted. It moves to the card, and builds its library, when the library menu is
+  opened, or about 3 s after a card is inserted while the player runs. After that build, later starts go straight to
+  the card [AP30, V1.7.8 code].
 - **Removed while playing from it**: the player's stop path switches to the internal disk and posts a "disk changed"
   message [AP30].
 - A card change seen by the library menu marks the library dirty, and the rebuild runs on the newly selected disk

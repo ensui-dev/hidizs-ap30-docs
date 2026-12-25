@@ -59,6 +59,7 @@ The ones an owner is most likely to notice, with links to the full entries:
 |---|---|
 | Favourites lost after a microSD card swap (device-confirmed) | [media library](#media-library-favourites-tags-and-cue-sheets) |
 | Every track fades out at the end and leaves a gap, gapless albums included (V1.8.3: except FLAC → FLAC of the same format) | [playback](#playback-engine-eq-and-now-playing-screen) |
+| Album art stays blank when the cover is over 600 pixels a side, over 256 KiB or a progressive JPEG (a limit, not a fault) | [album art that shows](audio_playback.md#album-art-that-shows) |
 | Shuffle never picks the last file of the list | [playback](#playback-engine-eq-and-now-playing-screen) |
 | EQ presets Metal, Pop, Jazz, Unique play the wrong curves | [playback](#playback-engine-eq-and-now-playing-screen) |
 | EQ / effects skipped for 192 kHz, DSD and ≥ 24-bit playback | [playback](#playback-engine-eq-and-now-playing-screen) |

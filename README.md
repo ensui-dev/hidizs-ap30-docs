@@ -39,6 +39,7 @@ None of these projects is made or supported by Hidizs.
 | read or build the firmware image format | [formats/README.md](formats/README.md) |
 | recover a player that won't boot, back it up, or install firmware | [guides/README.md](guides/README.md) |
 | measure the board: multimeter, USB-serial, audio and other test equipment | [testing/README.md](testing/README.md) |
+| fix album art that stays blank | [album art that shows](firmware/audio_playback.md#album-art-that-shows) |
 | see the known firmware bugs and what users complain about | [firmware/known_bugs.md](firmware/known_bugs.md), [community/user_feedback.md](community/user_feedback.md) |
 | compare with the Snowsky Echo Mini and other projects on the same chip | [related/README.md](related/README.md) |
 | run other firmware or try firmware without a device | [Projects for the AP30](#projects-for-the-ap30), [related/community_projects.md](related/community_projects.md) |

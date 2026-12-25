@@ -31,6 +31,7 @@ from V1.7.8 [AP30] unless tagged otherwise.
 - [DSD](#dsd)
 - [CPU clock during playback](#cpu-clock-during-playback)
 - [Play order, resume, errors](#play-order-resume-errors)
+- [Album art that shows](#album-art-that-shows)
 - [Headphone jacks](#headphone-jacks)
 - [Differences between releases](#differences-between-releases)
 - [Open questions](#open-questions)
@@ -375,9 +376,25 @@ sets [AP30]. The policy: [power_management.md](power_management.md).
 - **Lyrics**: the now-playing screen (overlay 27) reads a `.lrc` file next to the song (`[mm:ss` time tags, GBK or
   Unicode) [AP30].
 - **Cover art**: decoded by the image service (overlay 18) from ID3v2 PIC/APIC, APE, FLAC/OGG picture blocks, ASF and
-  MP4 `covr`; JPEG (baseline only) and BMP [AP30]. Details: [ui_and_settings.md](ui_and_settings.md).
+  MP4 `covr`; JPEG (baseline only) and BMP [AP30]. Size limits and how to fix a cover that stays blank:
+  [Album art that shows](#album-art-that-shows).
 - **microSD removed while playing from it**: the stop path switches to the internal disk and posts a "disk changed"
   message [AP30].
+
+## Album art that shows
+
+An embedded cover appears on the now-playing screen only if it meets **all three** conditions; otherwise the player
+shows its default artwork, without a message [AP30, V1.7.8 code; same result with V1.8.3, inferred from emulation]:
+
+| Condition | Limit | If not |
+|---|---|---|
+| Width and height | at most **600 pixels each** (600 × 1000 fails too) | default artwork |
+| Size of the embedded picture | at most **256 KiB** (262,144 bytes) | default artwork |
+| JPEG type | **baseline**; there is no progressive decoder | default artwork |
+
+**To fix blank covers:** resize the embedded pictures to 500 × 500 and save them as baseline (not progressive) JPEG
+with a tag editor. One owner's 1000 × 1000 covers were all blank on a stock player and all showed after resizing to
+500 × 500 [device report, one unit, 2026-12-22].
 
 ## Headphone jacks
 
