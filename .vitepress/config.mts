@@ -141,6 +141,7 @@ export default defineConfig({
       { text: 'Guides', link: '/guides/' },
       { text: 'Testing', link: '/testing/' },
       { text: 'Projects', link: '/related/community_projects', activeMatch: '^/related/' },
+      { text: 'Research', link: 'https://ap30re.ensui.dev' },
       { text: 'Contribute', link: '/CONTRIBUTING' },
     ],
     sidebar: sidebar(),

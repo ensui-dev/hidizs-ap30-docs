@@ -313,6 +313,9 @@ grantee codes are [2A7ZP](https://fccid.io/2A7ZP) and [2ANW4](https://fccid.io/2
 
 ## Open questions
 
+How the board is being traced, with every part and connection in tables and a KiCad project:
+[Board tracing](https://ap30re.ensui.dev/hardware/).
+
 Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [jack detect switches](../testing/multimeter.md#jack-detect-switches), [GPIO levels](../testing/multimeter.md#gpio-levels-in-stock-modes), [`TX` pad console](../testing/usb_serial.md#the-boot-loader-console), [`CLK` pad](../testing/oscilloscope.md#storage-clock-on-the-clk-pad).
 
 | Question | How it could be answered |

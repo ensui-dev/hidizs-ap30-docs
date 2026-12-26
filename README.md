@@ -12,6 +12,9 @@ cross-checked against public datasheets, the SoC technical reference manual and 
 This collection is **self-contained**: every link points either to another page in this collection or to a public
 web source. Nothing here depends on files outside it.
 
+**How was all this found?** The methods, experiments and evidence behind these pages, the board tracing with a KiCad
+project, and the open questions are on the sister site **[ap30re.ensui.dev](https://ap30re.ensui.dev)**.
+
 > **Status:** first edition, being written (2026-11, updated 2026-12). Pages marked *draft* may still change.
 
 ## Projects for the AP30
@@ -43,6 +46,7 @@ None of these projects is made or supported by Hidizs.
 | see the known firmware bugs and what users complain about | [firmware/known_bugs.md](firmware/known_bugs.md), [community/user_feedback.md](community/user_feedback.md) |
 | compare with the Snowsky Echo Mini and other projects on the same chip | [related/README.md](related/README.md) |
 | run other firmware or try firmware without a device | [Projects for the AP30](#projects-for-the-ap30), [related/community_projects.md](related/community_projects.md) |
+| see how the player was reverse engineered, or do the same with another device | [ap30re.ensui.dev](https://ap30re.ensui.dev) |
 | look up a term or a source | [overview/glossary.md](overview/glossary.md), [overview/sources.md](overview/sources.md) |
 
 ## Layout

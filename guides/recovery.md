@@ -169,6 +169,9 @@ only images are wrong), just copy an official update file to the internal storag
 
 ## Evidence: the hang-and-recover test
 
+The reasoning behind this test, and what it does not show, is told on the research site:
+[The hang test](https://ap30re.ensui.dev/experiments/hang_test).
+
 To prove that a non-booting image is recoverable, the following was done on a device in November 2026 [AP30]:
 
 1. **Gate: is the reset really hardware?** With the stock firmware idle in its power-off screen (whose own code can only
