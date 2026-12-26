@@ -87,20 +87,22 @@ protection unit). The SoC overview is in [soc_rknanod.md](soc_rknanod.md); regis
   does not cover the mailbox [TRM fig 2-1]; [WEB] Arm.
 * **RAM timing:** HIGHRAM0/1 have their own "one more response cycle" bits (`GRF_INTER_CON0` bits 14/15) for high core-B
   clocks ([soc_rknanod.md § SRAM response cycles](soc_rknanod.md#sram-response-cycles)) [TRM ch4, ch12.3].
-* **Access costs** [AP30, device test with a custom image, one unit, 2026-12-21; cycles of the measuring core per access, best of 3; core B at 48 /
-  100 MHz]:
+* **Access costs** [AP30, device test with a custom image, one unit, 2026-12-21, PMU-SRAM and SYSRAM1 stores 2026-12-26; cycles of the
+  measuring core per access, best of 3; core B at 48 / 100 MHz]:
 
   | Access | Core A, 48 MHz | Core A, 200 MHz | Core B, 48 MHz | Core B, 100 MHz |
   |---|---|---|---|---|
   | SYSRAM0 load / store | 1.24 / 1.11 | 2.27 / 1.25 | 9.41 / 8.65 | 7.26 / 5.76 |
-  | SYSRAM1 load | 1.87 | 3.48 | | |
+  | SYSRAM1 load / store | 1.87 / 2.25 | 3.48 / 2.75 | | |
+  | PMU-SRAM load / store | 1.24 / 1.12 | 2.26 / 1.26 | | |
   | HIGHRAM0 load / store | 8.37 / 7.76 | 12.5 / 11.75 | | |
   | HIGHRAM1 load / store | 9.37 / 8.75 | 14.5 / 13.76 | 1.25 (load) | 1.25 (load) |
   | Peripheral (APB) load / store | 4.12 (load) | 15.5 (load) | 12.41 / 8.70 | 12.1 / 7.63 |
 
   Reaching the other core's RAM costs about 6-15 cycles per access. A peripheral load takes about the same time at
   either clock (about 80-85 ns), so it does not get faster with the core. At 200 MHz the SRAM response cycle adds
-  about one cycle per load.
+  about one cycle per load. For core A, PMU-SRAM is as fast as SYSRAM0, also for byte accesses, while SYSRAM1 is
+  slower than both.
 
 ## Core B control: clock, reset, power
 
