@@ -37,9 +37,11 @@ None of these projects is made or supported by Hidizs.
 
 | If you want to… | Start here |
 |---|---|
+| solve a problem with your player | [Common problems and what to do](guides/common_problems.md) |
 | know what the AP30 is and which versions exist | [overview/device.md](overview/device.md), [overview/firmware_releases.md](overview/firmware_releases.md) |
 | understand the hardware | [hardware/README.md](hardware/README.md) |
 | understand how the stock firmware works | [firmware/README.md](firmware/README.md) |
+| change a picture or a word in the menus | [Change a picture or a text](guides/change_a_picture_or_text.md) |
 | read or build the firmware image format | [formats/README.md](formats/README.md) |
 | recover a player that won't boot, back it up, or install firmware | [guides/README.md](guides/README.md) |
 | measure the board: multimeter, USB-serial, audio and other test equipment | [testing/README.md](testing/README.md) |
@@ -101,6 +103,8 @@ formats/
   idb_and_flash_layout.md    the on-flash layout: IDB area, FW1/FW2, partitions
 guides/
   README.md                  index + safety rules
+  common_problems.md         common problems of owners and what to do
+  change_a_picture_or_text.md  step by step: a changed picture or text, seen in the emulator
   recovery.md                loader USB mode, button and software entry, restoring firmware
   backup.md                  full read-only flash backup
   installing_firmware.md     official update, downgrade, custom images

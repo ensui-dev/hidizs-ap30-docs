@@ -11,9 +11,11 @@ any procedure that writes to the device.
 
 | Guide | Writes to the device? | What it is for |
 |---|---|---|
+| [common_problems.md](common_problems.md) | no | **start here if something is wrong with your player**: common problems in plain words |
 | [recovery.md](recovery.md) | yes (FW1 slot) | enter loader USB mode with buttons or software, restore a working firmware with Rockusb write-LBA, the proven hang-and-recover test |
 | [backup.md](backup.md) | **no** (read-only) | a complete, verified copy of the internal flash, including the hidden boot-loader area |
 | [installing_firmware.md](installing_firmware.md) | yes (through the stock updater) | the official copy-a-file update, downgrades, installing a custom image |
+| [change_a_picture_or_text.md](change_a_picture_or_text.md) | only when you install the result | step by step for beginners: change a picture or a menu text and look at it in the emulator |
 | [modifying_resources.md](modifying_resources.md) | only when you install the result | changing images and strings in an update image and repacking it correctly |
 
 Suggested order for anyone who wants to experiment: read [recovery.md](recovery.md) → do [backup.md](backup.md) →
