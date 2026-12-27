@@ -87,8 +87,10 @@ they stay valid when the logic domain is powered down. More: [soc_rknanod.md](so
    the USB switch at the RKNanoD.
 5. **Boot battery check:** 18 ADC samples on ch0, the first 10 discarded, averaged; if VBUS is absent and the result
    is **≤ 3299 mV**, the firmware waits 200 ms and drops POWERHOLD (off).
-6. The firmware ignores the Power key for 5 s after VBUS appears (plugging USB presumably raises PLAYON for a while
-   [?]); see [input.md](input.md#power-key-playon).
+6. The firmware ignores the Power key for 5 s after VBUS appears; see [input.md](input.md#power-key-playon). A likely
+   reason [?]: plugging in USB can raise PLAYON by itself. In two of three logged insertions it read 1 for about
+   197 ms, starting 4 ms and 178 ms after VBUS, with nobody touching the key; the third showed nothing,
+   and neither did two on 2026-11-29 [AP30, device tests with custom images, one unit]. The cause is unknown. Custom firmware that reads GPIO2_5 as a key can take this for a key press.
 
 Reviewers measure about 4-5 s from power-on to the main menu [WEB].
 
@@ -165,7 +167,7 @@ The Echo Mini community firmware also shuts down below 3450 mV [EM]. Reviewer ba
 | Charger IC | not identified. Candidates: `DP1 165` (leadless, power inductor beside it, side A right edge: a switching charger if so) or one of the SOT-23 parts `06T2` / `S2ZQ` / `705628` | [AP30], identity [?] |
 | "Full" status | GPIO2_3 (ball B1), input with pull, high = full; sampled every 5 s, more than 20 consecutive highs (≈ 100 s) → "full" | [AP30] |
 | "Full" pin on the device | reads 0 with the cable in (battery charging at about 3.9-4.0 V) and 1 with the cable out, changing in the same millisecond as the USB status bits (pins as the boot loader leaves them) | [AP30, device test with a custom image, one unit, 2026-11-29] |
-| Charge control | GPIO1_0 (ball G1, also the I2S1A MCLK pin) driven high when a charger / host is attached, held low in USB DAC mode | [AP30], role [?] |
+| Charge control | GPIO1_0 (ball G1, also the I2S1A MCLK pin) driven high when a charger / host is attached, held low in USB DAC mode. Driving it high during playback does not stop the sound [AP30, device test with a custom image, one unit, 2026-12-27] | [AP30], role [?] |
 | Charge current / termination | no firmware control: the charge-current setter only stores a value, the charge hooks are empty; the charger sets its own current | [AP30] |
 | Charger present | VBUS seen and no USB host within 3 s (charger only), or an active USB session | [AP30] |
 | USB DAC mode | **no charging** (firmware keeps GPIO1_0 low; vendor: "DAC mode and USB charging mode are separate") | [AP30] + [WEB] |

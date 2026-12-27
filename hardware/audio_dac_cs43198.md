@@ -99,8 +99,13 @@ flowchart LR
 ```
 
 - **I2C1C is also UART0A and JTAG1** (core-B debug). While the DAC is in use neither is available [AP30].
-- **MCLK:** the SoC drives an MCLK on GPIO1_0, but whether that pin is wired to the DAC is unknown; the DAC runs
-  from its own crystal [AP30, ?]. In USB DAC mode the firmware turns GPIO1_0 into a GPIO driven low.
+- **MCLK:** the SoC drives an MCLK on GPIO1_0, but whether that pin is wired to the DAC is unknown [?]. The DAC does
+  not need it while its own crystal runs: with GPIO1_0 switched to a GPIO and held high during playback, the sound goes
+  on [AP30, device test with a custom image, one unit, 2026-12-27]. In USB DAC mode the firmware turns GPIO1_0 into a
+  GPIO driven low [AP30].
+- **Silence when USB power is plugged in:** with a custom image playing, connecting a charger or a laptop silences the
+  headphones for about 4.5 s, then the sound returns by itself; see
+  [usb.md](usb.md#charging-and-usb).
 - **Reset:** no GPIO pulse on a dedicated reset line happens before the first init. The firmware raises GPIO2_14,
   GPIO2_2 and GPIO1_4 and waits 2 + 1 + 8 ms: the same waits as the Echo Mini, whose middle 1 ms is a reset pulse on
   GPIO2_1 that the AP30 dropped [AP30 vs EM]. **GPIO2_2 cuts the DAC** [AP30, device test with a custom image, one unit, 2026-11-30]: with it low the CS43198 stops answering on I2C, and after it goes high again the registers hold their reset values. Driving GPIO1_4, GPIO2_14 or GPIO2_1 low does neither. Whether GPIO2_2 switches the DAC's supply or drives its RESET pin cannot be told apart this way [?]. Datasheet rule: VP first,

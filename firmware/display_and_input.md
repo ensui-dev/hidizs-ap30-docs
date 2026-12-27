@@ -170,8 +170,8 @@ The backlight timeout values are in [power_management.md](power_management.md#ba
 
 * GPIO2_5 (the SoC's PLAYON input), no pull, high = pressed, key code 0x001. It is read before the ladder and wins
   over any ladder key.
-* For **5 s after USB power appears** the Power input is ignored (presumably plugging USB raises PLAYON for a while
-  [?]).
+* For **5 s after USB power appears** the Power input is ignored, probably because plugging in USB can raise PLAYON
+  by itself [?]; measurements: [../hardware/input.md](../hardware/input.md#power-key-playon).
 * **Short or long release**: screen off (if unlocked, message 0x16) or wake / "locked" hint (if locked, message 0x18).
 * **Held**: when Power is still down at a repeat step after more than 200 steps (first at ~2.08 s), the firmware
   requests **power-off** (message 0x1a); the request is repeated every 12 steps while the key stays down (a removed
