@@ -21,6 +21,7 @@ const sections: { dir: string; title: string }[] = [
   { dir: 'overview', title: 'Overview' },
   { dir: 'hardware', title: 'Hardware' },
   { dir: 'firmware', title: 'Firmware' },
+  { dir: 'function_map', title: 'Function map' },
   { dir: 'formats', title: 'Formats' },
   { dir: 'guides', title: 'Guides' },
   { dir: 'testing', title: 'Test equipment' },
@@ -115,9 +116,9 @@ export default defineConfig({
             if (/^(LICENSE|LICENSES\/.+|\.github\/.+)$/.test(target)) {
               tok.attrSet('href', `${repo}/blob/main/${target}${hash ? '#' + hash : ''}`)
             }
-            // Plain links to full-size photos: serve the file from the repository (raw), since only
+            // Plain links to full-size photos and data tables: serve the file from the repository (raw), since only
             // embedded images (![...]) are copied into the site build.
-            else if (/^images\/.+\.(jpe?g|png)$/i.test(target)) {
+            else if (/^images\/.+\.(jpe?g|png)$/i.test(target) || /^function_map\/.+\.tsv$/.test(target)) {
               tok.attrSet('href', `${repo}/raw/main/${target}`)
             }
             // README.md pages are served as their folder's index (see rewrites).

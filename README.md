@@ -95,6 +95,12 @@ firmware/
   games.md                   the built-in games, including hidden ones
   third_party_components.md  libraries and code the firmware contains, and their licences
   known_bugs.md              firmware bugs found by analysis, with impact and workarounds
+function_map/
+  README.md                  how to read the map; what is left out
+  resident.md                functions that are always in memory: drivers, files, drawing, keys, power
+  system_overlays.md         menus, library, playback, USB, pictures, settings
+  game_functions.md          the games
+  functions.tsv              all of them as one table for scripts
 formats/
   README.md                  index
   rknanofw_container.md      the update image: header, blobs, header copy, padding, CRC

@@ -75,6 +75,7 @@ described in full in [../formats/idb_and_flash_layout.md](../formats/idb_and_fla
 | [usb_modes.md](usb_modes.md) | USB mass storage, vendor SCSI commands, the hand-over to the Realtek USB DAC |
 | [bluetooth.md](bluetooth.md) | Bluetooth control from the firmware side |
 | [update_process.md](update_process.md) | how `HIFIYFnn.IMG` updates work, what is checked, how FW1/FW2 are written |
+| [Function map](../function_map/README.md) | 2,202 functions with address, size and what they do |
 | [games.md](games.md) | the built-in games, including four hidden ones, and how they are launched |
 | [third_party_components.md](third_party_components.md) | libraries and code inside the firmware, and their licences |
 | [known_bugs.md](known_bugs.md) | firmware bugs found by analysis, with impact and workarounds |
