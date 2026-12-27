@@ -1,6 +1,6 @@
 # The boot loader (IDB area)
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 boots in three steps: the SoC's mask ROM, a Rockchip boot loader stored in a hidden area at the start of the
 internal flash (the "IDB area"), and then the HidizsOS firmware image in slot FW1 (or FW2). The loader is never
@@ -290,14 +290,15 @@ carry at least three records [AP30, code].
 | READ_FLASH_ID | 0x01 | `EMMC` |
 | READ_FLASH_INFO | 0x1A | see the identity table above |
 | READ_CHIP_INFO | 0x1B | `C262` `USBC` |
-| READ_CAPABILITY | 0xAA | answers with more than 8 bytes ("overflow" for a client that expects 8) |
-| READ_LBA | 0x14 | works, **at most 16 sectors (8 KiB) per command**; 128-sector reads wedged the loader |
-| WRITE_LBA | 0x15 | works (single sectors and full 28 MiB slot rewrites, each 16-sector chunk read back and compared) |
+| READ_CAPABILITY | 0xAA | not supported: it answers only with its 13-byte failure status, which a client expecting 8 bytes reports as an "overflow" |
+| READ_LBA | 0x14 | works, **at most 16 sectors (8 KiB) per command**; 128-sector reads wedged the loader, because its transfer buffer has no size check and larger transfers overwrite its stack [AP30, code] |
+| WRITE_LBA | 0x15 | works (single sectors and full 28 MiB slot rewrites, each 16-sector chunk read back and compared). **It reports success even if the storage failed**, so always read back [AP30, code] |
 | READ_SECTOR | 0x04 | the IDB view, see below |
 | DEVICE_RESET | 0xFF, sub-code 0 | reboots; the outcome depends on the marker |
 
-Not tried and not to be tried: DEVICE_RESET sub-codes 2 (power off) and 3 (reset to MaskROM) [WEB rkdeveloptool],
-erase commands, and any loader download. CSW residue fields come back byte-swapped (cosmetic) [AP30].
+The loader ignores the reset sub-code: every DEVICE_RESET is the same soft reset, and the marker decides what follows
+[AP30, code]. Not to be tried: erase commands (they have no range check), any loader download, and any command not listed
+here; some write the hidden area, and one crashes into the boot ROM [AP30, code]. CSW residue fields come back byte-swapped (cosmetic) [AP30].
 
 **Practical gotchas** [AP30, measured on Linux]:
 * **USB autosuspend** suspends the idle loader after ~2 s; the kernel's reset-on-resume then knocks it off the bus and
@@ -318,13 +319,14 @@ READ_SECTOR is the loader's view of its own hidden area [AP30]:
 * **Address = physical sector − 64.** Proof: op 0x04 addresses 0x1FC0..0x1FFF are byte-identical to FW1's first 64
   sectors (physical 0x2000.., loader LBA 0..). So address 0 is the IDB header at physical 64, and physical 0..63 cannot
   be read this way.
-* **Each sector comes back as 528 bytes**: 512 data bytes plus 16 spare bytes that are the same constant on every
-  sector (filler). A client must ask for 528 bytes per sector, or the 16 extra bytes land where the CSW belongs.
-* Send **one sector per command**; the layout of a multi-sector reply is unknown.
+* **Each sector comes back as 528 bytes**: 512 data bytes plus 16 bytes left over in the loader's buffer. They
+  are not storage contents and can change between reads [AP30, measured + code]. A client must ask for 528 bytes per sector, or the 16 extra bytes land where the CSW belongs.
+* Send **one sector per command**; a longer reply would hold all data first and then all the leftover bytes [AP30,
+  code; not tested].
 * The stock firmware's raw boot-area access uses the same numbering (physical 0x40 + n), so a firmware "boot area"
   sector number equals an op 0x04 address [AP30].
 
-Three complete dumps of addresses 0..0x1FFF were identical [AP30].
+Three complete dumps of addresses 0..0x1FFF had identical data [AP30].
 
 ## What the loader sets up for the firmware
 
@@ -400,15 +402,15 @@ that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30]
 * A hung or crashing image is recoverable **with the USB cable in**: the ~8 s Power long-press reset (hardware,
   independent of software) followed by the button check while D-pad Right is held [AP30, device-proven]. Procedure:
   [../guides/recovery.md](../guides/recovery.md).
-* What cannot be recovered this way: a destroyed IDB area (all five copies). Then only mask-ROM methods remain, all
-  untested on the AP30. **Never write physical sectors 0..0x1FFF, never run `rkdeveloptool ef`, never download or
+* What cannot be recovered this way: a destroyed IDB area (all five copies). By its code the boot ROM then
+  tries a boot area on the microSD card, and after that its own USB mode; both are untested on the AP30. **Never write physical sectors 0..0x1FFF, never run `rkdeveloptool ef`, never download or
   upgrade a loader (`db`, `ul`).**
 
 ## Open questions
 
 Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [the boot loader console](../testing/usb_serial.md#the-boot-loader-console).
 
-* The full Rockusb command set of loader 4.16 and what the DEVICE_RESET sub-codes do on this loader.
+
 * Where the ~2 s full-speed burst comes from (neither the boot ROM nor the loader, by their code), and why it was missing
   once.
 * ~~Physical sectors 0..63 (unreachable with READ_SECTOR)~~ empty, read by a custom test image (2026-11-30).

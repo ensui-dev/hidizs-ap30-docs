@@ -1,6 +1,6 @@
 # Hand tools: probes, magnification, soldering, ESD
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The small tools decide whether a measurement on the AP30 is easy or risky. The board's pads are 0.5-1 mm across,
 the SoC is a ball-grid package, and most chips have pins 0.4-0.65 mm apart. This page covers:

@@ -1,6 +1,6 @@
 # Bluetooth: JieLi chip and its UART protocol
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Bluetooth on the AP30 is a separate **JieLi** SoC (QFN-32, marking ending in `-56C4`, probably an AC6956C4 [?]) with its own Bluetooth stack and
 firmware, soldered directly on the board (not a certified module). The RKNanoD switches it on with **GPIO2_7** and

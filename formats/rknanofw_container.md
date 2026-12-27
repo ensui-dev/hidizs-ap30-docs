@@ -1,6 +1,6 @@
 # The RKnanoFW container (update image)
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 firmware update file (`HIFIYFnn.IMG`, or `ECHOMINI.IMG`) is a Rockchip "RKnanoFW" container: a 512-byte
 header with a directory of blobs, the blobs packed back to back, zero padding to an 8 KiB boundary, **a byte-for-byte

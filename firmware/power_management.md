@@ -1,6 +1,6 @@
 # Power management (firmware side)
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 What the stock firmware does about power: how it keeps the player switched on, how it switches off and marks a
 clean shutdown, how it measures the battery and decides "low", how charging is reported, when the backlight and the

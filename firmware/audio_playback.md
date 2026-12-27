@@ -1,6 +1,6 @@
 # Audio playback
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Playback is split between the two cores. The **playback engine** (overlay 33, with its file side in overlay 34)
 runs on core A as a background service, so music continues while other screens are open. For each track it opens the

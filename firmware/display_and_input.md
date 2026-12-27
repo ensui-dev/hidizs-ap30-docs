@@ -1,6 +1,6 @@
 # Display and input (firmware side)
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 How the stock firmware drives the 296×240 screen and reads the buttons and the volume wheel. The screen is fed
 from a full RGB565 frame buffer in RAM; each main-loop pass pushes the changed rows to the panel with DMA through

@@ -1,6 +1,6 @@
 # UI, menus and settings
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The stock AP30 firmware ("HidizsOS", built on the Rockchip RKnano SDK) draws its whole user interface itself: a
 stack of windows per task, a few shared popups, a bitmap text renderer with 21 languages, and one big menu tree that
@@ -109,8 +109,8 @@ All menu text, in all 21 languages, sits in the firmware's string table (format:
   [AP30]. Game *i* in the game menu (record 273 + *i*) is mapped to a task number by the Settings code; see
   [games.md](games.md).
 
-The layout changes between releases: the factory 5.0.0 image has 289 records of 0x102 bytes (21 child slots, 100
-text units), V1.7.8 has 307 records of 0x112 bytes (29 child slots, 99 text units) [AP30]. The oldest image we
+The layout changes between releases: the factory 5.0.0 image has 289 records of 0x102 bytes (21 child
+slots), V1.7.8 has 307 records of 0x112 bytes (29 child slots), both with room for 99 characters and a terminator [AP30]. The oldest image we
 have (0.0.0, 2026-07-23) has 277 records [AP30].
 
 ## The Settings tree (V1.7.8)
@@ -192,7 +192,7 @@ editor, a backlight popup and the Yes/No dialogs [AP30].
 
 | Page | Behaviour [AP30 unless tagged] |
 |---|---|
-| **About** | Shows the software version line, the header date of the installed image (month-day, read from the firmware header: a custom image with another header date shows that date) [AP30, device-verified], and internal / microSD storage total and free. The version text itself is hard-coded ("HDS_YXJ / Ver: 1.7.8") although the code reads the real version (see [known_bugs.md](known_bugs.md)). No licence or open-source line ([third_party_components.md](third_party_components.md)). |
+| **About** | Shows the software version line, the header date of the installed image (month-day, read from the firmware header: a custom image with another header date shows that date) [AP30, device-verified], and internal / microSD storage total and free. The version text itself is hard-coded (V1.7.8: "Ver: 1.7.8", V1.8.3: "Ver 1.8.3") although the code reads the real version (see [known_bugs.md](known_bugs.md)). No licence or open-source line ([third_party_components.md](third_party_components.md)). |
 | **Date/Time** | Clock editor; writes the RTC (PCF8563-compatible chip on I2C0, see [hardware/rtc.md](../hardware/rtc.md)). |
 | **Custom EQ** | Band-gain editor feeding the EQ engine of overlay 36 ([audio_playback.md](audio_playback.md)). |
 | **Factory Reset** | Asks "Restore Defaults?". Loads defaults from a descriptor block inside the firmware image (stage3 descriptor +0x154: language, volume, backlight, timeouts and more), clears both favourites lists, sets the RTC to **2026-08-19 09:00:00** (the factory firmware's build date), marks the library dirty and starts a rebuild. The weekday written to the RTC is garbage (uninitialised counter, see [known_bugs.md](known_bugs.md)). |
@@ -213,7 +213,7 @@ The settings live in RAM at **0x03022894**, 0x2f5 bytes [AP30]. Known fields:
 | +0x1a | u8 | sleep timer index (off / 10 / 15 / 30 / 60 / 120 min) | [AP30] |
 | +0x1b | u8 | auto-off (idle power-off) index (off / 1 / 5 / 10 min) | [AP30] |
 | +0x1c | u8 | Screen-Off Button mode 0-3 | [AP30] |
-| +0x2a | u8 | set to 2 at the start of an update | [AP30, meaning ?] |
+| +0x2a | u8 | last library disk, restored at boot: 2 = internal, 4 = microSD; an update sets it to 2 | [AP30] |
 | +0x2c | u8 | flag: media shortcuts with the key lock off; also blocks fast forward / rewind in the start-volume-limit editor | [AP30, ?] |
 | +0x2e | u16 | library: total entries (non-zero = library usable) | [AP30] |
 | +0x30 / +0x32 / +0x34 / +0x36 | u16 | library counts: All Music, Artist, Album, Genre | [AP30] |
@@ -232,7 +232,7 @@ The settings live in RAM at **0x03022894**, 0x2f5 bytes [AP30]. Known fields:
 | +0x2e9 | u32 | **clean-shutdown marker**: 0x55aa after a clean power-off, cleared at every boot | [AP30] |
 | +0x2f1 | u32 | checksum: CRC-8, polynomial 0x1d, initial value 0x0f, over the first 0x2f1 bytes (0x1788 bits) | [AP30] |
 
-The EQ preset, play order, repeat mode, scan mode, filter and gain values are also in the block (the Settings code
+The EQ preset, play order, repeat mode, scan mode and filter values are also in the block (the Settings code
 writes them), but their offsets are not mapped yet [?].
 
 ### Where and when it is stored
@@ -335,8 +335,8 @@ Only the UI-level bugs are listed here; full descriptions with triggers and work
 
 ## Open questions
 
-* Offsets of the EQ, play order, repeat, scan, filter and gain fields in the configuration block.
-* Meaning of +0x16 (the {80, 100} gate), +0x2a and +0x2c.
+* Offsets of the EQ, play order, repeat, scan and filter fields in the configuration block.
+* Meaning of +0x16 (the {80, 100} gate), and +0x2c.
 * Why the language list appears twice (first-boot language picker? [?]).
 * Mapping of the 5 brightness levels to the 6-entry duty table.
 * Who writes the `FWUP` tag.

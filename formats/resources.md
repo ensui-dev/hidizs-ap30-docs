@@ -1,6 +1,6 @@
 # Resource blobs: images, strings, fonts, character tables
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Besides code, the AP30 update image carries five resource blobs: one image collection (`imageres`, 478 pictures in
 RGB565), one string and menu table (`strtbl`, 21 languages), two bitmap fonts (12 px and 16 px, indexed by Unicode code
@@ -66,7 +66,7 @@ All [AP30].
   offset from it) [AP30]. Firmware side: [../firmware/display_and_input.md](../firmware/display_and_input.md).
 * **Changing an image's size** works in the container (offsets are recomputed), but the code may assume sizes and
   positions, so keep dimensions [AP30 advice]. A changed image must keep its index.
-* The 478 images are byte-identical between the factory firmware (5.0.0) and V1.7.8 [AP30].
+* The 478 images are byte-identical between the factory firmware (5.0.0), V1.7.8 and V1.8.3 [AP30].
 
 ## String and menu table (strtbl)
 
@@ -152,7 +152,7 @@ Two fonts, both **indexed directly by Unicode code point U+0000-U+FFFF**, one fi
   * font[1]: 123 glyphs changed: Vietnamese letters only (accented Latin-1 letters such as U+00C0/00E0, U+0102/0103,
     0110/0111, 0128/0129, 0168/0169, 01A0/01A1, 01AF/01B0, and U+1EA0-1EF9), plus U+2740.
   * The 16 px Chinese characters match the public HZK16 bitmap font [AP30, comparison].
-* Both fonts are byte-identical between 5.0.0 and V1.7.8 [AP30].
+* Both fonts are byte-identical in 5.0.0, V1.7.8 and V1.8.3 [AP30].
 
 ## GBK and code-page tables
 
@@ -179,7 +179,8 @@ documented here [?]. Character handling in the UI: [../firmware/ui_and_settings.
 ## What changes between versions
 
 Between the factory firmware (5.0.0) and V1.7.8, **fonts, GBK and all 478 images are identical**; only the code stage
-and the string table differ (307 vs 289 records, different record size) [AP30].
+and the string table differ (307 vs 289 records, different record size) [AP30]. Between V1.7.8 and V1.8.3 only the
+code stage changed; the string table is identical too [AP30].
 
 ## Open questions
 

@@ -1,6 +1,6 @@
 # Conventions
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 How the pages in this collection are written: provenance tags, number and unit formats, how registers, bits, pins and
 addresses are named, the several address spaces of the AP30 (two cores, overlays, image file, flash), and the common
@@ -157,7 +157,7 @@ flowchart TD
 |---|---|---|
 | **Physical sector** | sector number on the internal flash chip | this collection's flash maps |
 | **Loader LBA** | physical − 0x2000 | Rockusb read/write LBA commands; loader LBA 0 = FW1 header [AP30] |
-| **IDB read address** | physical − 64 | Rockusb READ_SECTOR (opcode 0x04), the only way to read the hidden area [AP30] |
+| **IDB read address** | physical − 64 | Rockusb READ_SECTOR (opcode 0x04), the normal way to read the hidden area [AP30] |
 
 Physical sectors **0..0x1FFF** (the first 4 MiB) are the hidden boot area (IDB + loader). They must never be written.
 Map: [../formats/idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
@@ -174,6 +174,7 @@ Map: [../formats/idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 
 ## Firmware versions
 
+* "V1.8.3" = `HIFIYF23.IMG` (header 2026-11-23 / 3.0.0), the newest release.
 * "V1.7.8" = `HIFIYF18.IMG` (header 2026-10-19 / 8.0.0); "5.0.0" = `HIFIYF05.IMG` (2026-08-19); "0.0.0" or "YF26" =
   `HIFIYF26.IMG` (2026-07-23). See [firmware_releases.md](firmware_releases.md).
 * "Loader 4.16" = the AP30's boot loader version as reported over USB [AP30].
@@ -182,10 +183,10 @@ Map: [../formats/idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 
 Every page follows the same shape:
 
-1. **Title** and a one-line **Status** ("draft, 2026-11").
+1. **Title** and a one-line **Status** ("draft, 2026-11, updated 2026-12").
 2. A **summary paragraph**: what the page covers and the main facts.
 3. A **Contents** list when the page is longer than a screen.
-4. **Sections**, with tables for registers, pins, commands and limits, and ASCII diagrams for layouts and flows.
+4. **Sections**, with tables for registers, pins, commands and limits, and diagrams for layouts and flows.
 5. **Open questions**: what is not known yet.
 6. **Sources**: tags and public links. Internal evidence is cited as "[AP30] analysis of firmware V1.7.8" or
    "measured on a device".

@@ -1,6 +1,6 @@
 # Rockchip RKNanoD-G: the AP30's SoC
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 is built around a **Rockchip RKNanoD-G**, a dual Cortex-M3 microcontroller with 1 MiB of on-chip SRAM, no
 external RAM interface, no cache and no execute-in-place flash. This page is the SoC reference: what the chip contains,
@@ -116,7 +116,7 @@ All blocks are 64 KiB windows unless noted [TRM fig 2-1].
 | 0x0305_0000 | SYSRAM1 | 256K | "DRAM for core 0" | PD_LOGIC |
 | 0x0309_0000 | PMU-SRAM | 64K | unmapped here when remap=1 | PD_PMU (always on) |
 | 0x030A_0000 | reserved | | | |
-| 0x4000_0000 | APB peripherals | | 0x4002_0000 .. 0x4018_FFFF | PD_LOGIC |
+| 0x4000_0000 | APB peripherals | | 0x4002_0000 .. 0x4018_FFFF | PD_LOGIC; the mailbox needs PD_HIGH ([dual_core.md](dual_core.md#mailbox)) |
 | 0x5001_0000 | GRF, PMU, GPIO2 | | 0x5001_0000 .. 0x5003_FFFF | PD_PMU |
 | 0x6000_0000 | AHB peripherals | | 0x6000_0000 .. 0x600B_FFFF | PD_LOGIC |
 | 0xE000_E000 | System Control Space | | per core, private | |
@@ -197,7 +197,7 @@ flowchart LR
     end
     subgraph VDLOGIC["VD_LOGIC (switchable as a whole in low-power mode)"]
         PDLOGIC["<b>PD_LOGIC</b><br/>core A, SYSRAM0/1, boot ROM,<br/>every other peripheral,<br/>DMAC1, IMDCT36, SYNTH [?]"]
-        PDHIGH["<b>PD_HIGH</b><br/>core B, HIGHRAM0/1,<br/>HIFIACC, DMAC2<br/>(switch: PMU_PWRDN_CON)"]
+        PDHIGH["<b>PD_HIGH</b><br/>core B, HIGHRAM0/1,<br/>HIFIACC, DMAC2, mailbox<br/>(switch: PMU_PWRDN_CON)"]
     end
 ```
 
@@ -205,7 +205,7 @@ flowchart LR
 |---|---|---|---|
 | VD_PMU | PD_PMU | PMU, GRF, GPIO2, PMU-SRAM | [TRM ch5 table 5-1, ch12 table 12-1] |
 | VD_LOGIC | PD_LOGIC | core A, internal SRAM (SYSRAM), ROM, all other peripherals | [TRM table 5-1] |
-| VD_LOGIC | PD_HIGH | core B, HIFIACC, HIGHRAM0 and HIGHRAM1, DMAC2 | [TRM table 5-1, ch2.4, ch8.1] |
+| VD_LOGIC | PD_HIGH | core B, HIFIACC, HIGHRAM0 and HIGHRAM1, DMAC2; also the mailbox, by a device test | [TRM table 5-1, ch2.4, ch8.1]; mailbox [AP30, device test with a custom image, one unit, 2026-11-25] |
 
 * **Normal mode:** software powers PD_HIGH on and off with `PMU_PWRDN_CON` (0x5002000C) bit 1 (1 = power down) and
   reads the state in `PMU_PWRDN_ST` (+0x10) bit 1; bit 0 there is the VD_LOGIC state [TRM ch5.3.1, ch5.4].
@@ -388,7 +388,7 @@ DMAC1 channels 0-4 (the I2S feed keeps running: audio clocks come from the ACODE
   power of two of its size, so **256-byte alignment** [WEB] Arm ARMv7-M. All RAM is in the Code region, so VTOR can
   point at any RAM.
 * **TRM ch7.1.1 says "20 External interrupts"**, which contradicts table 2-1, the 57-entry stock vector tables and core
-  B's use of IRQ 40 [TRM vs AP30]. Whether every line reaches both NVICs is not documented (see [Open
+  B's use of IRQ 40 [TRM vs AP30]. Several lines reach core B too; whether every line reaches both NVICs is open (see [Open
   questions](#open-questions)).
 
 | IRQ | Vector | Source | Stock core A | Stock core B | Stock prio |
@@ -477,17 +477,17 @@ The flash layout: [idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 |---|---|---|
 | NPOR (power-on reset pin) | whole chip; the reset is held until the PLL locks, then 256 more cycles | [TRM ch3.4, fig 3-5] |
 | ~8 s power-key long press (AP30 board) | power-on class: clears `PMU_SYS_REG3` | external circuit, fires ~8 s after Power is pressed and repeats about every 10.5 s while held [AP30, measured on a device]; see [power.md](power.md) |
-| Watchdog (`soc_wdt_rstn`) | system reset | what it preserves: unknown |
+| Watchdog (`soc_wdt_rstn`) | system reset | PMU-SRAM is kept [AP30, device test with a custom image, one unit, 2026-11-25]; the rest unknown |
 | Per-module soft resets | one block each, `CRU_SOFTRSTn_CON` bits (1 = held in reset), write-masked | [TRM ch3.7] |
 | Global soft reset | write 0xFDB9 to `CRU_GLB_SRST_FST_VALUE` (CRU +0xF4); self-clearing; resets **all logic except the GRF and the GPIOs**; `CRU_GLB_CNT_TH` (+0xF8) sets a wait count | [TRM ch3.4, ch3.7]; never used by the stock firmware [AP30] |
-| `SYSRESETREQ` (AIRCR = 0x05FA0007) | re-runs boot ROM and loader; `PMU_SYS_REG3` survives | [AP30, device behaviour of the loader markers]; which blocks it resets: unknown |
+| `SYSRESETREQ` (AIRCR = 0x05FA0007) | re-runs boot ROM and loader; `PMU_SYS_REG3` survives | [AP30, device behaviour of the loader markers]; which blocks it resets is open; the clock gates apparently keep their state [AP30, inferred from device tests, 2026-12-21] |
 
 ### What survives
 
 | Reset | `PMU_SYS_REG0-3` | PMU-SRAM | SYSRAM / HIGHRAM | Source |
 |---|---|---|---|---|
 | Power cut, ~8 s long press | cleared | lost at a power-off [AP30, device test with a custom image]; long press [?] | lost [?] | [AP30, measured: a loader marker is gone after the long press] |
-| `SYSRESETREQ` | kept | kept [EM: a log ring survives a reset on the Echo Mini] | not cleared by hardware [?]; the loader then overwrites its own areas and the loaded sections | [AP30, measured: loader markers survive a soft reset] |
+| `SYSRESETREQ` | kept | kept [AP30, device test with a custom image, one unit, 2026-12-21]; the same on the Echo Mini [EM] | not cleared by hardware [?]; the loader then overwrites its own areas and the loaded sections | [AP30, measured: loader markers survive a soft reset] |
 | Watchdog reset | unknown | kept | unknown | [AP30, device test with a custom image, one unit] |
 | Global soft reset | unknown (the TRM only promises GRF and GPIOs are kept) | unknown | unknown | [TRM ch3.4] |
 
@@ -670,13 +670,14 @@ Collected here so nobody trips over them twice [TRM unless named]:
 1. ~~**MPU present on either core?**~~ No, on either core (device test, 2026-11-25; [The MPU question](#the-mpu-question)).
 2. ~~**Core revision and line count**~~ `CPUID` reads r2p0 on both cores and `ICTR` reads 7 on both (device test,
    2026-11-25). A priority register reads back 0xF8, which confirms 5 priority bits.
-3. **Interrupt routing:** does every one of the 41 lines reach both NVICs (could core A take DMAC2's IRQ 40, could core
-   B take DMAC1's IRQ 6)? Not documented.
+3. **Interrupt routing:** does every one of the 41 lines reach both NVICs Lines 6, 11, 12, 19 and
+   20 reach core B [AP30, device test with a custom image, one unit, 2026-12-22]; the others, and whether core A can take DMAC2's
+   IRQ 40, are open.
 4. **Reset semantics:** what a watchdog reset, the global soft reset and `SYSRESETREQ` each reset, and whether
    `PMU_SYS_REG0-2` survive them. PMU-SRAM kept its contents across the resets of the custom test images but not
-   across a power-off (device tests, 2026-11-29); which reset types those were is not recorded here.
-5. **Boot-ROM handoff words** at 0x03050000 (saved by the loader to 0x03088000): only the first one (a MHz value) is
-   understood.
+   across a power-off (device tests, 2026-11-25 and 2026-11-29).
+5. ~~**Boot-ROM handoff words**~~ answered: CPU clock in MHz, boot source, boot area sector
+   ([above](#boot-rom-and-boot-sources)).
 6. **SYSRAM0 gating map:** 8 gate bits for ten 32 KiB sub-blocks; and whether a gated bank keeps its data.
 7. **Peripheral bit-band alias** (0x42000000): wired or not.
 8. **Safe maximum clocks** for core A and core B (200 vs 250 MHz, 400/450/500 MHz) and the exact SRAM extra-cycle

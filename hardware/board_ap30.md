@@ -1,6 +1,6 @@
 # The AP30 board
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 has one main board with parts on both sides, a soldered-on battery and a 22-pin display FPC; there are no
 daughter boards and no button flex. This page is the board reference: the complete list of SoC pins the stock
@@ -157,13 +157,13 @@ behaviour [AP30] and the parts seen on the board; the identities of the regulato
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
-    VB["USB-C VBUS (5 V)<br/>“5V” test pad"] --> CHG["charger IC<br/>[not identified; candidates: DP1 165 + inductor]"]
+    VB["USB-C VBUS (5 V)<br/>“5V” test pad"] --> CHG["charger IC<br/>[best candidate: 70562B; or DP1 165 + inductor]"]
     CHG -.->|"“full” status"| G23["GPIO2_3 (high = full)"]
     G10["GPIO1_0 [?]"] -.->|"control?"| CHG
     NTC["battery NTC wire [?]"] -.->|"NTC input?"| CHG
     CHG --> BAT["1200 mAh Li-po + protection PCB<br/>3.8 V nominal, 4.56 Wh, cell “923033”<br/>wires to pads BAT+ (red), BAT- (black), NTC (white)"]
     BAT -->|"battery path: “AFCP” SOT-23 (AO3415-type P-MOSFET [?]),<br/>“SL” SOD-123 Schottky diodes [?]"| REG
-    VB --> REG["<b>system regulators (discrete)</b><br/>“06T2” SOT-23-6 + inductor (buck [?]), “D00HAV” SOT-23-5 ×2 (LDO [?]),<br/>“S2ZQ” SOT-23-5, “705628” 8-lead [?]<br/>enable = PLAYON OR POWERHOLD OR VBUS (diode-OR)"]
+    VB --> REG["<b>system regulators (discrete)</b><br/>“06T2” SOT-23-6 + inductor (buck [?]), “D00HAV” SOT-23-5 ×2 (LDO [?]),<br/>“S2ZQ” SOT-23-5 [?]<br/>enable = PLAYON OR POWERHOLD OR VBUS (diode-OR)"]
     REG --> L1["SoC rails, storage, RTC?<br/>(supply when off not traced)"]
     REG --> L2["CS43198 (VA/VP; its own Class H<br/>VP_LDO at 3.0 V with HV_EN = 1)<br/>[DS + AP30 register value]"]
     REG --> L3["panel, backlight, RT6863,<br/>JieLi, ALC5686 [?]"]
@@ -194,9 +194,9 @@ there is no pin-header footprint and no pad on any board edge.
 | `TX` | B | inside the outlined area, below the single `G`; mirrored onto side A it sits over the SoC's display-connector edge | **solid, undrilled pad, bare copper**, with a via above it and a surface trace leaving it towards the jack edge | **debug UART transmit [?]**, most likely UART1A TX = GPIO2_16 (ball D2): the only line on which both the boot loader (banner at 115200 8N1) and the crash handlers print. Bluetooth shares the line, which would explain the missing RX pad [?] |
 | `CLK` + `G` | B | side-by-side pair just inside the outlined area, directly below the `BAT+` pad; mirrored: the lower edge of the empty eMMC BGA footprint, between storage and SoC | round gold pads, drilled via in the middle; no thin trace visibly leaves CLK | **storage clock test point [?]** (EMMC_CLK, ball G11). A clock pad next to a ground pad fits the Rockchip "hold the boot-medium clock low at power-on → MaskROM" trick [WEB] EVK |
 | `G` | B | single pad below and right of the CLK pair | round gold, drilled | ground |
-| `G`, `5V` | A | top edge, above the RTC | | ground; VBUS test point [?] |
+| `G`, `5V` | A | top edge, above the RTC | plated through-holes | ground; VBUS test point [?] |
 | `P`, `M` | A | next to the ALPS encoder | | encoder phases (plus / minus) [?] |
-| `SCL`, `SDA`, `VDD` | A | below the encoder; SDA and SCL in a column left of an unmarked 8-lead part | round gold, undrilled | an I2C bus, perhaps to that 8-lead part (EEPROM?) [?]; no visible trace joins the pads to its pins |
+| `SCL`, `SDA`, `VDD` | A | below the encoder; in a row above an unmarked 8-lead part, SCL left, VDD right | round gold, undrilled | an I2C bus, perhaps to that 8-lead part (EEPROM?) [?]; no visible trace joins the pads to its pins |
 | (unlabelled) | A | a pair of round pads next to the ALC5686; oval solder-coated pads, single and in rows of three, near the tact switches | | unknown [?] |
 
 ![Dark board area with small round pads labelled CLK, G, G and TX, and red, black and white battery wires at the top.](../images/parts/test-pads-tx-clk.jpg)
@@ -227,7 +227,7 @@ Read from the packages of an opened retail unit [AP30]; photos of each part in [
 | Part | Side, position | Marking (part code) | Package | Identification |
 |---|---|---|---|---|
 | SoC | A, upper left of centre | `Rockchip` / `RKNANOD-G` | LFBGA121 | Rockchip RKNanoD-G [AP30]; see [soc_rknanod.md](soc_rknanod.md) |
-| Storage | A, top edge | logo "TM" / `TM3F4GUAI` | 8-pad LGA, ~6×8 mm, 4 pads per long side | SD-NAND (SD protocol confirmed by a device test, 2026-11-30); Titan Micro TM3F family by part-number match [WEB, ?]; "4G" = 4 Gbit [?]. See [storage.md](storage.md) |
+| Storage | A, top edge | logo "TM" / `TM3F4GUAI` | 8-pad LGA, ~6×8 mm, 4 pads per long side | SD-NAND (SD protocol confirmed by a device test, 2026-11-30); by its marking a Titan Micro TM3F04GUAI, 4 Gbit [WEB]; its ID data does not name the maker. See [storage.md](storage.md) |
 | (empty footprint) | A, top left | — | ~150-ball BGA site in rings (eMMC BGA-153 pattern [?]) | alternate eMMC fit, not populated |
 | RTC | A, right of the storage chip | `AnalogTek` / `AT85163S` | 8-pin MSOP | AnalogTek RTC, PCF85163-style [?]; see [rtc.md](rtc.md) |
 | RTC crystal | A, next to the RTC | `AQQT` (second line: lot/date code) | 2-pad SMD | 32.768 kHz by its position [?] |
@@ -236,21 +236,21 @@ Read from the packages of an opened retail unit [AP30]; photos of each part in [
 | USB-audio chip | A, lower left | `ALC5686` | QFN-48, 6 × 6 mm (measured on the straightened photo) | Realtek ALC5686 [AP30]; see [usb.md](usb.md) |
 | ALC5686 crystal | A, beside it | `24.000 MHZ` | 4-pad | 24.000 MHz |
 | SoC crystal | A, below the SoC | `24.000` / `MHZ` | 4-pad | 24 MHz SoC oscillator (the only crystal next to the SoC) [?] |
-| Switch | A, between the 24.576 MHz part and the SoC | `7227` | 10-lead leadless (3+2+3+2), ~1.4×1.8 mm | 7227 family of DPDT analog / USB 2.0 switches (WillSemi WAS7227Q, Full-Way FSW7227) [?]; fits the USB mux selected by GPIO0_14, or an I2S / clock switch between the RKNanoD and the ALC5686 [?] |
+| Switch | A, between the 24.576 MHz part and the SoC | `7227` | 10-lead leadless (3+2+3+2), ~1.4×1.8 mm | best match SGMicro SGM7227, a USB 2.0 DPDT switch, sold in this package with the marking `7227` [WEB, ?]; fits the USB mux selected by GPIO0_14, wiring not traced [?] |
 | Unknown | A, below the 24.576 MHz part | `4576` | QFN-16 | not identified; "4576" is a part code, not a frequency [?] |
 | Power | A, right edge | `DP1` / `165` | leadless, 6 pads visible on one long side, molded power inductor beside it | DC-DC converter or charger [?] |
 | Power | A, right of the SoC | `06T2` | SOT-23-6, inductor below it | buck converter [?] |
-| Power | A, top left corner | `705628` (last character 8 or B; the second line is taken as a lot code [?]) | 8 gull-wing leads | power part [?]; no part found for this code yet |
+| Power | A, top left corner | `70562B` (last character B or A; earlier read as 8; the second line is taken as a lot code [?]) | 8 gull-wing leads | **charger candidate:** the marking fits Southchip's SC70562B linear Li-ion charger (4.35 V, 800 mA, NTC input) [WEB, ?]; its datasheet lists only a leadless package |
 | Power | A, top left corner | arc logo + `S2ZQ` | SOT-23-5 | power part [?] |
 | Power | B by the coax tab, and A right edge | `D00HAV` (O vs 0 unclear) | SOT-23-5, two instances | LDO [?] |
 | Battery path | B, top edge next to `BAT+` | `AFCP` (plus a small lot code on the side) | 3-lead SOT-23 | **AO3415-type 20 V P-channel MOSFET** [WEB, ?]: in Alpha & Omega's [SOT-23 marking scheme for the AO3415](https://www.aosmd.com/sites/default/files/res/markings/AO3415.pdf) `AF` is the product code, the third character a year/week code, the fourth the assembly site, and the code on the side the assembly lot. Second-source AO3415 parts may reuse `AF`, so the maker is open. Fits a battery load switch or reverse-current protection [?] |
-| Diodes | B (between `AFCP` and `D00HAV`), A (next to the ALC5686, two) | `SL` | SOD-123 | Schottky diodes [?] |
-| Amplifier | B, between the left jack and USB-C | `6863D` | QFN, 12-16 leads; no inductor nearby | Richtek RT6863 [AP30 + vendor spec]; see [audio_amp_rt6863.md](audio_amp_rt6863.md) |
+| Diodes | B (between `AFCP` and `D00HAV`), A (next to the ALC5686, two) | `SL` | SOD-123 | Schottky diodes, B5819W / 1N5819HW type, 40 V 1 A [WEB marking] |
+| Amplifier | B, between the left jack and USB-C | `6863D` | 10 leads, 5 on each of two opposite sides; no inductor nearby | Richtek RT6863 [AP30 + vendor spec]; see [audio_amp_rt6863.md](audio_amp_rt6863.md) |
 | Unknown | B, left of the RT6863 by the gold jack | `A80Q` (second line: lot/date code [?]) | 16-lead leadless (4 per side) | candidate: Will Semiconductor [WSP6580Q](https://www.lcsc.com/product-detail/Analog-Switches-Multiplexers_WILLSEMI-Will-Semicon-WSP6580Q-16-TR_C2941901.html), a hi-fi stereo SPDT audio switch in a 16-lead QFN1826 package [WEB]; name and pin count fit, the maker's marking table has not been checked [?]. If so it switches a stereo signal pair near the jacks (amplifier vs. USB-DAC path, or one jack vs. the other) [?] |
 | Unknown | B, next to USB-C | `mBJ3H` | SOT-23-6 | ESD array or USB switch [?] |
 | Unknown | B, below the encoder frame | `L2AOU` | DFN | not identified |
 | Unknown | A, below the encoder | unmarked | 8 gull-wing leads, thick body | not identified (I2C device? only because of the pad silk next to it) [?] |
-| Small parts | both | `K2N`, `3T` (SOT-23), `4J` (SC-70), many `88` (SOD-523) | | small transistors / ESD diodes [?]; the `88` group by the microphone capsule looks like its input network [?] |
+| Small parts | both | `K2N` (SOT-323), `3T` (SOT-23), `4J` (SC-70), many `88` (SOD-523) | | `K2N` = MMST3904-type NPN transistor [WEB, ?]; the others small transistors / ESD diodes [?]; the `88` group by the microphone capsule looks like its input network [?] |
 | Bluetooth | B, top edge (top-left in the jacks-at-bottom view) | JL logo / `…-56C4` (the part before the dash is a serial number) | QFN-32 (one side has a gap of about two leads) | JieLi Bluetooth SoC [AP30]; JieLi [hides the chip name after the dash](https://kagaimiq.github.io/jielie/chips/chip-marks.html), so probably an **AC6956C4** (AC695N family, QFN-32) [WEB, ?]; see [bluetooth.md](bluetooth.md) |
 | BT crystal | B, beside the JieLi | `24.000 MHZ` | 4-pad | 24 MHz |
 | Antenna | back cover | FPC sticker `B_1597-2.4G_A1`, reached by a coax pigtail whose crimp tab is soldered to a board pad (no U.FL socket) | | [AP30] |
@@ -321,13 +321,13 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 | Question | How it could be answered |
 |---|---|
 | What GPIO2_14 does; which parts GPIO1_4 (amp enable) and GPIO0_12 (source switch) act on; whether GPIO2_2 (which cuts the DAC) is a supply switch or its RESET line | continuity to the DAC / amp / ALC5686 enable pins; or toggle one line at a time from a test image |
-| Is GPIO0_14 the `7227`'s select pin; what does the `7227` switch (USB pair or I2S / clock lines) | continuity, power off |
-| Charger IC; is GPIO1_0 its enable or a current select; where the NTC wire goes | continuity from balls G1 / B1 and the `NTC` pad to the `DP1 165` and SOT-23 parts |
+| Is GPIO0_14 the `7227`'s select pin; does the `7227` switch the USB pair, as its likely type suggests | continuity, power off |
+| Charger IC; is GPIO1_0 its enable or a current select; where the NTC wire goes | continuity from balls G1 / B1 and the `NTC` pad to `70562B` and `DP1 165` |
 | Which part makes the ~8 s reset; does it cut power or pull the SoC reset | scope POWERHOLD and the reset ball during a long press |
 | `TX` pad = GPIO2_16? `CLK` pad = EMMC_CLK? | see [Test pads](#test-pads) |
 | ~~Is the wheel push switch on PLAYON~~ yes (device test, 2026-11-29) | — |
 | How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, high with a plug; no tested input reacts to 4.4 mm, nor the CS43198's own detect input) | continuity from the 4.4 mm jack's switch contacts |
-| Identity of `A80Q` (WSP6580Q?), `705628`, `4576`, `L2AOU`, `mBJ3H`, the unmarked 8-lead part, the battery protection IC | better photos / markings lookup |
+| Identity of `A80Q` (WSP6580Q?), `70562B` (SC70562B?), `4576`, `L2AOU`, `mBJ3H`, the unmarked 8-lead part, the battery protection IC | better photos / markings lookup |
 | Display FPC pinout; are RD and TE wired | continuity with the panel unplugged |
 | Is the empty BGA footprint wired in parallel with the SD-NAND | continuity from its CLK ball to the LGA pads |
 

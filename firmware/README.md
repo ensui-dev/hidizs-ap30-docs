@@ -1,6 +1,6 @@
 # The stock firmware ("HidizsOS")
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 runs a firmware that Hidizs calls "HidizsOS". It is built on Rockchip's **RKnano SDK** for the RKNanoD
 (dual Cortex-M3), and it shares one code base with the Snowsky / FiiO **Echo Mini** player [AP30]. It is not a
@@ -24,7 +24,7 @@ describes that firmware as found in the official images, mainly **V1.7.8** (`HIF
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TB
-    subgraph FLASH["eMMC / SD-NAND (internal flash)"]
+    subgraph FLASH["SD NAND (internal flash)"]
         direction LR
         IDB["IDB: boot loader"]
         FW1["FW1 slot (30 MiB)<br/>RKnanoFW image"]
@@ -103,7 +103,7 @@ Hashes, download links and the full release history: [../overview/firmware_relea
 
 ## Open questions
 
-- Which parts of the firmware differ between V1.7.8 and the two earlier images beyond the codec modules, EQ gating
+- Which parts of the firmware differ between V1.7.8 and the two earlier images (V1.8.3 has been compared in full) beyond the codec modules, EQ gating
   and the game list? Partly answered per page; no complete list yet.
 - The "1.x.y" version strings reviewers saw in Settings → About (1.2.9, 1.3.5) do not map one-to-one to the header
   versions; see [../overview/firmware_releases.md](../overview/firmware_releases.md).

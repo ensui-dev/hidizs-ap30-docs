@@ -1,6 +1,6 @@
 # Installing firmware
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 updates itself from a file: copy an update image (`HIFIYFnn.IMG`) to the root of the **internal** storage,
 eject, restart, and the stock firmware installs it into both firmware slots and deletes the file. The updater checks
@@ -69,7 +69,9 @@ flowchart TD
 ```
 
 * A power cut during the update leaves at most one slot without a valid header (the header is written last), and the
-  loader falls back to FW2 if FW1 is invalid [AP30]. Not tested by pulling power [?].
+  loader starts FW2 if FW1 is invalid. But the stock firmware still reads its overlays, pictures and fonts from FW1, so
+  with a half-written FW1 it may start and then fail. Be ready to restore FW1 through
+  [loader USB mode](recovery.md) [AP30, code; not tested by pulling power].
 * If the header check fails, or a file read fails, the updater aborts and deletes the file either way [AP30].
 * **No fallback copy survives an install:** both slots get the new image [AP30].
 * A date-comparing routine (newer header wins) and a slot-sync routine exist in the code, but **nothing calls them** in
@@ -79,7 +81,7 @@ flowchart TD
 
 | Name | Accepted? | Notes |
 |---|---|---|
-| `HIFIYF00.IMG` … `HIFIYF89.IMG` | yes, any two digits 00-89 | official files use this pattern (e.g. `HIFIYF05.IMG`, `HIFIYF18.IMG`, `HIFIYF26.IMG`); the digits are not checked against the content |
+| `HIFIYF00.IMG` … `HIFIYF89.IMG` | yes, any two digits 00-89 | official files use this pattern (e.g. `HIFIYF05.IMG`, `HIFIYF18.IMG`, `HIFIYF23.IMG`); the digits are not checked against the content |
 | `ECHOMINI.IMG` | yes, checked first | a leftover of the code base shared with the Snowsky Echo Mini; device-proven on the AP30 |
 | `RKNANOFW.IMG` (the SDK's original name) | no | not in the AP30's scan [AP30] |
 | anything else | no | |
@@ -95,7 +97,8 @@ Done on a device: a custom image dated 2026-11-17 was replaced by the official V
 simply by copying it; the normal boot screen and the original About date came back [AP30].
 
 The same warning box as for the official update applies. Note that firmware versions differ in their string-table
-layout and settings; a downgrade may reset some settings [?].
+layout and settings; a downgrade to 5.0.0 or 0.0.0 may reset some settings [?]. V1.7.8 and V1.8.3 use the same settings
+layout [AP30].
 
 ## Installing a custom image
 
@@ -105,7 +108,6 @@ layout and settings; a downgrade may reset some settings [?].
 > * Keep the USB cable at hand: the button recovery needs USB power.
 > * Never alter anything that would make the updater or a tool write outside the firmware slots; the update path itself
 >   cannot reach the IDB area.
-
 > * An image that states a size below about 14 MiB (`header.size` < 0xDFC000) has **no FW2 fallback**: the loader then
 >   never finds the second slot [AP30, code; not tested]. See
 >   [boot_loader.md](../firmware/boot_loader.md#choosing-fw1-or-fw2-and-the-sticky-fallback).
@@ -116,7 +118,8 @@ layout and settings; a downgrade may reset some settings [?].
 2. Name it `ECHOMINI.IMG` or `HIFIYFnn.IMG`. `ECHOMINI.IMG` is convenient for test images: it is scanned first and is
    easy to tell apart from official files [AP30].
 3. Copy it to the root of the internal disk, eject, restart: the stock updater installs it like an official one.
-4. To go back, copy an official `HIFIYFnn.IMG` the same way.
+4. To go back, copy an official `HIFIYFnn.IMG` the same way, **if the custom image still contains the stock updater**.
+   Otherwise use its own installer or [loader USB mode](recovery.md#restore-fw1).
 
 Done on a device: V1.7.8 with the boot screen colour-inverted, installed as `ECHOMINI.IMG`, booted and showed the
 change; Settings → About showed the custom header date [AP30]. How that image was made:
@@ -129,7 +132,9 @@ the slot that matters [AP30].
 
 **Third-party firmware.** [Aerogel](../related/community_projects.md#ap30-aerogel) (a replacement firmware) comes with its
 own installer, and [MUNIX](../related/community_projects.md#ap30-munix) test images are written to FW1 through loader
-USB mode. Both depend on the same recovery path: practise it and take a [backup](backup.md) before installing either.
+USB mode. Others: [plumOS-AP30, amuletOS](../related/community_projects.md#ap30-plumos-ap30-amuletos-and-ap30-library) and
+[RECHO](../related/community_projects.md#recho). All depend on the same recovery path: practise it and take a
+[backup](backup.md) before installing any of them.
 
 ## The header date and version
 
@@ -137,7 +142,7 @@ USB mode. Both depend on the same recovery path: practise it and take a [backup]
 |---|---|---|
 | Date (BCD, header +0x00..+0x03) | **shown in Settings → About** (month-day, under the software version) | [AP30, device] |
 | Date | **not** used to accept or refuse an update; not used to choose a slot | [AP30] |
-| Version (BCD, +0x04..+0x09) | reported by the vendor "info" command; whether the About screen's version text is read from it is not traced | [AP30; ?] |
+| Version (BCD, +0x04..+0x09) | reported by the vendor "info" command; the version text in About is **not** read from it: it is fixed in each release's code (V1.8.3 has header version 3.0.0 and shows "Ver 1.8.3") | [AP30] |
 | Version | not checked by the updater or the loader | [AP30] |
 
 The date-comparing routine that exists in the code would prefer the slot with the newer date, but it is never called in
@@ -159,9 +164,10 @@ carry the same date, and the CRC must be recomputed [AP30].
 ## Open questions
 
 * Is the file-name scan case-sensitive?
-* Does a downgrade across string-table layouts reset settings?
-* Behaviour on a real power cut in the middle of an update (expected: FW2 or FW1 left invalid, the other one boots).
-* Whether the About screen's version text comes from the header.
+* Does a downgrade to 5.0.0 or 0.0.0 reset settings?
+* Behaviour on a real power cut in the middle of an update (expected: one slot left invalid; whether
+  the player then runs properly depends on FW1, see above).
+
 
 ## Sources
 

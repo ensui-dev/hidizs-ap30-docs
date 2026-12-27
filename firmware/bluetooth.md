@@ -1,6 +1,6 @@
 # Bluetooth (firmware side)
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Bluetooth on the AP30 is a separate JieLi chip with its own Bluetooth stack and firmware. The stock RKNanoD firmware
 only switches it on and off with one GPIO and talks to it over a UART with a short ASCII command protocol: scan,

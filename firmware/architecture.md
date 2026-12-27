@@ -1,6 +1,6 @@
 # Firmware architecture
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The stock firmware is a Rockchip RKnano SDK application with Hidizs' changes and additions. Its code stage holds
 **113 section slots** (92 non-empty): section 0 is resident, every other section is an **overlay** that is copied
@@ -153,8 +153,8 @@ tasks that share a window can never run together.
 | 112 | BT Music: the Bluetooth output screen (loads the playback engine) | main | [bluetooth.md](bluetooth.md) |
 
 [AP30, analysis of firmware V1.7.8.] The two overlays 35 and 36 have a recorded data window
-(0x03048b50-0x03055384) that would run past 0x03050000 into section 0's code; most likely overlay 35's tables are
-never loaded into RAM and are read in place from flash, like the code-page tables [?].
+(0x03048b50-0x03055384) that would run past 0x03050000 into section 0's code; overlay 35's tables are never
+loaded as a whole; the firmware reads them from flash piece by piece.
 
 ## How an overlay is loaded
 
@@ -260,7 +260,7 @@ Parts of the firmware signal each other through a bitmap of numbered flags at 0x
 | 0x1d | set/cleared by the picture viewer and LCD code [?] |
 | 0x1e | battery level changed |
 | 0x21 | charger present |
-| 0x25 | headphone jack state changed (the player pauses) |
+| 0x25 | headphone jack state changed (the player would pause; on the AP30 this never happens, see [audio_playback.md](audio_playback.md)) |
 | 0x4f | codec open error (posted by the playback engine) |
 | 0xb8 | reboot into loader USB mode |
 | 0xb9 | reboot into MaskROM USB mode |
@@ -368,8 +368,7 @@ which V1.7.8 never initialises (its pins carry the DAC's I2C bus) [AP30]. Detail
 
 ## Open questions
 
-- Whether overlay 35's EQ tables are ever loaded into RAM, or only read in place (the recorded data window overlaps
-  section 0 code) [?].
+
 - Roles of messages 0x15, 0x1d and the "media mode" (0x1aa) that turns some keys into 0x1a7-0x1a9 [?].
 - Who reads the RAM reboot flag at 0x0309fff0: a power-key check in overlay 1 reads it, but no caller of that check
   was found [?].

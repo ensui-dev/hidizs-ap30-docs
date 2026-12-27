@@ -1,6 +1,6 @@
 # Dummy load and jack breakouts
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 A **dummy load** is a resistor that stands in for a headphone driver: it draws the same current and turns the audio
 into heat silently. On a plug breakout (a plug whose contacts lead to screw terminals or solder pads), it lets you

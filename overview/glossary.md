@@ -1,6 +1,6 @@
 # Glossary
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Terms and abbreviations used across this collection, in alphabetical order. Each entry says what the term means
 **for the AP30** and links to the page where the topic is covered in full. Tags follow
@@ -233,7 +233,8 @@ that survive a soft reset (the boot-mode marker lives in `PMU_SYS_REG3` at 0x500
 
 **PMU SRAM** — 64 KiB RAM in the always-on domain (0x03090000) [TRM, EM].
 
-**POWERHOLD** — the output that keeps the board powered after the Power key is released; the loader sets it [AP30].
+**POWERHOLD** — the output that keeps the board powered after the Power key is released; the loader sets it first, and the
+firmware sets it again [AP30].
 [../hardware/power.md](../hardware/power.md)
 
 **PWM** — pulse-width modulation. The AP30 backlight is PWM0 channel 0 at 15 kHz [AP30].
@@ -255,7 +256,8 @@ RKNanoD: two Cortex-M3, 1 MB RAM (2015), packages -N (QFN68), -G (LFBGA121, the 
 [../formats/rknanofw_container.md](../formats/rknanofw_container.md)
 
 **rkdeveloptool** — Rockchip's open-source command-line Rockusb tool ([GitHub](https://github.com/rockchip-linux/rkdeveloptool)).
-Works with the AP30 loader for listing and writing; its `rl` read command hangs on loader 4.16 [AP30]. Never use `ef`
+Lists and queries the AP30 loader; its `rl` read command hung on loader 4.16, and its writes are not tested on the AP30
+[AP30]. Never use `ef`
 (erase flash), `db` or `ul` on the AP30.
 
 **Rockusb** — Rockchip's USB protocol for loader and MaskROM modes: SCSI-like command blocks over bulk endpoints

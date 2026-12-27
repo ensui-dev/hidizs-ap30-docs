@@ -1,6 +1,6 @@
 # Community projects
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Several community projects work on the AP30 or on its sister player, the Snowsky Echo Mini (same RKNanoD SoC, same
 firmware code base). This page lists each one: what it is, its licence, what it found that matters for the AP30, and
@@ -128,7 +128,7 @@ the DAC, the RTC, the keys and the volume wheel. It runs RKnanoFW images in a wi
 [ensui-dev/munix](https://github.com/ensui-dev/munix) (GPL-2.0; documentation at
 [munix.ensui.dev](https://munix.ensui.dev), source in [ensui-dev/munix-docs](https://github.com/ensui-dev/munix-docs))
 is a free, modular nanokernel and firmware for the RKNanoD, with the AP30 as its first board. It is a developer
-project: it builds test images that each check one part of the hardware (cores, display, keys, storage read-only,
+project: it builds test images that each check one part of the hardware (cores, display, keys, storage,
 audio out) on a real player. A music player is in development and has been used on a device, but there is no release
 for end users yet [WEB, project documentation].
 
@@ -239,8 +239,8 @@ a 7-band EQ, Bluetooth pairing, and a USB DAC mode; GPL-3.0 [WEB].
 * Its core B runs **its own open-source decoders** (libmad, faad2, dr_libs, opus, qoa), one per core-B image loaded at
   0x01000000 on demand, like the stock modules [EM]. A working example of open decoders on this SoC.
 * `docs/research.md` documents the **Echo Mini's Bluetooth module UART protocol** (e.g. `CS00` scan, `CL06` connect,
-  `CY0 1E` / `CY0 00` stream start/stop) [EM]. The AP30 uses a JieLi chip whose protocol is not yet known to match
-  [?]. [../hardware/bluetooth.md](../hardware/bluetooth.md)
+  `CY0 1E` / `CY0 00` stream start/stop) [EM]. The AP30's JieLi chip speaks the same protocol [AP30 +
+  EM]. [../hardware/bluetooth.md](../hardware/bluetooth.md)
 * `docs/device-recovery.md` (Echo Mini recovery); it uses the official `HIFIEC39.IMG` as the way back to stock and
   publishes the SHA-256 of `HIFIEC37.IMG`, which matches the official file [WEB + EM].
 * Hardware knowledge credited to ReChord [WEB].
@@ -306,8 +306,7 @@ formats with 296 × 240 images and, in V1.7.8, 0x112-byte string records [AP30].
 
 ## Open questions
 
-* Whether the AP30's JieLi Bluetooth chip speaks the same UART protocol EchoPod documents for the Echo Mini's module
-  [?].
+
 * Why the game-emulator project's updates needed a format right before copying [?].
 * Whether EchoPod's or ReChord's open decoders would run unchanged on the AP30's core B (same SoC, different board) [?].
 

@@ -1,6 +1,6 @@
 # The Rockchip RKNano family
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 "RKNano" is Rockchip's line of small Cortex-M3 microcontrollers for portable music players. Two chips matter here:
 the older single-core **RKNanoC** (datasheet 2012-2013) and the dual-core **RKNanoD** (2015), which is the AP30's SoC.
@@ -38,7 +38,8 @@ SDK lineage in our own words, names other players on the chip, and explains why 
 The AP30 uses none of the internal codec: audio goes over I2S to an external CS43198 [AP30].
 
 Maximum core clocks are not settled: Rockchip documents give 200 / 400 MHz (system / calculation core) in one place
-and 250 / 500 MHz in another [?: Rockchip SDK and reference-board documents]; nothing was measured on the AP30.
+and 250 / 500 MHz in another [?: Rockchip SDK and reference-board documents]; on the AP30 both cores ran at 200 MHz with a
+custom test image, and nothing higher was tried [AP30, device test, 2026-12-21].
 
 ## RKNanoD packages
 
@@ -157,14 +158,14 @@ The boot loader lives in the flash's hidden IDB area and is never part of an upd
   usually have megabytes of RAM for the core, codecs and buffers, while the RKNanoD has about 1 MB of SRAM in total,
   split between two cores, and no external RAM [AP30 + TRM; feasibility judgement ?].
 * Community replacement firmwares for the Echo Mini (EchoPod, ReChord, echo-mini-newfw, RECHO) and, for the AP30,
-  Aerogel (built from ReChord) and MUNIX show the practical route instead: bare-metal firmware with decoders on core B ([community_projects.md](community_projects.md)).
+  Aerogel (built from ReChord), plumOS-AP30, RECHO and MUNIX show the practical route instead: bare-metal firmware with decoders on core B ([community_projects.md](community_projects.md)).
 
 ## Open questions
 
 * The real maximum core clocks of the RKNanoD-G [?].
 * Which other commercial players use the RKNanoD [?].
-* Why the AP30's loader reports 4.16 while the Echo Mini's reports 4.06 (newer drop from Rockchip, or a Hidizs build)
-  [?].
+* Where the loader numbers come from: the AP30's reports 4.16 and prints 4.15, the Echo Mini's reports 4.06. The reported
+  number very likely comes from Rockchip's packing tool [inference].
 
 ## Sources
 

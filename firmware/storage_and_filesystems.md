@@ -1,6 +1,6 @@
 # Storage, file systems and the media library
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The firmware has one storage stack for both the internal flash and the microSD card: an SD/MMC host driver, a card
 layer that speaks SD or MMC, a small device layer that maps numbered "storage devices" onto partitions, and the
@@ -55,13 +55,13 @@ flowchart TD
 - **Host**: the same SD/MMC host IP twice; the driver handles the command engine, FIFO, clock (from the system PLL
   through a divider), power and pins. Data moves by PIO in the interrupt; no DMA [AP30].
 - **Identification**: the internal flash is identified in **auto-detect** mode: CMD0, CMD8 (pattern 0x1AA) and further
-  probes decide SD or MMC. A forced-MMC mode exists but has no caller [AP30]. The internal chip is very likely an
-  **SD-NAND** speaking the SD protocol (an 8-pad package; the board has an unused footprint for a BGA eMMC) [?, high
-  confidence]; see [../hardware/storage.md](../hardware/storage.md).
+  probes decide SD or MMC. A forced-MMC mode exists but has no caller [AP30]. The internal chip is an **SD NAND** (by its
+  marking a Titan Micro TM3F04GUAI) and takes the SD path [AP30, measured]; the board also has an unused footprint for a
+  BGA eMMC; see [../hardware/storage.md](../hardware/storage.md).
 - **SD path**: 1-bit at 400 kHz, CMD0, CMD8, ACMD41 with HCS until ready, CMD2, CMD3 (card's RCA), CSD capacity (v1
   formula or v2 `(C_SIZE + 1) × 1024` sectors), CMD7, CMD16 512, ACMD42 (DAT3 pull-up off), SCR, **4-bit** if allowed,
   CMD6 to **High Speed (50 MHz)** if accepted. Block addressing when the card reports high capacity [AP30].
-- **MMC path** (not used on this board as far as can be seen): CMD1, CMD2, CMD3 with a host RCA, 48 MHz, EXT_CSD,
+- **MMC path** (never used on the AP30 as built): CMD1, CMD2, CMD3 with a host RCA, 48 MHz, EXT_CSD,
   high-speed timing if allowed, bus test for 4 then 8 bits [AP30].
 - **Reads and writes**: CMD17 / CMD18 + CMD12, CMD24 / CMD25; a multi-sector request is one CMD18 for the whole run
   [AP30].
@@ -88,10 +88,10 @@ Physical sectors of 512 bytes. "Loader LBA" = physical − 0x2000, the numbering
 
 | Physical | Loader LBA | Size | Content |
 |---|---|---|---|
-| 0x000000-0x00003F | (hidden) | 32 KiB | unknown, not read by the firmware [?] |
+| 0x000000-0x00003F | (hidden) | 32 KiB | no data: each sector all 0x00 or all 0xFF [AP30, device test with a custom image, one unit] |
 | 0x000040-0x0017FF | (hidden) | ~3 MiB | boot area: IDB copies 0-4 (boot loader), identity sector; the firmware reads/writes IDB copy 0 sectors 1-2 (FWUP tag) |
 | 0x001800-0x001BFF | (hidden) | 512 KiB | a small reserved area with its own read/write routines |
-| 0x001C00-0x001FFF | (hidden) | 512 KiB | unknown [?] |
+| 0x001C00-0x001FFF | (hidden) | 512 KiB | erased (0xFF) [AP30, same test] |
 | 0x002000-0x010FFF | 0x00000-0x0EFFF | 30 MiB | part 0, FW1 slot |
 | 0x011000-0x01FFFF | 0x0F000-0x1DFFF | 30 MiB | part 0, FW2 slot (offset = half of part 0) |
 | 0x020000-0x083FFF | 0x1E000-0x81FFF | 200 MiB | part 1, data partition |
@@ -348,7 +348,7 @@ and no next-file prefetch [AP30].
 - Was part 1 ever 166 MiB (the stale MBR inside part 1)? Compare the part-1 constant in the 0.0.0 and 5.0.0 images.
 - Which record field the song lists display and sort (title tag or file name) [?].
 - Does the player write to flash at each track change (resume info)? [?]
-- Real read latency and throughput of the internal chip and typical microSD cards (benchmark).
+- Read latency of typical microSD cards.
 - Debounce of the card-detect pin and how often it is polled [?].
 
 ## Sources

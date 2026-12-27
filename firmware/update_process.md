@@ -1,6 +1,6 @@
 # Firmware update process
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 How the stock firmware installs an update file. At every boot it looks on the internal user volume for
 `ECHOMINI.IMG` or any `HIFIYF00.IMG` … `HIFIYF89.IMG`. If one is there, it checks only the container's magic and that
@@ -60,12 +60,13 @@ custom image installed and booted, and a downgrade back to the official image).
 * `ECHOMINI.IMG` is a name from the **Snowsky Echo Mini** updater: the AP30 firmware is built from the same code base
   ([related/snowsky_echo_mini.md](../related/snowsky_echo_mini.md)) [AP30 + EM].
 * Official file names so far: `HIFIYF26.IMG` (0.0.0, 2026-07-23), `HIFIYF05.IMG` (5.0.0, the "11-Game" firmware and
-  the factory image), `HIFIYF18.IMG` (V1.7.8, 8.0.0, 29 games) [AP30 + WEB]. See
+  the factory image), `HIFIYF18.IMG` (V1.7.8, 8.0.0, 29 games), `HIFIYF23.IMG` (V1.8.3, 3.0.0; its updater code is
+  unchanged) [AP30 + WEB]. See
   [overview/firmware_releases.md](../overview/firmware_releases.md).
 * The scan looks at the internal user volume, which is what Hidizs' instructions say ("copy to internal storage root,
   eject, reboot") [WEB]. One reviewer reported that the update only worked after formatting the microSD card on the
-  device and copying the file again [WEB]; the code reading does not explain that, and which volume the scan opens if
-  the internal one fails to mount is not checked [?].
+  device and copying the file again [WEB]; the code reading does not explain that, and an internal volume that does
+  not mount is formatted first and then scanned [AP30, code].
 
 ## 2. What the user sees
 
@@ -79,7 +80,7 @@ custom image installed and booted, and a downgrade back to the official image).
 4. The player reboots (by the watchdog), shows the boot logo, and because the library was marked dirty it rebuilds
    the media library ("Updating Library…") before the main menu.
 5. Settings → About shows the new image's header date (month-day) under the software version [AP30, device-verified
-   with a custom image dated 2026-11-17]. The version text itself is hard-coded in V1.7.8 (see
+   with a custom image dated 2026-11-17]. The version text itself is fixed in the code of each release (see
    [known_bugs.md](known_bugs.md)).
 6. The USB vendor "info" command reports the new header version (5.0.0 → 8.0.0 after the official V1.7.8 install)
    [AP30, device-verified].
@@ -173,6 +174,8 @@ other builds of the code base (for example Echo Mini firmware) [?].
 
 ## Bugs in this area
 
+* A failed update deletes the file and shows no error [AP30, code].
+* An internal volume that cannot be mounted is formatted before the scan [AP30, code].
 * The firmware-recovery display call from the main menu jumps into unrelated code [AP30].
 * The unused date check would mis-handle a stale header between the slots [AP30].
 * Debug traces left in the library rebuild that follows an update (output disabled) [AP30].
@@ -181,8 +184,7 @@ Details: [known_bugs.md](known_bugs.md#boot-system-and-update).
 
 ## Open questions
 
-* Which volume the boot scan opens when the internal volume cannot be mounted, and whether a microSD copy is ever
-  considered.
+* Whether an update file on the microSD card is ever considered.
 * Whether a progress display is drawn during the write.
 * Whether the date check is called in other builds (0.0.0, 5.0.0, Echo Mini releases).
 

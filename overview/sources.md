@@ -1,6 +1,6 @@
 # Sources
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Every external source this collection relies on, grouped by kind, with its version, a public link where one exists,
 its licence for code projects, and what it was used for. Facts taken from these sources carry the tags [TRM], [DS],
@@ -67,7 +67,7 @@ no external link.
 
 | Source | Link | Used for |
 |---|---|---|
-| Hidizs Download Center | [hidizs.net/pages/download-center](https://www.hidizs.net/pages/download-center) | links the V1.8.3, V1.7.8 and 11-Game firmware folders; no mention of licences or source code |
+| Hidizs Download Center | [hidizs.net/pages/download-center](https://www.hidizs.net/pages/download-center) | links the V1.8.3 and V1.7.8 firmware folders (the 11-Game folder was no longer listed on 2026-12-27); no mention of licences or source code |
 | Drive folder "AP30_V 1.7.8_ Firmware" | [drive.google.com](https://drive.google.com/drive/folders/1UtbNfDBERrcP6VWIMiwKfIeSnyiECXn8) | `HIFIYF18.IMG` + PDF instructions |
 | Drive folder "AP30_V 1.8.3_ Firmware" | [drive.google.com](https://drive.google.com/drive/folders/1I7IYvuXKublGF4vxao-_PG0ZX7zFGGLh) | `HIFIYF23.IMG` + PDF instructions (Chinese / English) |
 | Drive folder "11-Game Firmware" | [drive.google.com](https://drive.google.com/drive/folders/1eh8GAXxhXflLeVO4Y43jqXNZsKySmr3K) | `HIFIYF05.IMG` + instructions |
@@ -100,10 +100,16 @@ Full descriptions, findings and where we agree or disagree: [../related/communit
 | Project | Device | Licence | Link |
 |---|---|---|---|
 | hidizs-ap30-game-emu (nkahoang) | AP30 | MIT | [github.com/nkahoang/hidizs-ap30-game-emu](https://github.com/nkahoang/hidizs-ap30-game-emu) |
+| Aerogel (mime-r) | AP30 | GPL-3.0 | [github.com/mime-r/aerogel](https://github.com/mime-r/aerogel) |
+| MUNIX | AP30 | GPL-2.0 | [munix.ensui.dev](https://munix.ensui.dev) |
+| ap30emu | AP30 | MIT | [ap30emu.ensui.dev](https://ap30emu.ensui.dev) |
+| plumOS-AP30 (game-de-it) | AP30 | GPL-3.0 (repository) | [github.com/game-de-it/plumOS-AP30](https://github.com/game-de-it/plumOS-AP30) |
+| amuletOS (dharma-dingo) | AP30 | see repository | [github.com/dharma-dingo/amuletOS](https://github.com/dharma-dingo/amuletOS) |
+| AP30 Library (guillochon) | AP30 | none stated | [github.com/guillochon/ap30-library](https://github.com/guillochon/ap30-library) |
 | echo-mini-newfw, `ETUDE.md` (iamcheyan) | Echo Mini | MIT | [github.com/iamcheyan/echo-mini-newfw](https://github.com/iamcheyan/echo-mini-newfw) |
 | echo-mini-newfw, `ETUDE.md` (berettavexee; further along) | Echo Mini | MIT | [github.com/berettavexee/echo-mini-newfw](https://github.com/berettavexee/echo-mini-newfw) |
 | echo-mini-opus (berettavexee) | Echo Mini | see repository | [github.com/berettavexee/echo-mini-opus](https://github.com/berettavexee/echo-mini-opus) |
-| ReChord (brnomt) | Echo Mini | GPL-3.0 (repository licence) | [github.com/brnomt/ReChord](https://github.com/brnomt/ReChord) |
+| ReChord (brnomt; archived) | Echo Mini | GPL-3.0 (repository licence) | [github.com/brnomt/ReChord](https://github.com/brnomt/ReChord) |
 | EchoPod (BasilSkyWalk) | Echo Mini | GPL-3.0 | [github.com/BasilSkyWalk/echopod](https://github.com/BasilSkyWalk/echopod) |
 | RECHO | Echo Mini, AP30 | no source or licence found | [recho.atzkey.workers.dev](https://recho.atzkey.workers.dev/) |
 | snowsky-echo-mini-recovery (TheMVS) | Echo Mini | see repository | [github.com/TheMVS/snowsky-echo-mini-recovery](https://github.com/TheMVS/snowsky-echo-mini-recovery) |

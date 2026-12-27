@@ -1,6 +1,6 @@
 # The Hidizs AP30 "Music Boy"
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The Hidizs AP30 "Music Boy" is a small, handheld-console-shaped digital audio player sold by Hidizs from mid-2026.
 Inside it is a Rockchip **RKNanoD-G** microcontroller (two Cortex-M3 cores, 1 MB of on-chip RAM, no Linux), a
@@ -36,7 +36,7 @@ analysis or a measurement adds to or corrects a figure, the right-hand column sa
 | SoC | "RKNONOD" (sic) master chip | Rockchip **RKNanoD-G**, LFBGA121 package, dual Cortex-M3 [AP30, chip marking + firmware]. Details: [../hardware/soc_rknanod.md](../hardware/soc_rknanod.md) |
 | DAC | Cirrus Logic CS43198 (one chip) | on I2C, 8-bit address 0x66, fed by I2S1 [AP30]. [../hardware/audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md) |
 | Amplifier | Richtek RT6863, "true balanced" | QFN next to the jacks [AP30, chip marking]; no public datasheet found. [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md) |
-| Outputs | 3.5 mm single-ended 61 mW + 61 mW @ 32 Ω; 4.4 mm balanced 137 mW + 137 mW @ 32 Ω | two jacks on the bottom edge; the firmware polls two headphone-detect pins [AP30] |
+| Outputs | 3.5 mm single-ended 61 mW + 61 mW @ 32 Ω; 4.4 mm balanced 137 mW + 137 mW @ 32 Ω | two jacks on the bottom edge; both play at the same time; the 3.5 mm plug is detected, no tested input reacts to the 4.4 mm plug [AP30, device test] |
 | Gain | High / Low | |
 | Digital filters | 5 (fast / slow roll-off, minimum / linear phase, NOS) | set through the DAC's filter register [AP30] |
 | EQ | 6 presets + custom 5-band (60 Hz, 300 Hz, 1 kHz, 3 kHz, 6 kHz; ±6 dB) | software EQ on the system core, not in the DAC [AP30]. Preset names in the V1.7.8 English strings: Normal, Bass, Metal, Pop, Jazz, Unique [AP30] |
@@ -106,7 +106,7 @@ One line per chip; the full board description (pin assignment, power tree, test 
 | 2.0" IPS panel, 22-pin FPC "FDT0201B015-V02" | display | no controller marking visible; init sequence known [AP30] | [../hardware/display.md](../hardware/display.md) |
 | 1200 mAh Li-po ("923033") | battery | soldered to pads BAT+ / BAT- / NTC, protection PCB on the cell [AP30] | [../hardware/power.md](../hardware/power.md) |
 | Crystals | 24.000 MHz (SoC), 24.576 MHz (audio clock), 24.000 MHz (ALC5686), 24.000 MHz (JieLi), 32.768 kHz (RTC, by position [?]) | [AP30] | [../hardware/board_ap30.md](../hardware/board_ap30.md) |
-| Discrete power parts | regulators, a likely charger / DC-DC ("DP1"), LDOs, a "7227"-family analog switch | **no dedicated PMIC** [AP30]; most parts not identified [?] | [../hardware/power.md](../hardware/power.md) |
+| Discrete power parts | regulators, a likely charger ("70562B" [?]), a DC-DC or charger ("DP1"), LDOs, a "7227" USB switch [?] | **no dedicated PMIC** [AP30]; most parts not identified [?] | [../hardware/power.md](../hardware/power.md) |
 
 Not on the board: no FM tuner, no Wi-Fi, no dedicated PMIC [AP30]. The main board carries the silk names
 "HT9102_V2.1" (front) and "HDS_YXJ_20260420_V2.1" (back) [AP30].
@@ -116,8 +116,7 @@ Not on the board: no FM tuner, no Wi-Fi, no dedicated PMIC [AP30]. The main boar
 * **Buttons:** D-pad, A, B, Function, Play, Power, plus the ALPS volume wheel [WEB]. On the board there are eight
   tact switches, read through one ADC resistor ladder (D-pad ×4, A, B, and the two small "Select"/"Start" buttons the
   spec calls Function and Play) [AP30]. Only one ladder key can be read at a time [WEB, community measurement].
-* **Power:** reviewers say pressing and holding the wheel is the power key [WEB]; the board has no separate edge
-  switch [AP30]. Holding Power for about **8 s** forces a hardware power cut and restart, whatever the firmware is
+* **Power** is the press of the volume wheel [AP30, device test, 2026-11-29]; there is no separate edge switch. Holding Power for about **8 s** forces a hardware power cut and restart, whatever the firmware is
   doing [AP30, measured].
 * **Volume:** 100 steps with an arc overlay [WEB]; the wheel does nothing in USB DAC mode [WEB, explained by the
   hardware: the wheel is wired to the RKNanoD, not to the Realtek chip].
@@ -160,7 +159,8 @@ The player says it is an **RKNanoC** in one place, although it is an RKNanoD:
   one UART / I2C / I2S [DS RKNanoC V1.7].
 * So the string is a leftover product ID from the older SDK generation (the RKNanoC datasheet dates from 2012-2013)
   [AP30 + ?]. The boot loader's own chip tag is "C262" (Rockusb chip info) [AP30]; that it relates to the loader's USB PID
-  `262d` is a guess [?].
+  `262d` is
+  likely (the boot ROM carries the number 262D; "C262" may be a byte-swapped form) [AP30, inference].
 * The Hidizs spec sheet spells the chip "RKNONOD"; a Head-Fi commenter identified it as the RKNanoD before launch
   [WEB].
 
@@ -200,7 +200,8 @@ What the firmware actually does [AP30]:
 * It checks only the image's magic and that the header matches its own copy further in the file. **No checksum
   check, no version or date check**: older images install too (downgrade proven on a device).
 * It writes the second firmware slot (FW2) first, header last, then copies FW2 over FW1 the same way, then deletes the
-  file. A power cut leaves at most one slot without a valid header.
+  file. A power cut leaves at most one slot without a valid header; whether the player then still runs depends on
+  FW1 ([details](../guides/installing_firmware.md)).
 * The boot loader is never touched by updates.
 
 Reports: one reviewer needed several tries and an on-device format before the update took; a community project
@@ -229,14 +230,14 @@ custom image goes wrong: [../guides/recovery.md](../guides/recovery.md).
 ## Open questions
 
 * Which internal version numbers ("1.2.9", "1.3.5") correspond to which firmware files; the update files carry
-  header versions 0.0.0 / 5.0.0 / 8.0.0 instead [?].
+  header versions 0.0.0 / 5.0.0 / 8.0.0 / 3.0.0 instead [?].
 * The RT6863's exact role and pins (no public datasheet), and how the balanced output is built [?].
 * What the "S/PDIF DoP" line in the spec sheet refers to [?].
 * The LCD controller part number [?].
 
 ## Sources
 
-* [AP30] analysis of the firmware images V1.7.8 (`HIFIYF18.IMG`), 5.0.0 (`HIFIYF05.IMG`) and 0.0.0 (`HIFIYF26.IMG`);
+* [AP30] analysis of the firmware images V1.8.3 (`HIFIYF23.IMG`), V1.7.8 (`HIFIYF18.IMG`), 5.0.0 (`HIFIYF05.IMG`) and 0.0.0 (`HIFIYF26.IMG`);
   measurements on a retail device; chip markings read on an opened retail unit.
 * [TRM] Rockchip RKNanoD TRM V1.0; [DS] RKNanoD datasheet V1.8, RKNanoC datasheet V1.7 (links in
   [sources.md](sources.md)).

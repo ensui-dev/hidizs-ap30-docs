@@ -1,6 +1,6 @@
 # File and flash formats
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 This section describes, byte by byte, the formats used by the AP30's firmware: the update image (`HIFIYFnn.IMG`,
 an "RKnanoFW" container), the code-section table inside it, the resource blobs (images, strings, fonts, character

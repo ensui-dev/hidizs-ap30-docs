@@ -1,6 +1,6 @@
 # Storage: internal SD-NAND and microSD
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The RKNanoD has two copies of the same DesignWare-style SD/MMC host controller: **SDMMC** (4-bit pins), wired to the
 **microSD slot**, and **EMMC** (8-bit capable pins), wired to the **internal storage**. On the AP30 the internal
@@ -16,7 +16,7 @@ Mini · **[WEB]** public source · **[?]** guess or estimate.
 
 ![Black rectangular chip with a stylised logo and the text TM3F4GUAI.](../images/parts/tm3f4guai.jpg)
 
-*Storage chip TM3F4GUAI, an 8-pad LGA (SD-NAND style [?]), side A, top edge right of the empty BGA footprint. [AP30]*
+*Storage chip TM3F4GUAI, an 8-pad LGA (SD NAND), side A, top edge right of the empty BGA footprint. [AP30]*
 
 ![Metal microSD card slot soldered at the board edge.](../images/parts/microsd.jpg)
 
@@ -87,8 +87,8 @@ More photos: [photos.md](photos.md).
 **Confirmed on the device** [AP30, measured with a custom test image, one unit, 2026-11-30]: the chip answers the SD application command (CMD55), so it is an SD
 card, not eMMC. It reports SD physical layer 2.0, a **standard-capacity** card (CCS = 0, CSD structure 1.0), so it is
 **byte-addressed**, not block-addressed as guessed here before; 983 040 sectors = 480 MiB. Its SCR allows 1- and 4-bit
-buses, and in that test it accepted the 4-bit switch (ACMD6) and the switch to High Speed (CMD6); that shows the card
-takes the commands, not that the mode has been used for sustained transfers. Another production run might fit an
+buses, and in that test it accepted the 4-bit switch (ACMD6) and the switch to High Speed (CMD6); later tests moved
+about 19-20 MB/s in that mode (below). Another production run might fit an
 eMMC in the BGA footprint, which the auto-detecting driver would also handle [?].
 
 **What the boot loader leaves** [AP30, measured with a custom test image, one unit, 2026-11-30]: the EMMC host in 1-bit mode, clocked from the 24 MHz crystal with

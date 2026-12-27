@@ -1,6 +1,6 @@
 # USB-serial adapter
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 A USB-serial adapter (also called a USB-UART or USB-TTL adapter) turns a microcontroller's serial pin into a serial
 port on a computer. On the AP30 it reads the `TX` test pad, which is very probably the SoC's UART1 transmit line

@@ -1,6 +1,6 @@
 # Core B: runtime, mailbox protocol and codec modules
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The RKNanoD's second Cortex-M3 ("core B", the calculation core) is used by the stock firmware **only to decode
 audio**. There are ten codec modules, overlays 71-80, each a complete core-B program linked at 0x01000000: a vector
@@ -348,7 +348,7 @@ Notes per module [AP30]:
 - **AAC (73)**: AAC-LC only (no HE-AAC found) [?]; streams with more than 2 channels are refused.
 - **WAV (74)**: no "more than 2 channels" check; multichannel WAV is not refused.
 - **OGG (75)**: fixed comment buffers (8 comments, 36 bytes each) without bounds checks; see [known_bugs.md](known_bugs.md).
-- **FLAC (76)**: the V1.7.8 build has no long seek trace; the 0.0.0 and 5.0.0 builds have a reworked seek with 15
+- **FLAC (76)**: V1.8.3 has a rewritten module (gapless playback). The V1.7.8 build has no long seek trace; the 0.0.0 and 5.0.0 builds have a reworked seek with 15
   "FLAC seek" debug strings (see lineage).
 - **ALAC / APE (77, 78)**: bump allocators that do not stop on overflow; no channel check.
 - **DSDIFF / DSF (79, 80)**: every DSD rate becomes 44.1 kHz PCM; the converter takes a gain in dB.
@@ -389,7 +389,9 @@ with the official Echo Mini images and the three AP30 images [AP30 + EM]:
 | DSDIFF | older (= V1.5.0-V3.3.0) | V3.8.0+ generation | older (same as 0.0.0) |
 | DSF | older (= V3.4.0) | V3.8.0+ generation | older (same as 0.0.0) |
 
-- The AP30 and the Echo Mini share one core-B code base; every AP30 module except V1.7.8's WAV, ALAC and APE is
+- **V1.8.3** (2026-11-23) keeps nine of V1.7.8's modules byte for byte; only FLAC is new [AP30].
+- The AP30 and the Echo Mini share one core-B code base; every module of the three images above except V1.7.8's WAV, ALAC
+  and APE is
   byte-identical to some Echo Mini release [AP30 + EM].
 - **V1.7.8 went back to the older generation** of most modules, two months after the factory image used the newer
   ones. Hidizs' changelog for V1.7.8 says "playback stutter fixed"; a decoder rollback is a plausible part of that fix

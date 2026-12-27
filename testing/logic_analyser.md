@@ -1,6 +1,6 @@
 # Logic analyser
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 A logic analyser records several digital lines at once, as ones and zeros over time, and software decodes them into
 bus traffic: bytes on a UART, register writes on I2C, audio samples on I2S. The cheapest kind (8 channels, 24 MHz,

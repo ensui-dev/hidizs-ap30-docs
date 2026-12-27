@@ -1,6 +1,6 @@
 # USB modes (firmware side)
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30's USB-C port serves four purposes, and the stock firmware decides between them: **charging only**,
 **File Transfer** (a two-LUN USB mass-storage device run by the RKNanoD), **USB audio** (DAC mode, which is not the

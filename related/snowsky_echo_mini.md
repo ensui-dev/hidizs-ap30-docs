@@ -1,6 +1,6 @@
 # Snowsky (FiiO) Echo Mini
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The Snowsky Echo Mini (Snowsky is a FiiO sub-brand) is a small music player released in early 2025 on the **same
 Rockchip RKNanoD SoC** as the AP30 and built from the **same firmware code base**: the AP30 updater still accepts the
@@ -39,7 +39,7 @@ firmware, and collects the Echo Mini findings that matter for the AP30.
 | Internal storage | 8 GB, and a 512 MB variant from V3.7.0 | ≈ 480 MiB raw, 216 MiB user volume |
 | Boot loader | 4.06 | 4.16 |
 | Hard reset | pinhole | 8 s Power long-press (the same reset class: it clears the boot-mode marker) |
-| FW2 slot position | R = P / 2 (FW2 offset is half the system-zone offset) | rule does not hold: FW2 at loader LBA 0xF000, system zone at 0x82000 |
+| FW2 slot position | R = P / 2 (FW2 offset is half the system-zone offset) | the same rule: FW2 at loader LBA 0xF000 = half of the 60 MiB system zone (the user zone starts at 0x82000) |
 | Games | none (no game overlays in any release) | 29 games (+4 hidden), plus an e-book reader and the BT Music screen |
 
 Sources: [EM] from the echo-mini-newfw study and the Echo Mini images; [AP30] from the AP30 firmware and device.
@@ -195,8 +195,8 @@ Decoding…" and "UAC Volume" appear [EM]. All 28 functions of the AP30's overla
 identical, 15 moved, 12 changed); in V1.8.0, 26 of 28 are absent [EM + AP30].
 
 So the AP30's overlay 11 (UAC1 + HID, 48 kHz / 16-bit, I2S1 → CS43198) **is the Echo Mini's USB DAC**, inherited code
-the AP30 never selects because its USB DAC mode goes to the Realtek chip [AP30 + EM]. If the AP30's USB data lines can
-be switched to the RKNanoD in that mode, the dormant overlay would give a 48 kHz RKNanoD DAC path; the Echo Mini proves
+the AP30 never selects because its USB DAC mode goes to the Realtek chip [AP30 + EM]. The AP30's USB port already reaches the
+RKNanoD in File Transfer mode, so the dormant overlay might give a 48 kHz RKNanoD DAC path; the Echo Mini proves
 the module works on this SoC [?]. AP30 USB details: [../firmware/usb_modes.md](../firmware/usb_modes.md).
 
 ## Code in one product but not the other
@@ -214,8 +214,7 @@ the module works on this SoC [?]. AP30 USB details: [../firmware/usb_modes.md](.
 **AP30 only** [AP30]: the games and BT Music overlays (81-112), the volume-wheel code, AVLS, and Hidizs's own
 favourites code (none of its favourites functions exist in any Echo Mini release).
 
-**In neither:** a Bluetooth receive (sink) mode (Bluetooth strings are transmit-side only), gapless-playback strings,
-new codecs. The Echo Mini even says "ExFAT Format Not Supported!" [EM]. (The AP30's FAT layer does read exFAT [AP30].)
+**In neither:** a Bluetooth receive (sink) mode (Bluetooth strings are transmit-side only), gapless-playback strings (AP30 V1.8.3 plays FLAC gapless without any text for it), new codecs. The Echo Mini even says "ExFAT Format Not Supported!" [EM]. (The AP30's FAT layer does read exFAT [AP30].)
 
 ## Bugs FiiO fixed that match AP30 symptoms
 
@@ -271,7 +270,7 @@ with the Echo Nano [WEB].
 ## Open questions
 
 * Whether AP30 V1.7.8 shows the decoder bugs FiiO fixed in V3.8.0 [?].
-* Whether the AP30's USB data lines can reach the RKNanoD in a mode where overlay 11 would work [?].
+* Whether overlay 11 would work on the AP30 (its USB port does reach the RKNanoD) [?].
 * Where V1.7.8's WAV, ALAC and APE modules come from [?].
 * Whether the German-block menu tree from Echo Mini V3.3.0 is a resource-tool quirk or a real German-menu bug [?].
 * Which chip the Snowsky ECHO and ECHO NANO use [?].

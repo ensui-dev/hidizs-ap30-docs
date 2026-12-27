@@ -1,6 +1,6 @@
 # User feedback
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 What owners and reviewers say about the AP30: the problems they report (**pain points**) and what they wish it did
 (**wishes**), grouped by topic and counted per source. The material comes from about 30 public reviews and forum
@@ -104,7 +104,7 @@ Wishes: **more output power (3)** [CL, PI, SS]; gapless playback (1) [JR]; param
 | An artist's albums play alphabetically, not by year | 1 | EB | the library sorts with pinyin-style keys [AP30] |
 | Cannot create playlists on the device (import only) | 1 | AB | |
 | Cannot delete files on the device | 1 | QA | **contradicted** for V1.7.8: the folder browser has "Delete file" with a Yes/No dialog; the favourites popup's "delete" only removes the favourite [AP30] |
-| No CUE sheet support | 1 | IR | the browser's file-type list includes CUE [AP30]; what it does with it is not documented [?] |
+| No CUE sheet support | 1 | IR | **contradicted** for V1.7.8: CUE sheets are read and their tracks listed, with [several bugs](../firmware/known_bugs.md) [AP30] |
 | Playing a folder queues everything, not just that folder | 1 | SS | |
 | Some tracks lose their metadata | 1 | CH | |
 
@@ -228,7 +228,7 @@ Single observations worth checking once (no counts):
 
 | Report | Source | Status |
 |---|---|---|
-| 100 volume steps with an arc overlay | [CL], [JR] | not yet traced in code [?] |
+| 100 volume steps with an arc overlay | [CL], [JR] | confirmed: volume 0-100, 0.6 dB per step [AP30] |
 | EQ presets Normal, Bass, Metal ("Heavy"), Pop, Jazz, Unique + Custom (60 / 300 / 1k / 3k / 6k Hz, ±6 dB in 3 dB steps) | [CL], [IC], [CH] | preset names match the V1.7.8 English strings [AP30] |
 | EQ lowers the gain automatically to avoid clipping | [AB] | matches a pre-gain stage in the EQ [AP30] |
 | Five DAC filters: fast / slow roll-off, minimum / linear phase, NOS | [CL] | the filter is a DAC register setting [AP30] |

@@ -1,6 +1,6 @@
 # Board and teardown photos
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Photos of one opened retail AP30 (the board, the chips, the connectors, the battery and the inside of the shell).
 Everything shown is **[AP30]**: seen on that unit. Identifications that rest on a marking alone carry **[?]**; the
@@ -40,7 +40,7 @@ How to read the photos:
 | 3 | empty BGA footprint (eMMC pattern [?]) | 11 | `P` / `M` pads (encoder phases [?]) |
 | 4 | AT85163S RTC and its crystal | 12 | `G` / `5V` pads |
 | 5 | Cirrus Logic CS43198 DAC | 13 | ALPS volume-wheel encoder (frame) |
-| 6 | 24.576 MHz audio clock | 14 | `705628` 8-lead part and `S2ZQ` (power [?]) |
+| 6 | 24.576 MHz audio clock | 14 | `70562B` 8-lead part (charger candidate [?]) and `S2ZQ` (power [?]) |
 | 7 | `7227` switch | 15 | board silk `HT9102_V2.1` |
 | 8 | Realtek ALC5686 USB-audio chip | 16 | gold edge strip (shell ground contact [?]) |
 
@@ -74,7 +74,7 @@ The large outlined area in the middle holds only traces and test pads. Without c
 
 ![Black rectangular chip with a stylised logo and the text TM3F4GUAI.](../images/parts/tm3f4guai.jpg)
 
-*Storage chip TM3F4GUAI, an 8-pad LGA (SD-NAND style [?]), side A, top edge right of the empty BGA footprint.*
+*Storage chip TM3F4GUAI, an 8-pad LGA (SD NAND), side A, top edge right of the empty BGA footprint.*
 
 ![Square outlined area on the board filled with rings of bare solder pads, no chip fitted.](../images/parts/bga-footprint.jpg)
 
@@ -118,7 +118,7 @@ More: [audio_dac_cs43198.md](audio_dac_cs43198.md), [audio_amp_rt6863.md](audio_
 
 ![Tiny black leadless chip printed 7227 with five leads per side.](../images/parts/switch-7227.jpg)
 
-*Part marked 7227, 10-lead leadless, side A, between the 24.576 MHz part and the SoC; 7227-family DPDT analog / USB switch by marking [?].*
+*Part marked 7227, 10-lead leadless, side A, between the 24.576 MHz part and the SoC; by marking probably an SGMicro SGM7227 USB switch [WEB, ?].*
 
 ![Small leadless chip printed 4576.](../images/parts/4576.jpg)
 
@@ -162,11 +162,11 @@ More: [bluetooth.md](bluetooth.md).
 
 ![Row of small parts along the board edge: a three-lead part printed AFCP, a diode printed SL and a five-lead part printed D00HAV.](../images/parts/afcp-sl.jpg)
 
-*AFCP (3-lead SOT-23: AF = Alpha & Omega's code for the AO3415 20 V P-MOSFET, or a clone using the same code [?]) and SL (SOD-123, Schottky diode [?]) on side B's battery edge, with D00HAV and the coax tab at the right.*
+*AFCP (3-lead SOT-23: AF = Alpha & Omega's code for the AO3415 20 V P-MOSFET, or a clone using the same code [?]) and SL (SOD-123, B5819W-type Schottky diode [WEB]) on side B's battery edge, with D00HAV and the coax tab at the right.*
 
 ![Corner of the board with a small eight-lead chip and a five-lead part printed S2ZQ, next to a mounting hole.](../images/parts/70562-s2zq.jpg)
 
-*Side A top-left corner: an 8-lead gull-wing part marked 705628 (last character 8 or B) and an S2ZQ SOT-23-5 above it; power parts [?].*
+*Side A top-left corner: an 8-lead gull-wing part marked 70562B, the charger candidate [?], and an S2ZQ SOT-23-5 next to it, a power part [?].*
 
 ![Small leadless chip printed L2AOU above a three-lead part printed K2N.](../images/parts/l2aou.jpg)
 

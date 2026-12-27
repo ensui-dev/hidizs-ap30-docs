@@ -1,6 +1,6 @@
 # Multimeter
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 A digital multimeter answers more of the AP30's open hardware questions than any other instrument, and a basic one
 is enough. On this board it does three jobs:
@@ -151,7 +151,8 @@ console [AP30, [board_ap30.md](../hardware/board_ap30.md#test-pads)]? The USB-se
    If you can't trace it, an oscilloscope on the crystal pad during playback is the alternative
    ([oscilloscope.md](oscilloscope.md)).
 
-No connection means the DAC is clocked by its crystal only, which the stock settings suggest.
+No connection means the DAC is clocked by its crystal only. It does not need this clock while its crystal runs: the sound
+goes on with GPIO1_0 held high [AP30, device test with a custom image, one unit, 2026-12-27]. Only the wiring is open.
 
 ### GPIO levels in stock modes
 
@@ -174,7 +175,8 @@ part when the line switches.
 
 **Question:** is the RTC powered from the battery or a switched rail, and are its interrupt and clock-out pins
 used [AP30, [rtc.md](../hardware/rtc.md)]? The RTC is the AnalogTek AT85163S (8-pin MSOP, side A right of the
-storage chip); on this pinout pin 3 = INT, pin 7 = CLKOUT, pin 8 = VDD [DS].
+storage chip); if it has the pinout of the PCF85163, whose number it follows, pin 3 = INT, pin 7 = CLKOUT and
+pin 8 = VDD [?].
 
 1. Player off.
 2. Pin 8 (VDD): continuity to `BAT+` would mean battery-powered (keeps time when off); to a regulator output, a
@@ -225,4 +227,4 @@ ground ([audio_load.md](audio_load.md#balanced-44-mm)).
 - Board facts: [board_ap30.md](../hardware/board_ap30.md), [rtc.md](../hardware/rtc.md),
   [audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md), [audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md),
   [input.md](../hardware/input.md).
-- RTC pinout: the AnalogTek AT85163S datasheet (PCF85163-compatible pinout) [DS].
+- RTC pinout: assumed from NXP's PCF85163; no AnalogTek AT85163S datasheet was found [?].

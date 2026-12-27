@@ -1,6 +1,6 @@
 # Test equipment
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Some open questions about the AP30 can't be answered from the firmware or by a test image, only by measuring the
 board. Examples: which jack has a detect switch, how much current the charger draws, what the boot loader prints on
@@ -86,7 +86,7 @@ Where the pads are: [board_ap30.md § Test pads](../hardware/board_ap30.md#test-
 Every check below works with the stock firmware: no test image and no write to the player. Questions about firmware
 *behaviour* (rather than board wiring) can often be tried first without a device in the AP30 emulator
 ([community_projects.md](../related/community_projects.md#ap30-ap30emu)). "Status" is the state
-on 2026-11-30.
+on 2026-12-27.
 
 | Check | Answers | Tools | Status | How |
 |---|---|---|---|---|
@@ -100,7 +100,7 @@ on 2026-11-30.
 | Jack detect switches | which jack has a switch, and whether it opens or closes on insertion; the 4.4 mm detect | multimeter (continuity) | open: 3.5 mm detect = GPIO0_13 [measured]; 4.4 mm not found; both jacks play at once [measured] | [multimeter.md](multimeter.md#jack-detect-switches) |
 | Wheel press = PLAYON | is the wheel's push switch the power key input | multimeter (DC V) | **answered**: yes [measured] ([input.md](../hardware/input.md)) | [multimeter.md](multimeter.md#wheel-press) |
 | Storage clock on the `CLK` pad | is `CLK` the internal storage clock | oscilloscope | open | [oscilloscope.md](oscilloscope.md#storage-clock-on-the-clk-pad) |
-| MCLK to the DAC | is the SoC's I2S master clock (GPIO1_0) wired to the DAC | multimeter (continuity) or oscilloscope | open | [multimeter.md](multimeter.md#mclk-to-the-dac) |
+| MCLK to the DAC | is the SoC's I2S master clock (GPIO1_0) wired to the DAC | multimeter (continuity) or oscilloscope | wiring open; the DAC does not need it while its crystal runs [measured] | [multimeter.md](multimeter.md#mclk-to-the-dac) |
 | GPIO roles in stock modes | what GPIO2_14 does; which parts the other lines act on; behaviour in Bluetooth and USB DAC mode | multimeter (DC V), or oscilloscope | mostly answered by a test image: GPIO1_4 = amp enable, GPIO2_1 = mute, GPIO0_12 = source switch, GPIO2_2 = DAC power [measured]; GPIO2_14 open | [multimeter.md](multimeter.md#gpio-levels-in-stock-modes) |
 | RTC wiring | how the RTC is powered; are its interrupt and clock-out pins used | multimeter (continuity) | open | [multimeter.md](multimeter.md#rtc-wiring) |
 | Panel flex pinout and TE | which flex pins carry RD and TE; is TE wired to the SoC | multimeter, oscilloscope | open | [oscilloscope.md](oscilloscope.md#panel-te-pin) |

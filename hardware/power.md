@@ -1,6 +1,6 @@
 # Power: latch, VBUS, long-press reset, battery, charging
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 has **no PMIC**. Discrete regulators are enabled by a diode-OR of three signals: the Power key (the SoC's
 **PLAYON** input, GPIO2_5), a SoC-driven latch (**POWERHOLD**, GPIO2_6) and **USB VBUS**. Whatever runs on the SoC
@@ -49,7 +49,7 @@ More photos: [photos.md](photos.md).
 | Long-press reset | external, ~8 s, repeats ~10.5 s while held, power-on-class | [AP30] measured |
 | Battery | 1200 mAh, 3.8 V, 4.56 Wh Li-po (`923033`), protection PCB, pads BAT+ / BAT- / NTC | [AP30] |
 | Battery measurement | SAR-ADC ch0, mV = raw × 5000 / 1024 | [AP30] |
-| Charger | not identified; "full" on GPIO2_3 (high = full); GPIO1_0 driven on charger attach [role ?] | [AP30] |
+| Charger | not confirmed (best candidate `70562B`, [below](#charging)); "full" on GPIO2_3 (high = full); GPIO1_0 driven on charger attach [role ?] | [AP30] |
 | Input rating | 5 V / 2 A | [WEB] vendor spec |
 | Low-power mode | not used by the stock firmware | [AP30] |
 
@@ -164,7 +164,7 @@ The Echo Mini community firmware also shuts down below 3450 mV [EM]. Reviewer ba
 
 | Item | Value | Tag |
 |---|---|---|
-| Charger IC | not identified. Candidates: `DP1 165` (leadless, power inductor beside it, side A right edge: a switching charger if so) or one of the SOT-23 parts `06T2` / `S2ZQ` / `705628` | [AP30], identity [?] |
+| Charger IC | not confirmed. Best candidate: `70562B` (earlier read `705628`), whose marking fits a Southchip SC70562B linear Li-ion charger (4.35 V, 800 mA) [WEB, ?]. It has 8 leads and sits right behind the battery pads, but the datasheet lists only a leadless package. `DP1 165` with its power inductor (side A, right edge) remains possible | [AP30], identity [?] |
 | "Full" status | GPIO2_3 (ball B1), input with pull, high = full; sampled every 5 s, more than 20 consecutive highs (≈ 100 s) → "full" | [AP30] |
 | "Full" pin on the device | reads 0 with the cable in (battery charging at about 3.9-4.0 V) and 1 with the cable out, changing in the same millisecond as the USB status bits (pins as the boot loader leaves them) | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Charge control | GPIO1_0 (ball G1, also the I2S1A MCLK pin) driven high when a charger / host is attached, held low in USB DAC mode. Driving it high during playback does not stop the sound [AP30, device test with a custom image, one unit, 2026-12-27] | [AP30], role [?] |
@@ -217,7 +217,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 
 | Question | How it could be answered |
 |---|---|
-| Charger IC, its charge current; is GPIO1_0 its enable or a current select? | continuity from balls G1 / B1 to the `DP1 165` / SOT-23 parts; USB power meter with and without DAC mode |
+| Charger IC, its charge current; is GPIO1_0 its enable or a current select? | continuity from balls G1 / B1 to `70562B` and `DP1 165`; USB power meter with and without DAC mode |
 | Where does the NTC wire go? | continuity from the `NTC` pad, power off |
 | Which part makes the 8 s reset; does it cut power or pull the SoC reset? | scope POWERHOLD and the SoC reset ball during a long press |
 | What powers the RTC when the player is off? | see [rtc.md](rtc.md) |

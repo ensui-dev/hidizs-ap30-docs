@@ -1,6 +1,6 @@
 # Firmware releases
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Four official AP30 firmware files are known: `HIFIYF26.IMG` (header date 2026-07-23), `HIFIYF05.IMG` (2026-08-19,
 the "11-Game Firmware", found as the factory firmware on a retail unit), `HIFIYF18.IMG` (2026-10-19, **V1.7.8**, 29
@@ -64,7 +64,7 @@ viewer's time zone, so a date can differ by one day for readers elsewhere.
 | `HIFIYF18.IMG` | V1.7.8: 29 games; playback stutter fixed; Custom EQ fixed |
 | `HIFIYF23.IMG` | V1.8.3: gapless playback added; better information on the playback screen; better playback performance and fixes for some files that played badly; game progress kept after leaving a game or powering off, and holding B in a game restarts it from level 1. Notes: gapless works automatically, there is no setting for it; V1.8.3 contains all earlier updates and can be installed over any earlier version (summarised from the instructions) |
 
-**Oddity:** the `HIFIYF26.IMG` instructions describe fixes, yet by content it is the oldest build of the three (fewest
+**Oddity:** the `HIFIYF26.IMG` instructions describe fixes, yet by content it is the oldest build of all (fewest
 games and strings, oldest header date) [AP30]. Its header date equals the Kickstarter launch day [WEB + AP30]. It was
 probably the update offered to early reviewers on top of an even earlier pre-release build that is not public [?].
 

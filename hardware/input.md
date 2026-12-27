@@ -1,6 +1,6 @@
 # Input: key ladder, volume wheel, Power key
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30's controls are eight face buttons (D-pad, A, B and two pill buttons), an ALPS volume wheel and a Power
 key. The **eight face buttons share one resistor ladder on SAR-ADC channel 1**, so only one can be read at a time.
@@ -44,7 +44,8 @@ More photos: [photos.md](photos.md).
 
 ## Key ladder (SAR-ADC channel 1)
 
-The SAR-ADC is ratiometric: 10-bit codes, full scale = the 2.5 V internal reference [TRM]. The battery formula
+The SAR-ADC is ratiometric: 10-bit codes, full scale 2.5 V [TRM]
+(whether the internal source or the supply feeds it is open [?]). The battery formula
 (mV = code × 5000 / 1024 behind a 2:1 divider) confirms a 2.5 V full scale [AP30]. Volts below are code × 2.5 / 1024
 [?].
 
@@ -188,7 +189,7 @@ What the firmware does with these events (screen-off key filter with four modes,
 |---|---|---|
 | 1 | ~~Is the wheel push switch wired to PLAYON?~~ Yes (device test, 2026-11-29) | — |
 | 2 | ~~Edges per detent, detents per turn~~ answered (device test); which physical direction the stock firmware treats as "up" | map a test image's direction to the stock ×2 rule |
-| 3 | Why PLAYON is ignored for 5 s after VBUS insertion (USB insertion did not raise it) | scope GPIO2_5 while plugging USB |
+| 3 | What raises PLAYON for about 0.2 s on some USB insertions (2 of 3 on 2026-12-27, none of 2 on 2026-11-29), and is that why it is ignored for 5 s? | scope GPIO2_5 while plugging USB |
 | 4 | Ladder resistor values; real per-unit spread (A at 855 is close to its edge) | measure codes on several units |
 | 5 | Real ladder timings with the ADC rotation (settle times at 1 ms sampling are known) | timestamped key events from the stock firmware |
 

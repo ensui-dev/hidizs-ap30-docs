@@ -1,6 +1,6 @@
 # Internal flash layout
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30's internal storage is a 480 MiB flash chip (983,040 sectors of 512 bytes) on the SoC's EMMC controller. It
 holds, in order: a hidden 4 MiB area with five copies of the boot loader (the "IDB area"), two 30 MiB firmware slots
@@ -27,7 +27,7 @@ sector-numbering schemes in use, and what may and may not be written.
 |---|---|---|
 | Size | 983,040 sectors × 512 B = 480 MiB | [AP30, loader flash info] |
 | Loader report | "Samsung eMMC", block 512 KiB, page 8 KiB | [AP30]; vendor field probably a default [?] |
-| Part on the board | an 8-pad LGA package marked as a Titan Micro TM3F-series SD-NAND (4 Gbit), next to an empty BGA eMMC footprint | [AP30 board inspection; WEB datasheet match only, ?] |
+| Part on the board | an 8-pad LGA package marked as a Titan Micro TM3F-series SD NAND (4 Gbit), next to an empty BGA eMMC footprint | [AP30 board inspection; SD protocol measured; maker by marking, WEB] |
 | Protocol | SD 2.0, standard capacity (byte addressed); the firmware detects it and would also accept an MMC part. The chip accepts 4-bit and High Speed (50 MHz) | [AP30, device test with a custom image, one unit] |
 
 Hardware details: [../hardware/storage.md](../hardware/storage.md). Erased space reads as 0xFF [AP30].
@@ -70,8 +70,9 @@ partition code; the two agree exactly].
 
 ## Hidden area (physical 0x0000-0x1FFF)
 
-* **Never written by firmware updates** [AP30]. Not part of the loader's LBA space, so `wl`-style writes cannot reach it
-  by accident with a correct client [AP30].
+* **Never written by firmware updates** [AP30]. The loader's LBA space starts behind
+  it, so correct LBAs do not touch it, but the loader does not check: a wrong, very large LBA wraps round into it [AP30,
+  code].
 * **IDB copies:** five identical copies at physical 0x40, 0x440, 0x840, 0xC40, 0x1040. Each copy: header (RC4), sector 1
   (`NANO` tag, system-zone size), sector 2 (chip ID "C262"), sector 3 (device identity: serial, UID, Bluetooth/Wi-Fi MAC
   fields), stage A, stage B, stage C (the main loader), a trailer [AP30]. Full description, scrambling and loader
@@ -163,7 +164,7 @@ write the header block last, read back each block [AP30].
 2. A Rockusb client read loader LBA 0..0xEDFFF (974,848 sectors, 476 MiB) with READ_LBA in 16-sector commands, at
    about 1.18 MiB/s; larger reads (128 sectors) wedged the loader [AP30].
 3. The hidden area was read with READ_SECTOR (0x04), one sector per command, 528 bytes per reply, addresses 0..0x1FFF;
-   three dumps were identical [AP30].
+   three dumps had identical data [AP30].
 4. The dump was mapped: firmware headers found by the `RKnanoFW` magic and header copies, MBRs and FAT boot sectors
    located, occupied vs erased (0xFF) regions listed [AP30].
 5. The factory update file was found as a deleted file on the user volume, its data intact; extracted, it is

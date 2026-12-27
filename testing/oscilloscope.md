@@ -1,6 +1,6 @@
 # Oscilloscope
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 An oscilloscope draws a voltage against time. It shows what a meter can't (a clock's frequency and shape, a short
 pulse, the order in which two signals change) and what a logic analyser can't (the analogue level, ringing, a

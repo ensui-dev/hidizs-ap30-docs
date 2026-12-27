@@ -1,6 +1,6 @@
 # Headphone amplifier: Richtek RT6863 and the output stage
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 After the CS43198 DAC, the analog signal goes through a **Richtek RT6863** headphone amplifier to **two jacks**:
 a 3.5 mm single-ended output and a 4.4 mm balanced output (vendor spec). The amplifier sits on board side B between
@@ -38,7 +38,7 @@ More photos: [photos.md](photos.md).
 
 | Item | Value | Tag |
 |---|---|---|
-| Amplifier | Richtek RT6863, QFN marked `6863D` (12-16 leads) | [AP30] marking; part name from the vendor spec [WEB] |
+| Amplifier | Richtek RT6863, marked `6863D`, 10 leads, 5 on each of two opposite sides [AP30 photo] | [AP30] marking; part name from the vendor spec [WEB] |
 | Position | board side B, between the left jack and USB-C; no inductor around it, so not a switching (class-D or DC-DC) part | [AP30] |
 | Datasheet | none public (Richtek site and distributors searched) | [WEB] |
 | Outputs | 3.5 mm single-ended + 4.4 mm balanced ("true balanced" per a pre-release impression) | [WEB] vendor spec |
@@ -89,8 +89,8 @@ What the firmware does with each line [AP30], and what a test image measured by 
 | GPIO2_2 (B4) | 1 before the first DAC init; 0 when the player exits | **DAC power**: low = the CS43198 stops answering [AP30, device test with a custom image, one unit, 2026-11-30]; whether it also feeds the amplifier [?] |
 | GPIO1_4 (J1) | 1 at the first music start and when entering USB DAC mode; 0 on player exit, in File Transfer and on leaving DAC mode | **amplifier enable, active high**: 0 while playing silences the output [measured] |
 | GPIO0_12 (C6) | 0 for local playback (set again ~0.5 s after each start); 1 ~0.5 s after entering USB DAC mode | **output source switch**: 1 while playing silences the RKNanoD / CS43198 path [measured], fitting the hand-over to the ALC5686 in USB DAC mode; which part switches [?] |
-| GPIO2_8 (A6) | input, pull-up; headphone detect | one jack (4.4 mm on the Echo Mini [EM]) |
-| GPIO0_13 (B7) | input, pull-up; headphone detect | the other jack (3.5 mm on the Echo Mini [EM]) |
+| GPIO2_8 (A6) | input, pull-up; headphone detect | no reaction to either plug on the AP30 [AP30, device test with a custom image, one unit, 2026-11-29]; 4.4 mm on the Echo Mini [EM] |
+| GPIO0_13 (B7) | input, pull-up; headphone detect | **3.5 mm jack**, 1 = plug in [AP30, device test with a custom image, one unit, 2026-11-29] |
 
 Order at a playback start, as far as these lines go [AP30]: mute stays set from the previous stop → DAC volume →
 DMA start → 80 ms wait → I2S on → about 0.5 s later GPIO0_12 low, 10 ms wait, GPIO2_1 low (unmute), GPIO2_14 low.

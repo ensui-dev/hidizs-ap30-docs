@@ -1,6 +1,6 @@
 # The code stage (stage3) and its section table
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The code blob of the update image ("stage[3]") holds all the firmware code and initialised data of the AP30, for both
 CPU cores. It starts with a small table: a base address, a section count, and one 8-word record per section giving
@@ -103,7 +103,7 @@ So an image must keep **its vector table as the first thing in section 0's data*
 * **The firmware** loads every other section itself with an overlay routine at 0x030683DE (usually called through a
   wrapper at 0x030684E4, about 40 call sites). It takes a section number and a flag word: bit 0 = copy code, bit 1 =
   copy data, bit 2 = zero bss; most calls pass 7 [AP30]. It reads the record from the firmware area of the flash and
-  copies from there, with interrupts disabled during the copy [AP30].
+  copies from there, with the audio service and the playback mailbox interrupts held off during the copy [AP30].
 * The firmware reads overlays from **FW1** in V1.7.8, even if the loader booted FW2 (the slot-selection variable is only
   set by a routine nothing calls) [AP30].
 
@@ -115,8 +115,8 @@ windows in V1.7.8:
 | Code window (PA) | Sections | What they are |
 |---|---|---|
 | 0x03080E9C | 3 (empty), 4 | LCD panel driver (chosen through the configuration block) |
-| **0x030815C4** (main window) | 1, 5, 6, 10, 17, 21, 22, 23, 27, 30, 31, 32, 81-112 | 1 boot init (file system, update scan, LCD, fonts, settings); 5 library-build screen; 10 USB device control; 17 picture viewer; 21 main menu; 22/23 library menus and list browser; 27 now-playing and lyrics; 31 file browser; 32 settings; 81 game launcher; 82-112 games |
-| 0x03081924 | 7, 37, 39 | 37 CUE sheets; 39 large tables (0x1DEA8 bytes, mostly data) |
+| **0x030815C4** (main window) | 1, 5, 6, 10, 17, 21, 22, 23, 27, 30, 31, 32, 81-112 | 1 boot init (file system, update scan, LCD, fonts, settings); 5 library-build screen; 6 charge screen; 10 USB device control; 17 picture viewer; 21 main menu; 22/23 library menus and list browser; 27 now-playing and lyrics; 30 e-book reader; 31 file browser; 32 settings; 81-111 games (81 = Snake); 112 BT Music |
+| 0x03081924 | 7, 37, 39 | 7 free space; 37 CUE sheets; 39 large tables (0x1DEA8 bytes, mostly data) |
 | 0x03082028 | 8 | firmware updater |
 | 0x03082400 | 38 | media-library scan |
 | 0x03082928 | 11 | USB audio (present, never selected in V1.7.8) |
@@ -124,18 +124,18 @@ windows in V1.7.8:
 | 0x03083610 | 12 | USB mass storage / SCSI |
 | 0x03084590 | 9 | USB connection menu |
 | 0x03084664 | 18 | thumbnails |
-| 0x03089654 | 19, 20 | (picture / decoder helpers [?]) |
+| 0x03089654 | 19, 20 | 19 JPEG decoder, 20 BMP decoder |
 | 0x0308BF84 | 33 | playback control |
-| 0x0308F724 | 34-36 | playback control (35 is data only) |
-| 0x0308FFBC | 40, 41, 42, 50-57 | codec front-ends on core A: 41 MP3, 42 WMA, 50 AAC, 51 WAV, 52 OGG, 53 FLAC, 54 ALAC, 55 APE, 56 DSDIFF, 57 DSF |
+| 0x0308F724 | 34-36 | 34 playback, file side; 35 EQ tables (data only); 36 equaliser |
+| 0x0308FFBC | 40, 41, 42, 50-57 | 40 library build, last stage; codec front-ends on core A: 41 MP3, 42 WMA, 50 AAC, 51 WAV, 52 OGG, 53 FLAC, 54 ALAC, 55 APE, 56 DSDIFF, 57 DSF |
 | — (not loaded) | 63-69 | code-page tables |
 | 0x01000000 | 71-80 | core-B decoder modules |
 
 Data windows: most main-window overlays put their data at 0x03023B48 (the first word after section 0's bss is used by
 section 4); the playback engine uses 0x030360E8-0x03048B50; the codec front-ends use 0x0304B380 [AP30]. The overlay
 code windows run past the end of the 256 KiB system RAM bank at 0x03050000 into PMU SRAM (up to 0x0309F7CC) [AP30].
-Section 35 holds only data (0xC834 bytes); its nominal load range would overlap resident code, so it is not loaded as
-a whole; how it is used is not documented here [?].
+Section 35 holds only data (0xC834 bytes); its nominal load range would overlap resident code, so it is never loaded as
+a whole: it holds the equaliser's coefficient tables, which the firmware reads from flash piece by piece [AP30].
 
 Per-overlay descriptions: [../firmware/architecture.md](../firmware/architecture.md); games:
 [../firmware/games.md](../firmware/games.md).
@@ -182,6 +182,7 @@ Settings in detail: [../firmware/ui_and_settings.md](../firmware/ui_and_settings
 
 | Image | count | config block at | string records |
 |---|---|---|---|
+| V1.8.3 (3.0.0) | 113 | 0xE28 | 307 |
 | V1.7.8 (8.0.0) | 113 | 0xE28 | 307 |
 | factory 5.0.0 | 93 (from the block position) | 0xBA8 | 289 |
 
@@ -194,7 +195,7 @@ so addresses in this collection apply to V1.7.8 only [AP30; WEB nkahoang/hidizs-
 * ~~Can the count be below 3?~~ The boot loader ignores the count and always processes the first three records; empty
   ones are fine, so an image needs at least three [AP30, code].
 * The 16 KiB of zeros after section 0 code (purpose unknown).
-* How section 35's data is accessed.
+
 * The meaning of most fields of the configuration block.
 
 ## Sources

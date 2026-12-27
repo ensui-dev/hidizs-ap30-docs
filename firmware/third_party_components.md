@@ -1,6 +1,6 @@
 # Third-party components
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 firmware image is mostly Rockchip's RKNanoD SDK plus Hidizs' own code, but its audio decoders come from
 well-known open-source projects (libmad, FFmpeg, libsndfile, Xiph Tremor, Speex, RealNetworks Helix) and a
@@ -45,7 +45,8 @@ Function counts are those of the V1.7.8 overlays. Core-B overlays run on the sec
 
 ## Present in which release
 
-All three official AP30 images contain every codec module [AP30]:
+All four official AP30 images contain every codec module. V1.8.3 (`HIFIYF23.IMG`, 2026-11-23) has the same modules as
+V1.7.8, byte for byte, except a rewritten FLAC module [AP30]:
 
 | Module | 0.0.0 (`HIFIYF26.IMG`, 2026-07-23) | 5.0.0 (`HIFIYF05.IMG`, 2026-08-19) | V1.7.8 (`HIFIYF18.IMG`, 2026-10-19) |
 |---|---|---|---|
@@ -67,7 +68,7 @@ All three official AP30 images contain every codec module [AP30]:
   "libsndfile", "RealNetworks", "Helix", "Copyright", "(C)", "©" and "License" finds nothing relevant. The only hits
   are "vorbis" as a file-type tag, "Rockchip" in the header vendor field, a "Microsoft OS string Descriptor" in USB
   code, and in 5.0.0 / V1.7.8 three bytes "GPL" that happen to occur inside Thumb machine code [AP30].
-* The string tables (277 / 289 / 307 records in 21 languages) have no licence or open-source entry; the About page
+* The string tables (277 / 289 / 307 records in 21 languages; V1.8.3's is identical to V1.7.8's) have no licence or open-source entry; the About page
   shows version, date and storage only; none of the 478 image names mentions a licence [AP30].
 * The AP30 user manual on the Hidizs Download Center ends with warranty and support sections, and the download page
   mentions no open source, licences or source code [WEB, visual check].

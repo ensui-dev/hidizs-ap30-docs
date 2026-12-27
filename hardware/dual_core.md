@@ -1,6 +1,6 @@
 # The two cores: core B, mailbox, shared RAM and accelerators
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The RKNanoD has two Cortex-M3 cores. **Core A** boots from the ROM and runs the system. **Core B** sits in reset after
 power-on, in its own switchable power domain (PD_HIGH) together with 384 KiB of HIGHRAM, the HIFI accelerator and
@@ -115,7 +115,7 @@ protection unit). The SoC overview is in [soc_rknanod.md](soc_rknanod.md); regis
 | PD_HIGH power | `PMU_PWRDN_CON` 0x5002000C | bit 1 `pd_high_pwrdwn_en` (1 = off) | **no write mask**; status in `PMU_PWRDN_ST` (0x50020010) bit 1 |
 | PD_HIGH clocks | `CRU_CLKGATE3/4_CON` | hdram0-7 + interface (0x30-0x38), hclk_hifi (0x39), hiram0-3 + interface (0x40-0x43, 0x48), hclk_high (0x49), hclk_high_matrix (0x4A), hclk_high_dma (0x4B, DMAC2), hclk_async_brg (0x4C) | 32 KiB bank gating [TRM ch3.7, ch12.1] |
 | PD_HIGH resets | `CRU_SOFTRST2_CON` bits 0-3, `SOFTRST3` bits 6-7 | high_matrix 0x20, highram1 0x21, highram0 0x22, hifi 0x23, async_brg 0x36, dma2 0x37 | [TRM ch3.7] |
-| Mailbox | gate `pclk_mailbox` 0x92, reset `mailbox` 0x1E | | in PD_LOGIC [TRM ch3.7] |
+| Mailbox | gate `pclk_mailbox` 0x92, reset `mailbox` 0x1E | | needs **PD_HIGH powered**: an access with it off stalls the bus [AP30, device test with a custom image, one unit, 2026-11-25]; the TRM places it in PD_LOGIC [TRM ch3.7] |
 | Core B status | `GRF_SOC_STATUS1` 0x500100E4 | 0 sleeping, 1 sleepdeep, 2 **lockup**, 3 halted (debug) | lets core A detect a locked-up core B [TRM ch4] |
 
 CRU and GRF registers have per-bit write masks in bits 31:16, so each core can change its own bits with one store and
@@ -192,7 +192,7 @@ Echo Mini [EM].
 
 ## Mailbox
 
-**Base 0x40110000 (64 KiB window, PD_LOGIC), IRQ 9-12 on each core** [TRM fig 2-1, ch2.3].
+**Base 0x40110000 (64 KiB window; works only with PD_HIGH powered), IRQ 9-12 on each core** [TRM fig 2-1, ch2.3].
 
 The TRM lists the mailbox only as a feature: "four mailbox elements, each element includes one data word, one command
 word register and one flag bit that can represent one interrupt; four interrupts to MCU core, four interrupts to MPU
@@ -221,7 +221,8 @@ flowchart LR
   receiver has not consumed it. The stock protocol never checks; it relies on strict request/response lock-step
   [AP30].
 * **Sending** = write CMD, then DAT; both stock sides always use that order. The Echo Mini study states that the DAT
-  write is what raises the status bit [EM]; not verified on the AP30.
+  write is what raises the status bit [EM]. On the AP30, CMD then DAT works with core B running, and neither write raises it while
+  core B is held in reset [AP30, device test with a custom image, one unit, 2026-11-25]; which of the two does it is not verified.
 * **Receiving:** the handler clears the status bit (write 1) and reads CMD/DAT. CMD and DAT keep their values after the
   status is cleared (stock core A sometimes clears first and reads afterwards) [AP30].
 * **"Busy" detection:** a sender can see whether its previous message is still pending by reading its own direction's
@@ -253,7 +254,7 @@ layouts, timeouts and the info structure: [core_b_codecs.md](../firmware/core_b_
 * **CRU/GRF updates** from both cores are safe per bit thanks to the write masks; `PMU_PWRDN_CON`, GPIO `DR`/`DDR`
   and DMA channel ownership need a software rule [TRM ch3.7, ch4, ch5, ch19].
 * **Where to keep state:** anything in PD_HIGH is lost when the domain powers down; SYSRAM survives that; PMU-SRAM
-  survives soft resets but not power-off [TRM ch5; EM].
+  survives soft resets but not power-off [TRM ch5; EM; power-off: AP30, device test with a custom image, 2026-11-29].
 
 ## Interrupt routing
 
@@ -262,8 +263,7 @@ layouts, timeouts and the info structure: [core_b_codecs.md](../firmware/core_b_
 * **Lines the stock core-B modules use** [AP30]: SysTick (exception 15), mailbox IRQ 9-12, SYNTH IRQ 1 and IMDCT IRQ 7
   (MP3 module only), DMAC2 IRQ 40 (FLAC, ALAC, APE modules). **None registers IRQ 34 (HIFIACC):** HIFIACC completion
   is seen through DMAC2 and register polling.
-* **Not documented:** whether every peripheral line reaches both NVICs (could core A take IRQ 40, could core B take
-  DMAC1's IRQ 6 or a GPIO line?). The TRM's "20 external interrupts" per NVIC (ch7.1.1) contradicts the 41-line table
+* **Not documented:** whether every peripheral line reaches both NVICs (could core A take IRQ 40, could core B take a GPIO line?). The TRM's "20 external interrupts" per NVIC (ch7.1.1) contradicts the 41-line table
   and core B's use of IRQ 40 [TRM vs AP30].
 * **Seen on the device** [AP30, device test with a custom image, one unit, 2026-12-22]: core B's NVIC latches DMAC1's line 6, the TIMER (19), the
   SAR-ADC (20) and mailbox A→B lines 11 and 12; mailbox B→A channels reach core A only. So peripheral lines do reach
@@ -485,7 +485,7 @@ running.
 
 ## Open questions
 
-1. **Which mailbox write raises the status bit**, CMD or DAT? [EM] says DAT; unverified on the AP30.
+1. **Which mailbox write raises the status bit**, CMD or DAT? [EM] says DAT; unverified on the AP30, where only the pair has been tested.
 2. ~~Cross-core exclusives~~ answered: no global monitor (device test 2026-11-25). Still open: bit-band atomicity on a
    0x400x_xxxx register from both cores.
 3. ~~MPU~~ answered: neither core has one (device test 2026-11-25).

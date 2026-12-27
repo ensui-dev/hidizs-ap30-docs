@@ -1,6 +1,6 @@
 # Audio DAC: Cirrus Logic CS43198
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30's DAC is a single **Cirrus Logic CS43198** (stereo DAC with an integrated headphone output stage [DS]). It sits in the centre of board side A next to a **24.576 MHz crystal** that clocks it. The SoC controls it
 over **I2C1 pin group C at 8-bit address 0x66** and feeds it **I2S from I2S1 port A, with the SoC as clock master**,
@@ -72,7 +72,9 @@ flowchart LR
         a5["GPIO2_13 I2C1C_SCL"]
         a6["GPIO2_12 I2C1C_SDA"]
         a7["GPIO2_1"]
-        a8["GPIO2_2 / GPIO2_14 / GPIO1_4"]
+        a8["GPIO2_2"]
+        a9["GPIO1_4"]
+        a10["GPIO2_14"]
     end
     subgraph DAC["CS43198"]
         direction TB
@@ -83,7 +85,7 @@ flowchart LR
         b5["SCL, addr 0x66"]
         b6["SDA"]
         b8["XTI / XTO"]
-        b7["RESET ← ? (no GPIO pulse seen) [?]"]
+        b7["supply or RESET [?]"]
         b9["HPOUTA/B"]
     end
     a1 -.->|"MCLK out → ?"| b1
@@ -93,7 +95,9 @@ flowchart LR
     a5 -->|"I2C 400 kHz"| b5
     a6 <--> b6
     a7 -.->|"mute (1 = muted)"| Q1["? (destination not known)"]
-    a8 -.->|"audio power / enable?"| Q2["? (destination not known)"]
+    a8 -->|"0 cuts the DAC"| b7
+    a10 -.->|"role ?"| Q2["? (destination not known)"]
+    a9 -->|"1 = on"| AMP
     X["24.576 MHz xtal"] --> b8
     b9 --> AMP["RT6863 amp"] --> J["jacks"]
 ```
@@ -208,7 +212,7 @@ ASP slave, 32-bit slots, crystal bias 0x02, headphone detect off, no wait for th
 
 | Step | Register = value | Meaning |
 |---|---|---|
-| 0 | GPIO2_14 = 1, GPIO2_2 = 1, GPIO1_4 = 1; waits 2 + 1 + 8 ms | audio lines up: GPIO2_2 powers the DAC (or releases its reset) [AP30, device test]; GPIO2_14 / GPIO1_4 roles [?] |
+| 0 | GPIO2_14 = 1, GPIO2_2 = 1, GPIO1_4 = 1; waits 2 + 1 + 8 ms | audio lines up: GPIO2_2 powers the DAC (or releases its reset) [AP30, device test]; GPIO1_4 enables the amplifier [AP30, device test]; GPIO2_14 role [?] |
 | 1 | `0x0B0000` = 0x1E | Class H: adaptive supply (`ADPT_PWR` = 111), `HV_EN` = 1 (VP_LDO 3.0 V) |
 | 2 | `0x020052` = 0x02 | crystal bias 15 µA |
 | 3 | read `0x0F0000`; `0x0F0010` = 0xE7 | clear sticky interrupts; mask all except XTAL ready / error |
@@ -394,7 +398,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 
 | # | Question | How it could be answered |
 |---|---|---|
-| 1 | Is GPIO2_2 a supply switch or the CS43198 RESET line (it cuts the DAC either way, device test 2026-11-30)? Roles of GPIO2_14, GPIO1_4, GPIO2_1 | continuity on the open board |
+| 1 | Is GPIO2_2 a supply switch or the CS43198 RESET line (it cuts the DAC either way, device test 2026-11-30)? Role of GPIO2_14; which part GPIO2_1 mutes | continuity on the open board |
 | 2 | `MCLK_INT` = 22.5792 MHz setting with a 24.576 MHz crystal: misconfiguration, or a different part? | enable CLKOUT (MCLK_INT / 2 on the CLKOUT pin) and measure; compare with `MCLK_INT` = 0 |
 | 3 | Is the SoC's I2S1A MCLK pin (GPIO1_0) wired to the DAC at all? | continuity GPIO1_0 → DAC pins |
 | 4 | How does the DAC cope with SCLK / LRCK from an unrelated clock domain (slips, ASRC)? | long-run sine test with an analyser; watch the ASP early / late interrupt bits in `0x0F0001` |

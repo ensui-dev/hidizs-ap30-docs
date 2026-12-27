@@ -1,6 +1,6 @@
 # Real-time clock: AnalogTek AT85163S
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 keeps the date and time in a PCF8563-class real-time clock, an **AnalogTek AT85163S**, with its own
 32.768 kHz crystal, on **I2C0 pin route A** (GPIO2_10 / GPIO2_11) at **8-bit address 0xA2** (7-bit 0x51). The stock

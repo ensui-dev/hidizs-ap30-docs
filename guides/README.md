@@ -1,6 +1,6 @@
 # Guides
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Step-by-step procedures for AP30 owners and tinkerers: getting into the boot loader's USB mode, backing up the internal
 flash, installing official or custom firmware, changing images and strings, and recovering a player that will not
@@ -26,8 +26,9 @@ try [modifying_resources.md](modifying_resources.md) with a small change → ins
 >
 > 1. **Never write physical sectors 0x0000-0x1FFF** of the internal flash (the hidden IDB area). It holds the boot
 >    loader and its copies. As long as it is intact, the player can always be recovered through loader USB mode. If it
->    is destroyed, only untested mask-ROM methods remain. Normal Rockusb LBA commands start at physical 0x2000 and
->    cannot reach it; do not use tools or options that address it.
+>    is destroyed, only untested mask-ROM methods remain. The LBAs in these guides
+>    do not touch it, but **the loader does not protect it**: a wrong, very large LBA wraps round into it, and some other
+>    commands address it directly [AP30, code]. Check every LBA before you write.
 > 2. **Never run `rkdeveloptool ef`** (erase flash), and **never download or upgrade a loader** (`rkdeveloptool db`,
 >    `ul`, or the equivalent buttons of Windows tools such as RKDevTool). Loader blobs for other Rockchip chips do not
 >    fit this SoC, and an upgrade writes the IDB area. You do not need a loader download: the AP30's own loader already
@@ -37,10 +38,11 @@ try [modifying_resources.md](modifying_resources.md) with a small change → ins
 >    in) on a working player ([recovery.md](recovery.md)). Keep the USB cable connected during any test of a custom
 >    image: the button recovery needs USB power.
 > 5. Write firmware only to **FW1 (loader LBA 0)** or **FW2 (loader LBA 0xF000)**, with a client that reads every chunk
->    back and compares it.
+>    back and compares it. The loader answers "good" to every write, even one that failed [AP30, code].
 > 6. Charge the battery first (≥ 60 % is a sensible minimum), use a direct USB port rather than a hub, and do not unplug
 >    during a write.
-> 7. Do not use Rockusb DEVICE_RESET sub-codes other than 0 (sub-code 3 resets into mask ROM) and do not send the
+> 7. Use only Rockusb DEVICE_RESET sub-code 0 (the AP30's loader ignores the sub-code [AP30, code], other loaders do
+>    not), never send commands you do not know, and do not send the
 >    "reboot to mask ROM" vendor command: mask-ROM mode needs a loader download, which rule 2 forbids.
 
 ## What can go wrong, and what each case costs
@@ -59,7 +61,7 @@ All [AP30]. Why the loader is safe from updates: [../firmware/boot_loader.md](..
 | Tool | What it is | Notes |
 |---|---|---|
 | rkdeveloptool | Rockchip's open-source Rockusb command-line tool, <https://github.com/rockchip-linux/rkdeveloptool> | `ld` (list), `rci`, `rfi` work on the AP30 loader (root needed for most commands). Its `rl` hung once on this loader (it uses infinite USB timeouts). Writes with it were not tested on the AP30 [?] |
-| a Rockusb client with read/write LBA and timeouts | any small program that sends Rockusb CBWs over libusb (e.g. a Python script using pyusb) | what was used for the backup and restore on the device; needs: per-command timeouts, at most 16 sectors per read, read-back after each write chunk, 528-byte replies for READ_SECTOR |
+| a Rockusb client with read/write LBA and timeouts | any small program that sends Rockusb CBWs over libusb (e.g. a Python script using pyusb) | what was used for the backup and restore on the device; needs: per-command timeouts, at most 16 sectors per read or write, read-back after each write chunk, 528-byte replies for READ_SECTOR |
 | a SCSI pass-through tool | e.g. `sg_raw` from sg3_utils on Linux | to send the vendor command that reboots the stock firmware into loader mode (untested path) |
 | RKDevTool (Windows) | Rockchip's Windows GUI; contains an RKNano device class and knows PID 262D | not tested on the AP30; never use its erase, "upgrade firmware" or loader-download functions |
 | Rockbox `rknanoutils` (`rkboottool`) | parses the RKnanoFW container, <https://github.com/Rockbox/rockbox/tree/master/utils/rknanoutils/rkboottool> | for reading image files on a PC |

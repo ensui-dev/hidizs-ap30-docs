@@ -1,6 +1,6 @@
 # Audio recording and spectrum analysis
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Recording the AP30's output on a computer and looking at it in an audio editor shows what the stock firmware really
 outputs:

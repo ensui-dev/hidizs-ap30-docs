@@ -1,6 +1,6 @@
 # Known firmware bugs
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Every bug, flaw and oddity found so far in the stock AP30 firmware (V1.7.8 unless another version is named), in the
 Rockchip SDK code it is built on, and in the codec and helper libraries it contains, found by analysing the code and,
@@ -77,9 +77,11 @@ The ones an owner is most likely to notice, with links to the full entries:
 
 | Bug | Description | Impact / trigger | Workaround | Origin | Tag |
 |---|---|---|---|---|---|
+| **A failed update looks like a finished one** | If the update file fails a check, cannot be read, or the written copy does not verify, the updater deletes the file and starts normally, without a message. | The updating screen flashes, the file is gone, and the old firmware still runs. | Check the date in Settings → About; copy the file again | Hidizs | [AP30, code; V1.7.8 and V1.8.3] |
+| **An unreadable internal volume is formatted at boot** | If the internal volume cannot be mounted at start-up, the firmware formats it without asking, before it looks for an update file. | All files on it are lost, an update file included. | Do not reformat the internal disk with a computer; use the player's own Format [?] | Hidizs | [AP30, code] |
 | Firmware-recovery screen call jumps into unrelated code | The main menu's "firmware recovery" message handler calls a display routine that lives in the library-rebuild overlay. Both overlays share one code window, so from the main menu the call lands in the middle of the main menu's own service routine (overlay 21, call at 0x0308175e to 0x030816c6); in the rebuild overlay that address is an empty return. | Only if the recovery message is ever raised in the main menu; undefined behaviour. | – | SDK / Hidizs | [AP30] |
 | Unused "newest copy wins" check would mis-handle a stale header | The never-called date check (overlay 1) searches FW2 from the end of FW1 in 1 MiB steps and stops at the first magic; on a unit with an old header left between the slots it would treat FW2 as invalid. | None in V1.7.8 (not called). Matters if a future build calls it. | – | Hidizs / SDK | [AP30] |
-| RTC reset writes a garbage weekday | When the RTC time is invalid (first boot, RTC failure) the boot code writes 2026-08-19 09:00, but the day counter used to compute the weekday is never initialised (section 0, loop at 0x030634ec). | Wrong weekday in the RTC after a reset; the UI does not show a weekday as far as known. | Set the date in Settings → Date/Time [?: whether the editor rewrites the weekday is not checked] | Hidizs | [AP30] |
+| RTC reset writes a garbage weekday | When the RTC time is invalid (first boot, RTC failure) the boot code writes 2026-08-19 09:00 (V1.8.3: 2026-11-23), but the day counter used to compute the weekday is never initialised (section 0, loop at 0x030634ec). | Wrong weekday in the RTC after a reset; the UI does not show a weekday as far as known. | Set the date in Settings → Date/Time [?: whether the editor rewrites the weekday is not checked] | Hidizs | [AP30] |
 | Software clock: month lengths shifted by one | The software calendar indexes its month-length table with month 1-12 instead of 0-11: each month gets the next month's length, December reads past the table, the leap day lands in March (section 0, 0x03066b7c, read at 0x03066d64). | Wrong date rollover where this clock is used. | Re-set the date [?] | Hidizs | [AP30] |
 | USB attach check returns garbage | When USB power appears while the player runs, the attach-detection routine returns without setting its result (0x030665ae-0x030665b2); the caller may read it as a failure. | Occasional wrong handling of a USB plug-in [?]. | Re-plug | Hidizs | [AP30] |
 | Interrupt priority stored as 0x3FF8 | The NVIC priority table at 0x03082B84 stores 0x3FF8 for "lowest"; it works as 0xF8 only because the spill into the next byte is overwritten. | Harmless. | – | Hidizs | [AP30] |
@@ -125,7 +127,7 @@ The ones an owner is most likely to notice, with links to the full entries:
 | Fill-rectangle ignores its colour | The panel driver's fill function (overlay 4) always writes 0. | Fills come out black where another colour was asked [?]. | – | Hidizs | [AP30, ?] |
 | Popup backdrop dimming uses wrong colour maths | The "80 %" backdrop (0x03065472) scales 5/6-bit components as if they were 8-bit: red and blue end at ~10 %, green ~20 %. | The area behind popups looks dark and greenish instead of slightly dimmed. | – | Hidizs | [AP30, ?] |
 | Window clamp off by one | In one orientation mode the window end is checked with `>` height instead of height − 1. | Harmless with the shipped coordinates. | – | SDK | [AP30] |
-| Display DMA without a free-channel check | The DMA transfer routines start DMA without checking that a channel was free (channel 0xff possible). | Only if all channels are busy [?]. | – | Hidizs | [AP30, ?] |
+| Display DMA without a free-channel check | The DMA transfer routines start DMA without checking that a channel was free (channel 0xff possible). | If all channels were busy, the start is refused and the drawing code waits forever. Never seen. | – | Hidizs | [AP30, code] |
 | Second frame-buffer piece not offset | A blend helper's lower-buffer branch does not subtract the 190-row offset; the 100 × 100 area that uses it cannot reach those rows. | Unreachable. | – | Hidizs | [AP30, ?] |
 | Marquee scrolls past the end | The scrolling-text routine compares before incrementing and can scroll two characters past the limit. | Cosmetic. | – | Hidizs | [AP30, ?] |
 | One extra text line in a rectangle | Text-in-rectangle uses `>` instead of `>=` for the last line. | Cosmetic. | – | Hidizs | [AP30, ?] |
@@ -228,7 +230,7 @@ Library limits (7,168 songs, 28,672 entries, 8 folder levels, 500 favourites) ar
 
 | Bug | Description | Impact / trigger | Workaround | Origin | Tag |
 |---|---|---|---|---|---|
-| About shows a hard-coded version | The About page reads the firmware version but displays a fixed "HDS_YXJ / Ver: 1.7.8". | The version line never changes with custom or future images (the date line does). | Read the version with the USB "info" command | Hidizs | [AP30] |
+| About shows a hard-coded version | The About page reads the firmware version but displays a fixed text (V1.7.8: "Ver: 1.7.8", V1.8.3: "Ver 1.8.3"). | A custom image shows the version of the release it was made from (the date line does). | Read the version with the USB "info" command | Hidizs | [AP30] |
 | Factory reset writes a garbage weekday | Same uninitialised day counter as the boot RTC reset (overlay 32, 0x030826d8). | Wrong weekday after a factory reset. | – | Hidizs | [AP30] |
 | Start-volume-limit editor: wheel still works | With configuration flag +0x2c set, fast forward / rewind are blocked but the wheel still changes the value. | Possibly intended. | – | Hidizs | [AP30, ?] |
 | Settings dialogs: doubled actions, uninitialised values | A message-box branch handles one message twice; the volume-wheel cases re-check a message right after sending it; the clock editor passes an uninitialised image id; the info page key handler returns an uninitialised value. | Harmless. | – | Hidizs / SDK | [AP30] |
@@ -281,7 +283,7 @@ Library limits (7,168 songs, 28,672 entries, 8 folder levels, 500 favourites) ar
 | No DSD256 limit in DSDIFF | The DSF module refuses rates above 22.58 Mbit/s, the DSDIFF module does not (an older build). | Heavy DSDIFF files may stutter [?]. | – | Hidizs | [AP30, ?] |
 | Shorter message table in WMA and WAV modules | The message array is one word shorter in these modules (older message numbering). | Harmless. | – | Hidizs | [AP30] |
 | DSF module links an unused FLAC helper | The FLAC filter-configuration helper is linked into the DSF module, uncalled. | Harmless. | – | Hidizs | [AP30] |
-| Possible race in core B's file-open handshake | After a file opens, core B posts a "file open done" message to core A and, on its next loop pass, posts a read request into the same mailbox slot without checking that core A has taken the first one. Other file requests have the same pattern. If core A is late, the first message is overwritten and the file never starts. | **Possible only.** Seen in emulation with coarse core timing (4 of 6 runs at 1 µs steps, none at 250 ns); never seen on the device, where the gap between the two posts is a fraction of a microsecond. | – | SDK | [AP30] (missing check: code); race [inferred from emulation, not seen on the device] |
+| Possible race in core B's file-open handshake | After a file opens, core B posts a "file open done" message to core A and, on its next loop pass, posts a read request into the same mailbox slot without checking that core A has taken the first one. Other file requests have the same pattern. If core A is late, the first message is overwritten and the file never starts. | **Possible only.** Seen in emulation with coarse core timing (4 of 6 runs at 1 µs steps, none at 250 ns); never seen on the device, where the gap between the two posts is a fraction of a microsecond. V1.8.3 has the same pattern. In emulation the message can also get lost when the 10 ms system tick falls due during a card read; the track then starts about 5 s late. | – | SDK | [AP30] (missing check: code); race [inferred from emulation, not seen on the device] |
 
 ## MP3 decoder
 
@@ -519,11 +521,13 @@ component list: [third_party_components.md](third_party_components.md).
 * Device tests still missing for many "possible" entries, in particular: play/pause with the screen off in mode 0,
   the hi-res EQ skip, the WAV float path, the semihosting faults, the I2S 64 kHz clock, the CS43198 low-gain value.
 * Whether the software-clock month bug affects the date shown to the user.
-* Whether Hidizs fixes any of these in a later release (compare with the next official image).
+* Which entries V1.8.3 fixes. Known so far: its nine decoder modules other than FLAC are byte-identical to V1.7.8's, so
+  their bugs remain; the silent update failure and the fade at the end of a track (except FLAC to FLAC) are unchanged. The
+  other entries have not been checked one by one [AP30].
 
 ## Sources
 
-* [AP30] analysis of firmware V1.7.8 (all sections and overlays), compared with the 0.0.0 and 5.0.0 images and with
+* [AP30] analysis of firmware V1.7.8 (all sections and overlays), compared with the 0.0.0, 5.0.0 and V1.8.3 images and with
   Rockchip's codec libraries from public SDK copies; device confirmation where marked (favourites after a card swap).
 * [EM] Echo Mini community measurements of the I2S clock table.
 * [WEB] the public sources linked in the last table; reviews and owner reports are on

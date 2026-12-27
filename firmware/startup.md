@@ -1,6 +1,6 @@
 # Start-up: from reset to the main menu
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 After the boot loader has copied sections 0-2 of the firmware into RAM, it jumps through the **boot vector table at
 0x03004000**. Its reset entry is a short trampoline that cleans up the CPU state, switches VTOR to a second table at
@@ -91,7 +91,7 @@ The main init routine (section 0, 0x030631d6) calls overlay 1 piece by piece. Or
 
 | # | Step | Details |
 |---|---|---|
-| 1 | Safe pin levels | GPIO2_2 low (audio power line), GPIO2_7 low (Bluetooth module power), GPIO2_16 / GPIO2_17 low as plain GPIOs (the Bluetooth UART pins, also the loader's UART), GPIO2_14 high then low, GPIO0_12 low (audio source switch [?]) |
+| 1 | Safe pin levels | GPIO2_2 low (audio power line), GPIO2_7 low (Bluetooth module power), GPIO2_16 / GPIO2_17 low as plain GPIOs (the Bluetooth UART pins, also the loader's UART), GPIO2_14 high then low, GPIO0_12 low (output source switch: RKNanoD path [measured, test image]) |
 | 2 | Interrupts off | global interrupt disable |
 | 3 | Globals | overlay 1 initialises some global variables |
 | 4 | Clocks and resets | overlay 1 writes a known "everything idle" state: almost every peripheral clock gated and held in reset, core B's domain gated, NVIC priorities set (register values: [power_management.md](power_management.md)) |
@@ -112,7 +112,7 @@ The main init routine (section 0, 0x030631d6) calls overlay 1 piece by piece. Or
 | 19 | Free space | overlay 7 computes free and total space of the internal volume |
 | 20 | Clock | the base clock profile is left; GPIO2_2 low |
 | 21 | **Watchdog** | started: first timeout raises an interrupt, the second resets (about 21 s at the boot bus clock) |
-| 22 | **RTC check** | the RTC (PCF8563-compatible, I2C) is read; if the date or time is out of range, it is set to **2026-08-19 09:00:00** (the factory firmware's build date) |
+| 22 | **RTC check** | the RTC (PCF8563-compatible, I2C) is read; if the date or time is out of range, it is set to **2026-08-19 09:00:00** (the factory firmware's build date; V1.8.3: 2026-11-23) |
 | 23 | Last disk | if the last-used disk was the microSD and a card is inserted (GPIO0_11 low), the card becomes the current disk and its free space is computed; if no card is present, the internal disk is used and the **library is marked dirty** |
 | 24 | Player defaults | a few player variables reset; GPIO2_2 low, **GPIO2_1 high (audio mute)**, USB DAC mode off |
 | 25 | Main loop | never returns |
@@ -158,8 +158,8 @@ stages themselves are not rewritten by any firmware path found [AP30]. Never wri
 
 On message 0x192 the main menu draws the "updating" image, marks the internal disk as the last disk, re-queues the
 message, and on the next pass loads overlay 8 and runs the updater. On success it saves the settings, sets the
-watchdog timeout to 0 and spins, so the **watchdog reboots** the player. On failure it marks the library dirty and
-continues [AP30]. The full process, including how FW1 and FW2 are written: [update_process.md](update_process.md).
+watchdog timeout to 0 and spins, so the **watchdog reboots** the player. On failure it deletes the update file too, marks the library
+dirty and continues without an error message [AP30]. The full process, including how FW1 and FW2 are written: [update_process.md](update_process.md).
 
 ### The library rebuild
 

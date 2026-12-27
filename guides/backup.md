@@ -1,6 +1,6 @@
 # Full flash backup (read-only)
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Before writing anything to an AP30, make a complete copy of its internal flash. The procedure below only **reads**:
 it puts the player into loader USB mode and copies the loader-visible flash (476 MiB, both firmware slots, settings,
@@ -28,7 +28,7 @@ factory update file recovered from it was byte-identical to the official downloa
 | main dump | READ_LBA (0x14) | loader LBA 0 .. 0xEDFFF (974,848 sectors) | 476 MiB | FW1, FW2, reserved partition (settings, favourites, library), user volume |
 | hidden area | READ_SECTOR (0x04) | op 0x04 addresses 0 .. 0x1FFF (physical 64 .. 0x203F) | 4 MiB of data (+16 spare bytes per sector) | five boot-loader copies, device identity sector, leftovers; the last 64 addresses overlap FW1's first 64 sectors |
 
-Not reachable over USB: physical sectors 0..63 [AP30]. Map of what is where:
+Not reachable over USB: physical sectors 0..63, which hold no data [AP30, read by a custom image]. Map of what is where:
 [../formats/idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 
 ## Before you start
@@ -61,7 +61,7 @@ Read-only queries; record the answers [AP30 values]:
 | READ_FLASH_ID | `EMMC` |
 | READ_CHIP_INFO | `C262` … `USBC` |
 | READ_FLASH_INFO | 983,040 sectors (480 MiB), block 512 KiB, page 8 KiB |
-| READ_LBA 0, 1 sector | `RKnanoFW` at offset 0x1F8; first bytes = the installed firmware's date and version in BCD (V1.7.8: `26 20 19 10 08 00 00 00 00 00`) |
+| READ_LBA 0, 1 sector | `RKnanoFW` at offset 0x1F8; first bytes = the installed firmware's date and version in BCD (V1.7.8: `26 20 19 10 08 00 00 00 00 00`; V1.8.3: `26 20 23 11 03 00 00 00 00 00`) |
 | READ_LBA 0xF000, 1 sector | the same header (FW2) after an official install |
 
 If the sector count differs from 983,040, stop and adjust the ranges below to your device; do not guess.
@@ -77,8 +77,8 @@ If the sector count differs from 983,040, stop and adjust the ranges below to yo
 ## Step 4: read the hidden area
 
 1. Read op 0x04 addresses **0 .. 0x1FFF**, one sector per command, 528 bytes per reply [AP30].
-2. Each reply = 512 data bytes + 16 spare bytes. On the AP30 the spare bytes are the same constant on every sector
-   (filler); keep them in a separate file if your client separates them [AP30].
+2. Each reply = 512 data bytes + 16 spare bytes. The spare bytes are leftovers from the loader's buffer, not storage
+   contents, and can differ between reads: drop them, and compare only the data bytes [AP30, measured + code].
 3. Sanity checks [AP30]:
    * address 0 is not readable text: it is the RC4-scrambled IDB header. Descrambled with Rockchip's standard IDB RC4 key
      (fresh keystream per sector) it begins `55 AA F0 0F` (see
@@ -94,7 +94,8 @@ If the sector count differs from 983,040, stop and adjust the ranges below to yo
    0x1C00000 bytes (for V1.7.8) of the update file into each slot [AP30]:
    * FW1 = loader LBA 0 .. 0xDFFF, FW2 = loader LBA 0xF000 .. 0x1CFFF.
    * For V1.7.8, both slot ranges hash to `1c5db427…dc4912473`, the SHA-256 of the first 0x1C00000 bytes of the
-     official `HIFIYF18.IMG` [AP30].
+     official `HIFIYF18.IMG` [AP30]. The same part of the V1.8.3 file (`HIFIYF23.IMG`) hashes to
+     `b86383397f651d8c22ae021da88f85e156baf87c66a2163992f0c33ef9edb42d` [AP30, file; not yet compared with a player].
    * The header date/version tells you which official file to compare with
      ([../overview/firmware_releases.md](../overview/firmware_releases.md)).
 3. **Check the user volume**: loader LBA 0x82000 holds an MBR, and the FAT32 boot sector follows 64 sectors later. A

@@ -1,6 +1,6 @@
 # Display
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 has a 2.0" IPS panel showing **296×240** pixels, connected by a 22-pin FPC and driven over an **8-bit
 i8080 ("MCU") bus** by the RKNanoD's LCD controller (**VOP**). The panel's controller IC is not marked; its vendor

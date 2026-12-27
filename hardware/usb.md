@@ -1,6 +1,6 @@
 # USB: USB-C, RKNanoD OTG, Realtek USB-audio chip
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30's USB-C port serves two different chips. The RKNanoD's own **USB 2.0 OTG controller** handles file transfer
 (mass storage, `071b:3203`), the boot loader's **recovery mode** (`2207:262d`) and charger detection. **USB DAC mode
@@ -61,12 +61,12 @@ flowchart LR
     ESD["“mBJ3H” SOT-23-6 next to the connector:<br/>ESD array or switch [?]"] -.- U
 ```
 
-- The `7227` marking and its 10-lead package match the 7227 family of DPDT analog / USB 2.0 switches (WillSemi
-  WAS7227Q, Full-Way FSW7227, SGMicro SGM7227) [?, marking lookup]. The board reading draws GPIO0_14 (ball A7) on its
+- The `7227` marking and its 10-lead package match the 7227 family of DPDT analog / USB 2.0 switches (best match: SGMicro SGM7227, sold in this package
+  with this marking) [WEB, ?]. The board reading draws GPIO0_14 (ball A7) on its
   select pin, select = 1 → RKNanoD, 0 → Realtek (continuity not yet checked) [?]. GPIO0_12, which silences the
   RKNanoD / CS43198 output, is not this switch (a USB data switch could not silence audio): it drives some other
   audio-path select, part unknown [?]. It sits between the 24.576 MHz crystal and the SoC on side A
-  [AP30]. Whether it switches the USB pair, or I2S / clock lines between the RKNanoD and the ALC5686, is not traced
+  [AP30]. A USB switch fits the USB pair; the wiring is not traced
   [?].
 - Every firmware use of GPIO0_14 fits "1 = USB to the RKNanoD, 0 = USB to the Realtek": 1 at boot and in File
   Transfer, 0 in USB DAC mode [AP30].
@@ -214,7 +214,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 
 | Question | How it could be answered |
 |---|---|
-| `7227` wiring: is GPIO0_14 its select; does it switch the USB pair or I2S / clock lines? | continuity from its pins to USB-C D+/D-, the ALC5686, the SoC USB balls and GPIO0_14 (ball A7) |
+| `7227` wiring: is GPIO0_14 its select; does it switch the USB pair? | continuity from its pins to USB-C D+/D-, the ALC5686, the SoC USB balls and GPIO0_14 (ball A7) |
 | Which parts GPIO1_4 (amplifier enable) and GPIO0_12 (source switch) act on | continuity to the DAC / amp supply enables and the ALC5686 reset pin |
 | Who configures the CS43198 in DAC mode; how the ALC5686 reaches the output | logic analyser on the DAC's I2C and I2S pins in DAC mode |
 | ALC5686 descriptors: rates, HID usages, volume control (the capture side is answered: one mono mic) | `lsusb -v -d 0bda:4a35` |

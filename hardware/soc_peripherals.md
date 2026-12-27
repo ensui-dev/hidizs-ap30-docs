@@ -1,6 +1,6 @@
 # RKNanoD peripherals: register-level notes
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 Per-peripheral notes for the Rockchip RKNanoD: base address, what the block is for, the registers and bits that matter,
 quirks and document errors, and one line on what the AP30's stock firmware does with it (with a link to the firmware
@@ -282,7 +282,8 @@ per-pin dispatcher is registered on IRQ 36 [AP30] → [display_and_input.md](../
   1) [TRM ch3.7]. The datasheet's "200 kHz" disagrees [DS].
 * **TRM procedure** [TRM ch17.6]: power down (bit 3 = 0), select the channel, enable the interrupt, power up (bit 3 =
   1), wait for the interrupt or poll `STAS`, read `DATA`.
-* Reference: internal 2.5 V source controlled by `GRF_VREF_CON` (power-down bit 0, trim bits 3:1) [TRM ch17.4]. Input
+* Reference (full scale 2.5 V; the TRM names both this source and the supply, which one feeds the converter is open [?]):
+  internal 2.5 V source controlled by `GRF_VREF_CON` (power-down bit 0, trim bits 3:1) [TRM ch17.4]. Input
   limit 2.75 V absolute [DS].
 * Gates 0x0A (clk_saradc) + 0x93 (pclk), reset 0x16 [TRM ch3.7].
 * **Bit order:** an earlier reading from the Echo Mini study had start = bit 3, power = bit 4, interrupt enable =
@@ -400,8 +401,9 @@ route C for the CS43198 DAC (address 0x66, 400 kHz); one common interrupt handle
 | `TXDR` | 0x400-0x7FC | | TX FIFO window |
 | `RXDR` | 0x800-0xBFC | | RX FIFO window |
 
-* **TXDR quirk:** the stock firmware's audio DMA writes to I2S1 base **+0x24**, an offset the TRM does not list; the
-  TRM puts the FIFO window at +0x400. Since audio plays, +0x24 evidently works as a TX data port [AP30; TRM].
+* **Data registers at +0x24 and +0x28:** the stock firmware's audio DMA writes to I2S1 base **+0x24**, an offset the TRM
+  does not list. It is the TX data register of Rockchip's I2S block, and +0x28 the RX one, as in its Linux driver [AP30;
+  WEB]; +0x28 was used on the device [measured, test image, 2026-12-06]. The TRM lists only the windows at +0x400 / +0x800.
 * Clocks: MCLK from `CRU_CLKSEL3` (I2S1) / `CLKSEL4` (I2S0): PLL or ACODEC PLL, integer or fractional divider; the
   I2S1 MCLK can also be driven on the I2S1A CLK pin [TRM fig 3-2, ch3.7]. I2S0 can be routed to the internal ACODEC
   instead of pins (`GRF_IOMUX_CON` bit 12).
@@ -651,7 +653,8 @@ codec's analogue parts are unused because the AP30 has an external CS43198 DAC [
 
 ## Mailbox
 
-**Base 0x40110000, IRQ 9-12 on each core.** Four channels per direction, each one command word, one data word and one
+**Base 0x40110000, IRQ 9-12 on each core.** It works only with PD_HIGH powered; an access with it off stalls the bus
+[AP30, device test with a custom image, one unit, 2026-11-25]. Four channels per direction, each one command word, one data word and one
 status bit; no FIFO [TRM ch1.1]. The TRM has no register chapter; the layout below comes from the stock drivers on both
 cores and matches Rockchip's Linux `rockchip-mailbox` driver [AP30; EM; WEB].
 
@@ -689,7 +692,7 @@ Stock: gated off at boot, never used [AP30].
 
 ## Open questions
 
-1. **I2S TXDR at +0x24:** an undocumented alias of the FIFO, or a different register that happens to work?
+1. ~~**I2S TXDR at +0x24**~~ answered: the TX data register of Rockchip's I2S block.
 2. **DMA reach:** can DMAC2 reach SYSRAM and PMU-SRAM? (DMAC1 reaches all four RAMs.)
 3. **UART0/UART2 DMA request numbers:** 8/9 (table) or 5/6 (prose)?
 4. **USB OTG internal DMA:** present or not (the TRM says both).

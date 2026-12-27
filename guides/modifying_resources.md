@@ -1,6 +1,6 @@
 # Modifying images and strings
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30's update image is not signed or encrypted, so its pictures and texts can be changed on a PC and the result
 installed with the normal update method. The work is: unpack the container, convert the images to an editable format
@@ -29,7 +29,7 @@ constraints that make or break an image.
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
-    IMG["HIFIYF18.IMG"] -->|unpack| PARTS["header fields + stage3 + font0 + font1 + gbk + strtbl + imageres"]
+    IMG["official update file<br/>of the version you have installed"] -->|unpack| PARTS["header fields + stage3 + font0 + font1 + gbk + strtbl + imageres"]
     PARTS -->|strtbl| STR["strings ⇄ text (UTF-16)"]
     PARTS -->|imageres| IMGS["images ⇄ PNG (RGB565 BE)"]
     STR --> RP

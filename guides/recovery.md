@@ -1,6 +1,6 @@
 # Recovery: loader USB mode and restoring firmware
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 An AP30 whose firmware does not boot can be recovered from a computer, without opening it. The boot loader lives in a
 part of the flash that updates never write, and it has a USB mode ("loader USB mode", a Rockusb device `2207:262d`)
@@ -37,8 +37,9 @@ You need:
 
 > **Warning**
 > * This procedure writes to the flash. Write **only** to loader LBA 0 (FW1) or loader LBA 0xF000 (FW2).
-> * **Never write physical sectors 0..0x1FFF** (the IDB area; ordinary LBA commands cannot reach it, do not use tools
->   that can). **Never run `rkdeveloptool ef`. Never `db` / `ul` a loader.**
+> * **Never write physical sectors 0..0x1FFF** (the IDB area). The two LBAs above do not touch it, but the loader does not
+>   protect it: a wrong, very large LBA can reach it [AP30, code]. **Never run `rkdeveloptool ef`. Never `db` / `ul` a loader.**
+> * **Read back and compare every write.** The loader answers "good" even when a write failed [AP30, code].
 > * Keep the cable connected for the whole procedure. If a write fails, do not reset or unplug: the loader is still
 >   running and the same write can simply be repeated.
 > * Recovery path if anything below goes wrong: this page itself. The loader is never touched by these steps, so loader
@@ -112,8 +113,9 @@ Gotchas found on Linux [AP30]:
   Otherwise the idle loader is suspended after ~2 s and the kernel's reset-on-resume knocks it off the bus
   (rkdeveloptool: "creating comm object failed").
 * Most rkdeveloptool commands need root (`rci`, `rfi`). `ld` works without.
-* **Read at most 16 sectors (8 KiB) per READ_LBA command.** 128-sector reads wedged the loader (no data, then no more
-  commands).
+* **At most 16 sectors (8 KiB) per command, for reads and writes.** 128-sector reads wedged the loader (no data, then no
+  more commands) [AP30, measured]: its transfer buffer has no size check, and from about 60 sectors on a transfer
+  overwrites its stack [AP30, code].
 * rkdeveloptool uses infinite USB timeouts; its `rl` hung forever once. A client with timeouts, which drains stale data
   on open and retries a garbled read once, is safer.
 * Read-only checks: READ_CHIP_INFO → `C262` `USBC`; READ_FLASH_INFO → 983,040 sectors; READ_LBA 0, 1 sector →
@@ -131,9 +133,11 @@ Gotchas found on Linux [AP30]:
    backup. Both have `RKnanoFW` at offset 0x1F8 and a header copy at `header.size`
    ([../formats/rknanofw_container.md](../formats/rknanofw_container.md)).
 3. Write it with WRITE_LBA starting at **LBA 0**, in 16-sector chunks, reading back and comparing every chunk.
-   (rkdeveloptool equivalent: `rkdeveloptool wl 0 <file>`; not tested on the AP30, and it does not verify [?].)
+   (rkdeveloptool equivalent: `rkdeveloptool wl 0 <file>`; not tested on the AP30. Its "success" proves nothing, because the loader reports every write as good: read back and
+   compare.)
 4. Read the whole slot back (0xE000 sectors from LBA 0) and compare it with the file. For V1.7.8 the SHA-256 of the
-   slot equals the SHA-256 of the official file's first 0x1C00000 bytes (`1c5db427…dc4912473`) [AP30].
+   slot equals the SHA-256 of the official file's first 0x1C00000 bytes (`1c5db427…dc4912473`) [AP30]. For V1.8.3 that part of the official file has the
+   SHA-256 `b8638339…9edb42d` [AP30, file].
 5. Optional: do the same for FW2 (LBA 0xF000). Not needed for booting (the loader uses FW1 whenever FW1 passes its
    check), and the stock firmware reads its resources from FW1 anyway [AP30].
 6. Leave loader USB mode (next section). Expect the normal boot; with the cable in, the "USB Mode" selection screen.
@@ -150,8 +154,8 @@ only images are wrong), just copy an official update file to the internal storag
   loader mode (the button entry leaves the marker `0x18EF`, which grants one more loader-mode boot); the **second** reset
   boots the firmware [AP30, observed: resets 1 and 3 returned to the loader, 2 and 4 booted].
 * **Always works:** with D-pad untouched, hold **Power alone ~8 s** until the reset; the loader then boots FW1 [AP30].
-* Do **not** use other DEVICE_RESET sub-codes (in rkdeveloptool's protocol definitions 2 = power off, 3 = reset to
-  mask ROM) [WEB].
+* Use sub-code 0 only. The AP30's loader ignores the sub-code [AP30, code]; in rkdeveloptool's definitions 2 = power off
+  and 3 = reset to mask ROM [WEB].
 * Unplugging does not leave loader mode: the loader prints "power down" and spins, the player stays powered with a black
   screen until the long-press reset [AP30 loader code; the battery-only case is not yet measured].
 
@@ -196,7 +200,9 @@ This disproves the earlier community statement that there was "no known way to r
 ([WEB] <https://github.com/nkahoang/hidizs-ap30-game-emu/blob/main/docs/FINDINGS.md>).
 
 A second test (2026-11-24) broke FW1's magic instead, so that FW1 **fails** the loader's check: after a forced power
-cut the loader booted the FW2 copy and the player worked normally; FW1 was then restored and verified [AP30, device].
+cut the loader booted the FW2 copy and the player worked normally; FW1 was then restored and verified [AP30, device]. That
+worked because only one byte of FW1's header was changed: the firmware still reads most of itself from FW1, so a really
+damaged FW1 is **not** rescued by FW2 [AP30, code].
 Details: [../firmware/boot_loader.md](../firmware/boot_loader.md#choosing-fw1-or-fw2-and-the-sticky-fallback).
 
 ## If even this fails

@@ -1,6 +1,6 @@
 # Hardware
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 The AP30 is built around a Rockchip **RKNanoD-G** system-on-chip (two Cortex-M3 cores, 1 MB of internal SRAM) on one
 double-sided main board. Around it sit a Cirrus Logic **CS43198** DAC with a Richtek **RT6863** headphone amplifier,
@@ -40,9 +40,10 @@ flowchart TD
     JACK["3.5 mm SE + 4.4 mm BAL jacks"]
     BT["JieLi BT SoC, QFN-32<br/>own 24 MHz xtal, FPC antenna"]
     SOC -->|"I2S1A (master) GPIO1_0..1_3<br/>I2C1C GPIO2_13/12, 0x66"| DAC
-    SOC -->|"GPIO2_1 mute, GPIO2_2, GPIO2_14,<br/>GPIO1_4 audio power / enable [roles ?]"| DAC
+    SOC -->|"GPIO2_2 DAC supply or reset,<br/>GPIO2_1 mute [part ?], GPIO2_14 [role ?]"| DAC
+    SOC -->|"GPIO1_4 enable"| AMP
     DAC -->|analog| AMP --> JACK
-    JACK -->|"headphone detect GPIO2_8 + GPIO0_13"| SOC
+    JACK -->|"3.5 mm plug detect GPIO0_13"| SOC
     JACK -.->|"analog audio in (samples the<br/>DAC/amp output) [?]"| BT
     SOC <-->|"UART1A GPIO2_16/17, 115200 8N1<br/>power = GPIO2_7"| BT
 ```
@@ -60,7 +61,9 @@ flowchart TD
     USBC -->|"D+ / D-"| SW
     SW -->|"1 = RKNanoD (default, File Transfer)"| SOC
     SW -->|"0 = Realtek (USB DAC mode)"| RTK
-    SOC -->|"GPIO0_12 enable? [?]"| RTK
+    SOC -->|"GPIO0_12: 1 = silences the RKNanoD path"| ASW["audio source switch,<br/>part unknown [?]"]
+    RTK -.-> ASW
+    DAC -.-> ASW
     RTK -.->|"analog or I2S path to the output [?]"| DAC
 ```
 
@@ -70,7 +73,7 @@ flowchart TD
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
     USBC["USB-C VBUS"]
-    CHG["charger IC (not identified) + NTC"]
+    CHG["charger IC (best candidate 70562B [?]) + NTC"]
     BAT["1200 mAh Li-po + protection PCB<br/>BAT+/-, NTC pads"]
     REG["regulators: discrete, no PMIC<br/>enable = PLAYON OR POWERHOLD OR VBUS<br/>[WEB EVK pattern, AP30 fits]"]
     PK["Power key<br/>(wheel press)"]
@@ -124,14 +127,14 @@ Part identifications from the package markings of an opened retail unit [AP30]; 
 |---|---|---|---|
 | SoC | Rockchip **RKNanoD-G** | LFBGA121 | [AP30] marking |
 | DAC | Cirrus Logic **CS43198** | QFN-40 | [AP30] marking |
-| Headphone amplifier | Richtek **RT6863** (marked `6863D`) | QFN, 12-16 leads | [AP30] marking + vendor spec [WEB] |
+| Headphone amplifier | Richtek **RT6863** (marked `6863D`) | 10 leads, 5 on each of two sides [AP30 photo] | [AP30] marking + vendor spec [WEB] |
 | Internal storage | marked **`TM3F4GUAI`** (logo "TM"), Titan Micro **TM3F04GUAI**, 4 Gbit SD NAND (by marking, high confidence) | 8-pad LGA, ~6×8 mm | marking [AP30], vendor [?] |
 | USB-audio chip (DAC mode) | Realtek **ALC5686** | QFN-48 | [AP30] marking + USB IDs |
 | Bluetooth | **JieLi** SoC marked `…-56C4` (probably AC6956C4 [?]) | QFN-32 | [AP30] marking |
 | RTC | AnalogTek **AT85163S** (PCF85163-style numbering [?]) | 8-pin MSOP | [AP30] marking |
-| USB / signal switch | marked `7227` (WillSemi WAS7227Q / FSW7227 family of DPDT switches [?]) | 10-lead leadless | [?] |
+| USB / signal switch | marked `7227`, best match SGMicro SGM7227, a USB 2.0 DPDT switch | 10-lead leadless | [WEB, ?] |
 | Crystals | 24.000 MHz (SoC), 24.576 MHz (DAC), 24.000 MHz (ALC5686), 24.000 MHz (JieLi), 2-pad RTC crystal | SMD | [AP30] markings; RTC frequency [?] |
-| Power parts | `DP1 165`, `06T2`, `S2ZQ`, `705628`, `D00HAV` ×2, `AFCP` (AO3415-type P-MOSFET [?]), `SL` diodes | various | mostly not identified, see [board_ap30.md](board_ap30.md) |
+| Power parts | `DP1 165`, `06T2`, `S2ZQ`, `70562B` (charger candidate [?]), `D00HAV` ×2, `AFCP` (AO3415-type P-MOSFET [?]), `SL` diodes | various | mostly not identified, see [board_ap30.md](board_ap30.md) |
 
 Full list with packages, positions and the unidentified parts: [board_ap30.md § Chips](board_ap30.md#chips-and-markings).
 
@@ -170,8 +173,8 @@ and the boot loader in [../firmware/boot_loader.md](../firmware/boot_loader.md).
 Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [the full check list](../testing/README.md#the-checks-and-the-tools-they-need).
 
 - No schematic exists publicly; every board-level role marked [?] comes from firmware behaviour or part markings.
-  The biggest gaps: which GPIO resets the CS43198, what GPIO2_2 / GPIO2_14 / GPIO1_4 / GPIO0_12 switch, the charger
-  IC, the source of the ~8 s reset, where the JieLi takes its audio, and what the `TX` / `CLK` test pads connect to.
+  The biggest gaps: whether GPIO2_2 (which cuts the CS43198) is its supply or its RESET, what GPIO2_14 does, which parts GPIO1_4 (amplifier
+  enable) and GPIO0_12 (source switch) act on, the charger IC, the source of the ~8 s reset, where the JieLi takes its audio, and what the `TX` / `CLK` test pads connect to.
   Each page lists its own open questions.
 
 ## Sources

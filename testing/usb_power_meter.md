@@ -1,12 +1,12 @@
 # USB-C power meter
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 An inline USB power meter is a small dongle that sits between a charger (or computer) and the device, and shows the
 voltage, current and power on the cable, plus the energy that has passed through it. For the AP30 it answers two
 questions:
 
-- **How fast does the player charge?** The charger part on the board isn't identified, and the firmware doesn't set
+- **How fast does the player charge?** The charger part on the board isn't confirmed, and the firmware doesn't set
   the charge current.
 - **Does the player take current in USB DAC mode?** The firmware holds the suspected charge-control line low in that
   mode.
@@ -77,7 +77,8 @@ What to check before buying:
 ## Reading the numbers
 
 - **Charging is constant current, then constant voltage.** A lithium charger first holds a fixed current (the
-  "charge current"), then holds 4.2 V and lets the current fall. The flat part of the curve is the number to
+  "charge current"), then holds the cell's full voltage and lets the current fall (4.23-4.26 V was read here while charging [AP30, device
+  test with a custom image, one unit, 2026-11-29]). The flat part of the curve is the number to
   report; the tail is the termination.
 - **Capacity check:** the mAh counter over a full charge from empty is roughly the battery's usable capacity plus
   losses. The cell is rated 1200 mAh at 3.8 V [AP30, cell label]; the meter counts at 5 V, so expect a smaller mAh
@@ -87,8 +88,9 @@ What to check before buying:
 
 ## Identifying the charger part
 
-The charger IC isn't identified. Candidates are a leadless part marked `DP1 165` with a power inductor beside it
-(side A, right edge), or one of the small SOT-23 parts [AP30, [power.md](../hardware/power.md#charging)].
+The charger IC isn't confirmed. The best candidate is `70562B` (earlier read `705628`), whose marking fits a Southchip SC70562B linear Li-ion charger (4.35 V, 800 mA) [WEB, ?],
+an 8-lead part behind the battery pads. A leadless part marked `DP1 165` with a power inductor beside it (side A, right
+edge) remains possible [AP30, [power.md](../hardware/power.md#charging)].
 
 1. Take sharp macro photos of each candidate (top marking and surroundings): see
    [hand_tools.md](hand_tools.md#magnification-and-photos).

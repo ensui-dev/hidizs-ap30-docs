@@ -1,6 +1,6 @@
 # Built-in games
 
-Status: draft, 2026-11
+Status: draft, 2026-11, updated 2026-12
 
 V1.7.8 contains **33 complete games**: 29 reachable from the game menu and **4 hidden ones** whose code and entry
 windows are intact but which have no menu entry. Each game is an overlay (81-111) that runs in the main overlay
@@ -163,9 +163,10 @@ V1.8.3 keeps game progress when you leave a game or power off, and **holding B d
 
 | Image | Games | Tag |
 |---|---|---|
-| `HIFIYF26.IMG` (2026-07-23, 0.0.0) | almost none: the image has 83 section slots (V1.7.8: 113) and 277 string records (V1.7.8: 307). A reviewer who started on the first build wrote that the later update "added 10 games" to reach 11, which suggests one game before [WEB, ?] | [AP30], [WEB] |
+| `HIFIYF26.IMG` (2026-07-23, 0.0.0) | very likely one: the image has one game overlay (slot 81) among 83 section slots (V1.7.8: 113) and 277 string records (V1.7.8: 307). A reviewer who started on the first build wrote that the later update "added 10 games" to reach 11, which suggests one game before [WEB, ?] | [AP30], [WEB] |
 | `HIFIYF05.IMG` (2026-08-19, 5.0.0, "11-Game Firmware") | 11: Retro Block Puzzle, Snake, Box Pusher, Brick Breaker, Block Shooter, Tank Battle, Gomoku, Minesweeper, Maze, Sudoku, Make 24 (the list a reviewer gave after the update; "production units will have all 11 games built in") | [WEB], [AP30] (string records: 289) |
 | `HIFIYF18.IMG` (2026-10-19, V1.7.8) | 29 in the menu + 4 hidden | [AP30] |
+| `HIFIYF23.IMG` (2026-11-23, V1.8.3) | the same games; progress is now saved | [AP30] |
 
 The 11 games of the factory release are exactly V1.7.8's tasks 14-24 (overlays 81-91) [WEB list vs AP30 task table].
 The four hidden games are very likely not in 5.0.0: its
