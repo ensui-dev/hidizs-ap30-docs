@@ -166,8 +166,9 @@ ALC5686 (no Realtek command, address or string in the image). Wheel events have 
 Why charging is off in DAC mode (current budget, ground loops, a charger / switch conflict) is not known [?]. The
 charger hardware: [power.md](power.md#charging).
 
-**Plugging in USB power silences the headphones for about 4.5 s** while a custom image plays: 4528 to 4592 ms, reaction
-time included, with a charger or a laptop. The sound then returns by itself
+**Plugging in USB power silences the headphones for about 4.5 s** while a custom image plays. It happens with a
+charger and with a computer; with a charger, four insertions measured by ear gave 4528 to 4592 ms, reaction time
+included. The sound then returns by itself
 [AP30, device test with a custom image, one unit, 2026-12-27]. What is known:
 
 - The digital side keeps running: no I2S underrun, no I2C error and no error bit in the CS43198.
