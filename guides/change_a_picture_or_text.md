@@ -126,7 +126,8 @@ ap30emu ECHOMINI.IMG --persist mystate
 ```
 
 The player asks for a language on its first start. Walk to the place that you changed. A file that hangs or looks wrong here has no
-business on a player. The emulator is not the real thing, so a good result here is a good sign and not a guarantee.
+business on a player. The emulator is not the real thing, so a good result here is a good sign and not a guarantee. What to look at, and
+what a good result does not prove: [Try a changed firmware](https://ap30emu.ensui.dev/guide/try_a_firmware).
 
 ## Step 6: before you put it on a player
 
