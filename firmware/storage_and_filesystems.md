@@ -344,9 +344,7 @@ and no next-file prefetch [AP30].
 
 ## Open questions
 
-- Is the internal chip SD-NAND or eMMC (SD protocol confirmed)? The loader's flash-info reports "Samsung eMMC", which
-  is probably a default value [?].
-- What is in physical sectors 0x00-0x3F and 0x1C00-0x1FFF [?]; what the small reserved area at 0x1800 holds [?].
+- What the small reserved area at physical 0x1800 is for (it reads as erased) [?].
 - Was part 1 ever 166 MiB (the stale MBR inside part 1)? Compare the part-1 constant in the 0.0.0 and 5.0.0 images.
 - Which record field the song lists display and sort (title tag or file name) [?].
 - Does the player write to flash at each track change (resume info)? [?]

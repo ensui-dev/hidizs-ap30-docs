@@ -180,9 +180,8 @@ The backlight timeout values are in [power_management.md](power_management.md#ba
   and repeats every ~10.5 s while held, under the loader and under the firmware alike [AP30, measured on a device].
   With D-pad Right held through it, the player lands in loader USB mode ([guides/recovery.md](../guides/recovery.md)).
   Details: [hardware/power.md](../hardware/power.md).
-* **Wheel press = Power** [?]: the board has no separate Power tact switch; reviewers describe the wheel press as
-  screen on/off and press-and-hold as power on/off, which is exactly the firmware's PLAYON behaviour. A push switch
-  inside the encoder wired to PLAYON is very likely [AP30 board photos + WEB, ?].
+* **Wheel press = Power:** pressing the wheel raises PLAYON, and nothing else on the case does [AP30, device test with a
+  custom image, one unit, 2026-11-29]; see [input.md](../hardware/input.md#power-key-playon).
 
 ## Volume wheel
 
@@ -261,14 +260,13 @@ Full entries in [known_bugs.md](known_bugs.md#display-text-and-input):
 
 ## Open questions
 
-* Exact panel controller part (JD9853 is an inference), panel frame rate, whether TE is routed anywhere.
+* Exact panel controller part (JD9853 is an inference), whether TE is routed anywhere.
 * WR pulse width in ns; which clock the VOP timing register counts.
-* Backlight polarity and the UI-level → duty-table mapping.
+* The UI-level → duty-table mapping of the backlight.
 * Meaning of configuration bytes +0x16 and +0x2c, and of message 0x1aa.
 * Which physical turning direction is "up" (edges per detent and detents per turn are answered by device tests, see
   [input.md](../hardware/input.md)).
-* Whether the wheel push switch is on PLAYON.
-* Why Power is ignored for 5 s after USB power appears.
+* Why USB power can raise PLAYON by itself, the likely reason why Power is ignored for 5 s after it appears.
 * Real ladder timings (the 4/3 stretch is derived).
 * Key mapping and lock behaviour across the 0.0.0, 5.0.0 and V1.7.8 images.
 

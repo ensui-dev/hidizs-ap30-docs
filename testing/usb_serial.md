@@ -106,7 +106,8 @@ Windows look under "Ports (COM & LPT)" in Device Manager.
 
 ## The boot loader console
 
-**Question:** is `TX` the boot loader's console, and what does the loader print? The loader's code prints a banner
+**Question:** is `TX` the boot loader's console, and what does the loader print? Expect hundreds of lines: after the banner
+it prints one for every storage command [AP30, code]. The loader's code prints a banner
 with lines such as "Boot Release Time", `BootDevType=` and `IDBAddr=` at 115200 8N1 on UART1's transmit line [AP30,
 loader analysis; [boot_loader.md](../firmware/boot_loader.md)]. It has not been seen on the device yet.
 

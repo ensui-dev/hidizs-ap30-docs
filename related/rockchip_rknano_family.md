@@ -132,8 +132,8 @@ The boot loader lives in the flash's hidden IDB area and is never part of an upd
 ## The family in Rockchip's open-source tools
 
 * **rkdeveloptool** lists an older RKNano loader ID `071b:3226` as `RKNANO` and accepts any `2207:xxxx` loader, which
-  covers the AP30's `2207:262d`. Its chip-info signature for the family is "onan" (0x6E616E6F) [WEB]; not yet read
-  from an AP30 [?].
+  covers the AP30's `2207:262d`. Its chip-info signature for the family is "onan" (0x6E616E6F) [WEB]; the
+  AP30's loader answers "C262" instead [AP30].
 * **rkbin** has an empty boot-merger recipe `RKBOOT/RKNANO.ini` (unchanged since 2013) and no RKNano binaries [WEB].
 * **u-boot** knows `RKNANO` in its boot merger and documents the Rockusb opcodes and the IDB RC4 key [WEB].
 * The **Linux mailbox driver** (`rockchip-mailbox.c`) drives a block with the same register layout as the RKNanoD
@@ -162,7 +162,6 @@ The boot loader lives in the flash's hidden IDB area and is never part of an upd
 ## Open questions
 
 * The real maximum core clocks of the RKNanoD-G [?].
-* The chip-info answer of the AP30's loader to the Rockusb chip-version command [?].
 * Which other commercial players use the RKNanoD [?].
 * Why the AP30's loader reports 4.16 while the Echo Mini's reports 4.06 (newer drop from Rockchip, or a Hidizs build)
   [?].

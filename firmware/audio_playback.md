@@ -436,7 +436,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 - What output level the "low" gain setting really gives (reserved code) [?].
 - Do 11.025 / 22.05 / 64 / 128 kHz play at the right speed on the AP30? [?] (176.4 kHz: 0.68 % fast, measured.)
 - Does the custom EQ really stay off for hi-res files in V1.7.8 (audible check)? [?]
-- Which detect pin belongs to which jack [?].
+- How the 4.4 mm plug is detected, if at all: no input tested reacts to it (3.5 mm = GPIO0_13, measured) [?].
 
 ## Sources
 

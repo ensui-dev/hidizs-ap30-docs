@@ -14,11 +14,12 @@ through the boot loader's USB mode on 2026-11-18 [AP30].
 - [AP30: hidizs-ap30-game-emu (nkahoang)](#ap30-hidizs-ap30-game-emu-nkahoang)
 - [AP30: ap30emu](#ap30-ap30emu)
 - [AP30: MUNIX](#ap30-munix)
+- [AP30: plumOS-AP30, amuletOS and AP30 Library](#ap30-plumos-ap30-amuletos-and-ap30-library)
 - [AP30: Aerogel](#ap30-aerogel)
 - [Echo Mini: echo-mini-newfw and its ETUDE study](#echo-mini-echo-mini-newfw-and-its-etude-study)
 - [Echo Mini: ReChord](#echo-mini-rechord)
 - [Echo Mini: EchoPod](#echo-mini-echopod)
-- [Echo Mini: RECHO](#echo-mini-recho)
+- [RECHO](#recho)
 - [Echo Mini: echo-mini-opus](#echo-mini-echo-mini-opus)
 - [Echo Mini: snowsky-echo-mini-recovery](#echo-mini-snowsky-echo-mini-recovery)
 - [Echo Mini: theme and resource editors](#echo-mini-theme-and-resource-editors)
@@ -32,13 +33,16 @@ through the boot loader's USB mode on 2026-11-18 [AP30].
 |---|---|---|---|---|
 | [nkahoang/hidizs-ap30-game-emu](https://github.com/nkahoang/hidizs-ap30-game-emu) | **AP30** | Game Boy / Game & Watch emulator in a stock game slot; firmware notes | MIT | the first public AP30 project: key ladder, game API, image tools |
 | [ensui-dev/ap30emu](https://github.com/ensui-dev/ap30emu) | **AP30** | whole-player emulator (both cores, display, storage, audio) that runs official firmware images and test images | MIT | checks firmware behaviour without a device; its findings are tagged by how they were established |
-| [ensui-dev/munix](https://github.com/ensui-dev/munix) | **AP30** (RKNanoD boards) | free nanokernel and firmware written from scratch; developer test images, no music player yet | GPL-2.0 | the "device test with a custom image" results in this collection come from its test images |
-| [mime-r/aerogel](https://github.com/mime-r/aerogel) | **AP30** | replacement firmware with a music player, built from ReChord's source | GPL-3.0 | the first usable replacement firmware for the AP30; experimental |
+| [ensui-dev/munix](https://github.com/ensui-dev/munix) | **AP30** (RKNanoD boards) | free nanokernel and firmware written from scratch; developer images; a music player is in development | GPL-2.0 | the "device test with a custom image" results in this collection come from its test images |
+| [mime-r/aerogel](https://github.com/mime-r/aerogel) | **AP30** | replacement firmware with a music player, built from ReChord's source | GPL-3.0 | a usable replacement firmware for the AP30, with library and Bluetooth |
+| [game-de-it/plumOS-AP30](https://github.com/game-de-it/plumOS-AP30) | **AP30** | replacement firmware: music player and GB, GBC, Game Gear and NES emulation | GPL-3.0 (repository), own parts MIT | its own recovery and install guide |
+| [dharma-dingo/amuletOS](https://github.com/dharma-dingo/amuletOS) | **AP30** | patch for your own copy of V1.7.8: new look, menus, playlists | see repository | keeps the stock audio engine |
+| [guillochon/ap30-library](https://github.com/guillochon/ap30-library) | **AP30** | browser page that cleans up album covers on the card | none stated | what the stock firmware's cover reader can handle |
 | [iamcheyan/echo-mini-newfw](https://github.com/iamcheyan/echo-mini-newfw) | Echo Mini | from-scratch firmware + `ETUDE.md` study | MIT | first public RKNanoD study |
 | [berettavexee/echo-mini-newfw](https://github.com/berettavexee/echo-mini-newfw) | Echo Mini | the same project, much further along (study of ~5000 lines, 2026-11) | MIT | core-B mailbox protocol, core-B start, accelerators, loader |
-| [brnomt/ReChord](https://github.com/brnomt/ReChord) | Echo Mini (FiiO) | from-source firmware | GPL-3.0 (repository) | vendors a Rockchip SDK; mailbox notes; core-B memory budget |
+| [brnomt/ReChord](https://github.com/brnomt/ReChord) | Echo Mini (FiiO) | from-source firmware; archived, no longer maintained | GPL-3.0 (repository) | vendors a Rockchip SDK; mailbox notes; core-B memory budget |
 | [BasilSkyWalk/echopod](https://github.com/BasilSkyWalk/echopod) | Echo Mini 8 GB | iPod-style replacement firmware | GPL-3.0 | open-source decoders on core B; Bluetooth module protocol |
-| [RECHO](https://recho.atzkey.workers.dev/) | Echo Mini | closed-source replacement firmware 0.10.1 | none stated | same container; user-level facts only |
+| [RECHO](https://recho.atzkey.workers.dev/) | Echo Mini, **AP30** | replacement firmware, no source found; AP30 build since 1.0.0 (2026-12-23) | none stated | same container; user-level facts only |
 | [berettavexee/echo-mini-opus](https://github.com/berettavexee/echo-mini-opus) | Echo Mini | binary patching of the stock firmware | see repository | patching approach, `docs/REPORT.md` |
 | [TheMVS/snowsky-echo-mini-recovery](https://github.com/TheMVS/snowsky-echo-mini-recovery) | Echo Mini | recovery procedure with rkdeveloptool | see repository | recovery approach on the same SoC |
 | [BlackVllad/Echo-Mini-Customizer](https://github.com/BlackVllad/Echo-Mini-Customizer) | Echo Mini | theme / resource editor with Thumb patching | see repository | resource formats, patching technique |
@@ -109,12 +113,12 @@ cores, the display controller and panel, the internal storage and a microSD card
 the DAC, the RTC, the keys and the volume wheel. It runs RKnanoFW images in a window or headless with scripted input.
 
 * **Official firmware:** from your own copy (none is included), V1.8.3, V1.7.8, the factory 5.0.0 and the July 0.0.0
-  build start to their UI, keep their settings between runs and play WAV, FLAC, ALAC, MP3, AAC and Ogg Vorbis from
+  build start to their UI, keep their settings between runs and play WAV, FLAC, ALAC, APE, MP3, AAC and Ogg Vorbis from
   the emulated microSD card [WEB, project README].
 * **Test images:** it also runs the test images of [MUNIX](https://github.com/ensui-dev/munix), a free firmware for
   the player, several checked against device measurements (for example the 176.4 kHz rate running 0.68 % fast, as in
   [audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md)) [WEB].
-* **Not modelled yet:** USB, Bluetooth, and high-compression APE [WEB].
+* **USB:** File Transfer works; USB audio mode is recognised, without sound. **Not modelled yet:** Bluetooth [WEB].
 * **Findings:** its [findings page](https://ap30emu.ensui.dev/validation/findings) tags each fact as inferred from
   emulation, confirmed in code, or measured. Facts in this collection tagged "inferred from emulation" come from it;
   where a fact was also checked in code or on a device, its tag says so.
@@ -125,12 +129,28 @@ the DAC, the RTC, the keys and the volume wheel. It runs RKnanoFW images in a wi
 [munix.ensui.dev](https://munix.ensui.dev), source in [ensui-dev/munix-docs](https://github.com/ensui-dev/munix-docs))
 is a free, modular nanokernel and firmware for the RKNanoD, with the AP30 as its first board. It is a developer
 project: it builds test images that each check one part of the hardware (cores, display, keys, storage read-only,
-audio out) on a real player, and it has no music player for end users yet [WEB, project README].
+audio out) on a real player. A music player is in development and has been used on a device, but there is no release
+for end users yet [WEB, project documentation].
 
 Its test images are the source of the facts in this collection tagged "device test with a custom image"
 ([conventions.md](../overview/conventions.md#provenance-tags)); the procedure and result of each test are published in the MUNIX
 documentation. MUNIX is written from specifications, not from the vendor code. Test images replace the firmware in
 slot FW1: have a working [recovery path](../guides/recovery.md) and a [backup](../guides/backup.md) first.
+
+## AP30: plumOS-AP30, amuletOS and AP30 Library
+
+Read at their project pages on 2026-12-27; none was tested or analysed here [WEB].
+
+* **[plumOS-AP30](https://github.com/game-de-it/plumOS-AP30)** (v0.1.0, 2026-12-01) is a replacement firmware with a
+  music player and emulators for Game Boy, Game Boy Color, Game Gear and NES. Its authors tested it on a limited number
+  of units and describe backup and recovery through the loader.
+* **[amuletOS](https://github.com/dharma-dingo/amuletOS)** (v0.3, 2026-11-22) patches your own copy of V1.7.8. It keeps
+  the stock audio engine and changes the look, the menus and playlists, with an experimental Game Boy emulator.
+* **[AP30 Library](https://github.com/guillochon/ap30-library)** is a browser page for the computer. It finds and repairs
+  album covers that the stock firmware shows badly or slowly, without touching the audio.
+
+The first two replace the firmware: have a [backup](../guides/backup.md) and know the
+[recovery path](../guides/recovery.md) first.
 
 ## AP30: Aerogel
 
@@ -139,7 +159,8 @@ slot FW1: have a working [recovery path](../guides/recovery.md) and a [backup](.
 of [ReChord](#echo-mini-rechord), the from-source firmware for the Echo Mini [WEB]. Its own description, in short
 [WEB, project README]:
 
-* **Experimental**, tested on one AP30, not supported by Hidizs. Installs over stock V1.7.8 or V1.8.3 with its own
+* **"Stable, but use at your own risk"**, tested on one AP30, not supported by Hidizs. Latest stable release: v1.6.0
+  (2026-12-18); test builds of 1.7 exist (2026-12-27). Installs over stock V1.7.8 or V1.8.3 with its own
   installer, which backs up the player first and can put the stock firmware back.
 * A new UI with a library (artist, album, genre and more, index kept on the microSD card), MP3, FLAC, WAV, AIFF, ALAC,
   AAC, Ogg Vorbis, Opus and DSD (as PCM) up to 24-bit / 192 kHz, gapless within one format, album art, playlists,
@@ -172,8 +193,8 @@ a USB sound card mode up to 192 kHz [WEB].
   0x03048AD8 in the AP30 with the same offsets [AP30].
 * Module numbering: Echo Mini module = AP30 number + 2 (from Echo Mini V1.5.0) [EM + AP30].
 * Core-B start sequence (clock on, reset, module load, 0x90-byte clock table copied to 0x01020000, release, wait for
-  "ready" ≤ 200,000 × 1 ms); core-B clock selected in `CRU_CLKSEL0` bits 15 and [14:12] [EM]; the AP30 does the same
-  [AP30].
+  "ready"); core-B clock selected in `CRU_CLKSEL0` bits 15 and [14:12] [EM]; the AP30 does the same [AP30]. The study
+  gives the wait as 200,000 × 1 ms; on the AP30 one poll is 1 µs, so it is about 0.2 s [AP30].
 * Core-B exception table in RAM at 0x01022000 [EM].
 * Accelerators: IMDCT36 at core-B 0x60010000 (18 words in, 36 out, interrupt 7) and SYNTH at 0x60050000 for MP3;
   HIFIACC sequences for FLAC LPC, ALAC adaptive filter (FFmpeg-style prediction), APE filters and FFT [EM]; the AP30
@@ -184,6 +205,8 @@ a USB sound card mode up to 192 kHz [WEB].
 taken from the Echo Mini's 4.06 [AP30].
 
 ## Echo Mini: ReChord
+
+**Archived** in December 2026 and no longer maintained; its README points to EchoPod and RECHO [WEB].
 
 **What it is.** [brnomt/ReChord](https://github.com/brnomt/ReChord): a from-source custom firmware for the FiiO Echo
 Mini (both cores replaced; audio up to 24-bit/96 kHz, gapless within one format), repository licence GPL-3.0 [WEB].
@@ -222,15 +245,21 @@ a 7-band EQ, Bluetooth pairing, and a USB DAC mode; GPL-3.0 [WEB].
   publishes the SHA-256 of `HIFIEC37.IMG`, which matches the official file [WEB + EM].
 * Hardware knowledge credited to ReChord [WEB].
 
-## Echo Mini: RECHO
+## RECHO
 
-**What it is.** [RECHO](https://recho.atzkey.workers.dev/): a closed-source from-scratch firmware for the Echo Mini,
-version 0.10.1 (2026-10-23), file `HIFIEC90.IMG`. FLAC and MP3 decoded on core B "with its hardware accelerators", WAV,
+**On the AP30.** Version 1.0.0 (2026-12-23) has an [AP30 build](https://recho.atzkey.workers.dev/hidizs-ap30.html),
+installed as `HIFIYF42.IMG` with the stock updater. Its page lists FLAC, WAV and ALAC up to 192 kHz, MP3, playlists, a
+ten-band EQ and USB DAC mode, and says that recovery has not been confirmed on every model [WEB]. We have not tested it.
+Have a [backup](../guides/backup.md) and know the [recovery path](../guides/recovery.md) first. Its page also names two
+reasons why an update may not take: a fragmented internal storage, and a stock firmware that cannot install it [WEB].
+
+**The Echo Mini version we looked at.** [RECHO](https://recho.atzkey.workers.dev/) 0.10.1 (2026-10-23), file
+`HIFIEC90.IMG`. FLAC and MP3 decoded on core B "with its hardware accelerators", WAV,
 a 10-band EQ; source "will be published after the project matures"; no licence stated [WEB].
 
 **What we found in its file** [AP30, read only]: same RKnanoFW container (valid CRC and header copy), 5,242,884
 bytes, header vendor "RECHO", model "2d11bdcd", 91 section slots with code in 9 of them and one core-B module, three
-font blobs and no string table or image resources. The AP30 ignores it by file name. Details:
+font blobs and no string table or image resources. The AP30 ignores this file by its name. Details:
 [../overview/firmware_releases.md](../overview/firmware_releases.md#the-non-hidizs-file-hifiec90img-recho).
 
 ## Echo Mini: echo-mini-opus
@@ -284,8 +313,8 @@ formats with 296 × 240 images and, in V1.7.8, 0x112-byte string records [AP30].
 
 ## Sources
 
-* [WEB] the repositories and pages linked above (read 2026-11-14 to 2026-11-18; README and study files read in full
-  where cited).
+* [WEB] the repositories and pages linked above (read 2026-11-14 to 2026-11-18, the AP30 projects, ReChord and
+  RECHO again on 2026-12-27; README and study files read in full where cited).
 * [AP30] our analysis of firmware V1.7.8 (and 5.0.0 / 0.0.0 where named), the boot loader 4.16, and recovery tests on a
   retail device.
 * [EM] facts from the Echo Mini projects, not yet checked on the AP30 unless marked.

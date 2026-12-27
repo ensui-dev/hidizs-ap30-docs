@@ -161,7 +161,9 @@ The other official images use the same container. Their dates and versions:
 ## Building a valid image
 
 1. Write the blobs back to back after a 0x200 header area; fill in each group's count, offsets and sizes.
-2. Pad with zeros to the next 8 KiB boundary; that length is `size`; store it at +0x1F4.
+2. Pad with zeros to the next 8 KiB boundary; that length is `size`; store it at +0x1F4. Below about
+   14 MiB (0xDFC000) the boot loader no longer finds the second firmware slot [AP30, code]; pad to more than that to keep
+   the fallback.
 3. Fill in date, version, vendor, model, magic.
 4. Append a copy of the finished header.
 5. Pad with zeros to `L = (size + 0x104000) & ~0xFFFFF`.

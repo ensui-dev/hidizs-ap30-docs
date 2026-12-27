@@ -33,7 +33,7 @@ The container format itself is described in [../formats/rknanofw_container.md](.
 
 All hashes and header fields [AP30, read from the files]. The factory firmware found on the internal flash of a
 retail unit (both slots) is byte-identical to the public `HIFIYF05.IMG` [AP30, device read-out]. No build older than
-`HIFIYF26.IMG` and none newer than V1.8.3 is known (2026-11).
+`HIFIYF26.IMG` and none newer than V1.8.3 is known (checked 2026-12-27).
 
 ```mermaid
 timeline
@@ -48,7 +48,7 @@ timeline
 | File | Published at | Notes |
 |---|---|---|
 | `HIFIYF26.IMG` | a public Google Drive folder ["AP30-HIFIYF26 Firmware-0727"](https://drive.google.com/drive/folders/1FS4LT7nPmJlrgBJD76_OU4EqBXUDNuzb), linked from reviews (Chris Love on mobileaudiophile, IceIceberg on Head-Fi) and reportedly from Head-Fi; **not** on the Hidizs Download Center | file dated "Jul 23", instructions document "Jul 27" [WEB] |
-| `HIFIYF05.IMG` | [Hidizs Download Center](https://www.hidizs.net/pages/download-center) → [Drive folder "11-Game Firmware"](https://drive.google.com/drive/folders/1eh8GAXxhXflLeVO4Y43jqXNZsKySmr3K) | file and instructions dated "Sep 28" [WEB] |
+| `HIFIYF05.IMG` | [Hidizs Download Center](https://www.hidizs.net/pages/download-center) → [Drive folder "11-Game Firmware"](https://drive.google.com/drive/folders/1eh8GAXxhXflLeVO4Y43jqXNZsKySmr3K) | file and instructions dated "Sep 28"; no longer listed on the Download Center on 2026-12-27 [WEB] |
 | `HIFIYF18.IMG` | Hidizs Download Center → [Drive folder "AP30_V 1.7.8_ Firmware"](https://drive.google.com/drive/folders/1UtbNfDBERrcP6VWIMiwKfIeSnyiECXn8) | file dated "Oct 19" (= its header date), PDF instructions "Oct 28" [WEB] |
 | `HIFIYF23.IMG` | Hidizs Download Center → [Drive folder "AP30_V 1.8.3_ Firmware"](https://drive.google.com/drive/folders/1I7IYvuXKublGF4vxao-_PG0ZX7zFGGLh) | file dated "Nov 23" (= its header date); bilingual (Chinese / English) PDF instructions modified on 2026-11-24 [WEB] |
 
@@ -233,7 +233,8 @@ How the update then proceeds (checks, FW2-then-FW1 write order): [../firmware/up
 
 `HIFIEC90.IMG` is **not an AP30 firmware**. It is RECHO 0.10.1, a closed-source community firmware for the Snowsky
 Echo Mini, published at [recho.atzkey.workers.dev](https://recho.atzkey.workers.dev/) [WEB]. It is listed here because
-it uses the same RKnanoFW container, so tools for the AP30 format read it too.
+it uses the same RKnanoFW container, so tools for the AP30 format read it too. Since 2026-12-23 RECHO also has a build for the AP30, `HIFIYF42.IMG`, which is
+a different file and not analysed here: [community projects](../related/community_projects.md#recho).
 
 | Field | Value [AP30, read from the file] |
 |---|---|

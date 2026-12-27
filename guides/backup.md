@@ -125,7 +125,6 @@ If the sector count differs from 983,040, stop and adjust the ranges below to yo
 
 ## Open questions
 
-* Physical sectors 0..63 cannot be read; their content is unknown.
 * Whether a mask-ROM rebuild of the IDB from a dump is possible (not designed, not tested).
 
 ## Sources

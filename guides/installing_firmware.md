@@ -106,6 +106,10 @@ layout and settings; a downgrade may reset some settings [?].
 > * Never alter anything that would make the updater or a tool write outside the firmware slots; the update path itself
 >   cannot reach the IDB area.
 
+> * An image that states a size below about 14 MiB (`header.size` < 0xDFC000) has **no FW2 fallback**: the loader then
+>   never finds the second slot [AP30, code; not tested]. See
+>   [boot_loader.md](../firmware/boot_loader.md#choosing-fw1-or-fw2-and-the-sticky-fallback).
+
 1. Build the image correctly: header with correct blob offsets and sizes, padding to 8 KiB, an **exact header copy at
    `header.size`**, zero padding to `(size + 0x104000) & ~0xFFFFF`, and the RKCRC32 (unchecked, but keep it correct)
    ([../formats/rknanofw_container.md](../formats/rknanofw_container.md)).

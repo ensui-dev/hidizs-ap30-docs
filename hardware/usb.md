@@ -115,7 +115,7 @@ MSC + audio device, does not fit in 3 endpoints [TRM, ?]. Register-level notes:
 | Item | Value | Tag |
 |---|---|---|
 | Part | Realtek ALC5686, QFN-48 (6 × 6 mm, measured on a photo), board side A lower left, own 24.000 MHz crystal | [AP30] marking |
-| Enumeration | `0bda:4a35`, high-speed, bcdDevice 0.02, Manufacturer "Realtek", Product "AP30", a serial string built from VID, PID and a date-like number (probably the same on every unit [?]) | [AP30] measured on a device |
+| Enumeration | `0bda:4a35`, high-speed, bcdDevice 0.02, Manufacturer "Realtek", Product "AP30", a serial string | [AP30] measured on a device |
 | Interfaces | USB audio (interface 2 shows a descriptor quirk in the Linux log: "no altsetting 3/6") + **HID** (interface 3, HID 1.11, probably media / volume keys [?]) | [AP30] measured |
 | Firmware | its own: no Realtek string, address or `0bda:4a35` anywhere in the RKNanoD image. The ALC5686 is documented with embedded flash and a FLASH_CS pin | [AP30] + [WEB] Igor's Lab |
 | Microphone | the board's small brass capsule (side B, by the gold jack) is the ALC5686's microphone. In USB DAC mode the device declares two microphone input terminals besides the headphone output, and Linux lists an "AP30" capture device. An 8 s capture at 48 kHz / 16-bit with nothing in either jack idles at −66 to −70 dBFS RMS and rises to −15 to −25 dBFS RMS (peaks −5 to −10 dBFS) with taps next to the capsule or speech; left and right are sample-identical, so one mono mic. Only usable in USB DAC mode: the RKNanoD cannot record it ([board_ap30.md](board_ap30.md)) | [measured, 2026-12-06] |
@@ -185,7 +185,7 @@ included. The sound then returns by itself
 | Stock firmware, File Transfer | **`071b:3203`** ("Rockchip Media Player" in USB ID databases), high-speed | SCSI INQUIRY vendor `HIFI MP3`, product `USB MP3` (LUN 0, internal user volume) / `SD` (LUN 1, microSD), revision `1.00`; Rockchip vendor command `id` answers `RKNANOC` (a leftover product ID from the older chip generation) | [AP30] measured |
 | Boot loader recovery ("loader USB mode", Rockusb) | **`2207:262d`**, high-speed | READ_CHIP_INFO "C262", READ_FLASH_ID "EMMC" | [AP30] measured |
 | USB DAC mode | **`0bda:4a35`**, high-speed | Manufacturer "Realtek", Product "AP30"; audio + HID | [AP30] measured |
-| MaskROM (not reached on the AP30 so far) | Rockchip MaskROM Rockusb | — | [?] |
+| MaskROM (not reached on the AP30 so far) | `2207:262d`, like the loader; the ROM reports USB version 2.00 at high speed, the loader 2.01 (`bcdUSB`) | no strings | [AP30, code] |
 
 - Every boot with USB power present shows a ~2 s full-speed enumeration burst (Linux error −71) before the real
   device appears; ignore it [AP30 measured].

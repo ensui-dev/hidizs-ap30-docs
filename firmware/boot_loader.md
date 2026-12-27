@@ -19,6 +19,7 @@ AP30 and disassembled, plus what was measured on the device.
 - [The button check (D-pad Right)](#the-button-check-d-pad-right)
 - [Choosing FW1 or FW2, and the sticky fallback](#choosing-fw1-or-fw2-and-the-sticky-fallback)
 - [What the loader checks and loads](#what-the-loader-checks-and-loads)
+- [Storage access and boot time](#storage-access-and-boot-time)
 - [Loader USB mode (Rockusb)](#loader-usb-mode-rockusb)
 - [The READ_SECTOR (0x04) view](#the-read_sector-0x04-view)
 - [What the loader sets up for the firmware](#what-the-loader-sets-up-for-the-firmware)
@@ -34,7 +35,7 @@ AP30 and disassembled, plus what was measured on the device.
 |---|---|---|
 | Version reported by the stock firmware | **4.16** (`0x0416`, returned by the firmware's vendor SCSI "info" command, read from the IDB) | [AP30] |
 | Banner printed by the loader itself | "Boot Release Time: Dec  3 2025 17:30:10, version: 4.15" | [AP30] |
-| Why the two numbers differ | unknown | [?] |
+| Why the two numbers differ | 4.15 is built into the main loader; 4.16 is very likely the number that Rockchip's packing tool writes into the loader file, from which the IDB is filled | [WEB: Rockchip U-Boot `boot_merger`]; inference |
 | Echo Mini loader, for comparison | 4.06 | [EM] |
 | Chip ID it reports (Rockusb READ_CHIP_INFO) | ASCII `C262` followed by `USBC` (same as the Echo Mini) | [AP30] |
 | Flash info it reports (Rockusb READ_FLASH_INFO) | vendor field "Samsung eMMC", 983,040 sectors (480 MiB), block 512 KiB, page 8 KiB, ECC 0, CS0. The vendor field is probably a default value, not a read CID: the part is a Titan Micro SD NAND, its own ID names no Samsung, and the stock driver runs it over the SD 2.0 protocol (see [../hardware/storage.md](../hardware/storage.md)) | [AP30]; vendor field meaning [?] |
@@ -53,7 +54,7 @@ LBA space. The loader's LBA 0 is physical sector 0x2000 (the FW1 header). The fu
 
 | Physical sector | READ_SECTOR (op 0x04) | Content |
 |---|---|---|
-| 0x0000 | — | 64 sectors, not reachable with READ_SECTOR; content unknown [?] |
+| 0x0000 | — | 64 sectors, not reachable with READ_SECTOR; they hold no data (each all 0x00 or all 0xFF; read by a custom image) |
 | 0x0040 | 0x0000 | **IDB copy 0** (layout below) |
 | 0x01f0 | 0x01b0 | FAT16 boot sector ("MSDOS5.0", "NO NAME", hidden sectors = 496 = its own position) + two empty FATs at op 0x1c0 / 0x2b0: leftover of a factory format [?] |
 | 0x0400 | 0x03c0 | 0xFF (erased) |
@@ -75,23 +76,26 @@ IDB copy 0, by sector offset:
 | +0x04 | stage A | RC4 | 4 sectors (2 KiB), SP 0x03002000, reset 0x0300010d |
 | +0x0c | stage B | RC4 | 4 sectors, byte-identical to stage A |
 | +0x14 | stage C | RC4 | 36 sectors (18 KiB) = MAIN LOADER, SP 0x03090000, reset 0x0300008d |
-| +0x38 | trailer | plain | 00 00 0f 00 00 04 08 00 32 00 01 00 (meaning ?) |
+| +0x38 | flash info | plain | 983,040 sectors, block 0x400 sectors, page 8 sectors, ECC 0, access time 50 |
 All [AP30], from three identical dumps of op 0x04 addresses 0..0x1FFF.
 
 **The header's stage table** (+0x38 in the descrambled header sector): `{0x14, 0x24}` = stage C start sector and
-sector count, `{4, 4}` = stage A, `{0xc, 4}` = stage B [AP30 layout; field names [?]]. Bytes +0x50..0x5F are also
-non-zero; their meaning is unknown [?]. This is not the textbook layout of other Rockchip IDB headers [?].
+sector count, `{4, 4}` = stage A, `{0xc, 4}` = stage B [AP30]. Bytes +0x50..0x5F are eight 16-bit checksums, one for each of the
+sectors +0x04..+0x0b **as stored** (scrambled): CRC-16 with polynomial 0x1021, start value 0xFFFF, most significant bit
+first, no final XOR [AP30, all eight recomputed]. They cover stage A and the four zero sectors after it; stages B and C
+have none. Nothing checks them: neither the boot ROM nor the main
+loader [AP30, code]. This is not the textbook layout of other Rockchip IDB headers [?].
 
-**Sector 1** carries values the stock firmware reads at boot: the ASCII tag `NANO` at +0x0a (the firmware checks it),
+**Sector 1** carries values the stock firmware reads at boot: the ASCII tag `NANO` at +0x0a (the main loader and the firmware check it; the boot ROM does not),
 the system-zone size in MiB at +0x02 (60 on the AP30; the firmware turns it into sectors, and half of it, 0xF000
-sectors = 30 MiB, becomes the FW2 slot offset), and another value at +0x20 whose role is not known [AP30].
+sectors = 30 MiB, becomes the FW2 slot offset), and a count of loader upgrades at +0x20 (2 on the unit examined) [AP30 + EVK].
 
 **Sector 3 = device identity.** In Rockchip's SDK this sector holds a packed record: a 16-bit serial length, a 60-byte
 serial number, 405 reserved bytes, then a UID length + 30-byte UID, a Bluetooth address length + 6-byte address, and a
 MAC length + 6-byte MAC [EVK]. Only Rockchip's factory tool writes it, from a serial-number list [EVK]. The AP30
 firmware contains a reader for physical sector 0x43 (= op 0x04 address 3) at 0x0305ef14 and a wrapper at 0x03068766,
 but nothing calls the wrapper, so V1.7.8 never reads the serial [AP30]. On the unit examined, the sector holds **no
-serial number** at all (serial length 0, serial field all zero; re-read unchanged on 2026-11-24), and the loader's
+serial number** at all (the whole sector is zero; re-read unchanged on 2026-11-24), and the loader's
 USB descriptors carry no serial string either [AP30, device]. Other units may differ, so still treat this sector as
 personal data: never publish a dump of it.
 
@@ -100,19 +104,19 @@ personal data: never publish a dump of it.
 The header sector, sector 2 and the three stages are scrambled with **RC4 using Rockchip's standard IDB key**, the
 16 bytes `7C 4E 03 04 55 05 09 07 2D 2C 7B 38 17 0D 17 11` (decimal 124, 78, 3, 4, 85, 5, 9, 7, 45, 44, 123, 56, 23,
 13, 23, 17) [WEB: rkdeveloptool `P_RC4`, u-boot `tools/rockchip/rkcommon.c`]. The keystream **restarts for every
-512-byte sector**: each sector is descrambled on its own with a fresh RC4 state [AP30]. Sectors 1 and 3 and the trailer
+512-byte sector**: each sector is descrambled on its own with a fresh RC4 state [AP30]. Sectors 1 and 3 and the flash info
 are stored in clear [AP30]. After descrambling, the header starts `55 AA F0 0F` (magic 0x0FF0AA55 little-endian)
 [AP30].
 
 ## Boot flow
 
-Stage A and stage B are identical 2 KiB programs with a stack at 0x03002000; they run first, presumably early setup
-and the load of stage C [?]. Stage C is the main loader. Its flow, in words [AP30, stage C disassembly]:
+Stage A is a 2 KiB program that the boot ROM calls first. It quiets the interrupts and SysTick, sets the PLL to 48 MHz
+and returns to the ROM; it loads nothing itself. Stage B is a backup copy of it [AP30, code]. Stage C is the main loader. Its flow, in words [AP30, stage C disassembly]:
 
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
-    P(["power-on / reset"]) -->|"mask ROM: reads the IDB from the flash (five copies), runs stage A/B, then stage C"| C["stage C main (~0x030009e2)"]
+    P(["power-on / reset"]) -->|"mask ROM: reads the IDB from the flash (five copies), runs stage A, then stage C"| C["stage C main (~0x030009e2)"]
     C --> S1["1. POWERHOLD (GPIO2_6) := output, high<br/>(the loader keeps the player powered)"]
     S1 --> S2["2. clocks (PLL 48 MHz, APB /2), UART1A TX on GPIO2_16, 115200 8N1, banner"]
     S2 --> S3["3. VTOR := 0x0304A000"]
@@ -143,7 +147,7 @@ write of `0xFFFF18AF` sets the low half to `0x18AF` [AP30; TRM]. The low half su
 
 | Low 16 bits | Written by | Effect at the next boot | Tag |
 |---|---|---|---|
-| `0x18BF` | nothing in V1.7.8 (the firmware's MaskROM reboot jumps to ROM 0x8C directly) | marker cleared, jump to MaskROM USB | [AP30] |
+| `0x18BF` | nothing in V1.7.8 (the firmware's MaskROM reboot jumps to ROM 0x8C directly) | marker cleared, jump to MaskROM USB; probably hangs there, because the ROM then switches off the PLL the CPU runs on [?] | [AP30] |
 | `0x18AF` | the stock firmware, when asked to reboot into loader mode (vendor SCSI command) | loader USB mode; the marker becomes `0x18EF` | [AP30] |
 | `0x18EF` | the loader: after the button entry, after converting `0x18AF`, and on the "FW2 failed, try FW1" path | **one more** loader-mode boot, then the marker is cleared | [AP30] |
 | `0x18DF` | the loader, just before it tries FW1 | normal boot | [AP30] |
@@ -183,8 +187,9 @@ tool manual describes the same entry: hold the upgrade key while plugging in USB
 
 **The full-speed burst.** On every boot with USB power present, the host sees a ~2 s full-speed USB device that fails
 to enumerate (`-71` / `-110` / `-32` errors) before either loader mode or the firmware appears [AP30, two different
-host computers]. The button check touches no USB and, without the button, ends after 3 samples, so the burst comes
-from another stage (mask ROM, stage A/B, or the loader's common init) [?]. Once, after a long-press reset from loader
+host computers]. Neither the button check nor any other part of the loader's
+normal path touches a USB register, and the boot ROM starts USB only when it finds nothing to boot [AP30, code]. **The
+source of the burst is therefore unknown** [?]. Once, after a long-press reset from loader
 mode, the burst was missing; unexplained [?]. Loader USB mode itself is high-speed.
 
 ## Choosing FW1 or FW2, and the sticky fallback
@@ -212,6 +217,9 @@ fails.
 
 * FW1 is at loader LBA 0 (physical 0x2000). FW2 is at an LBA derived from the IDB (0xF000 on the AP30, physical
   0x11000) [AP30].
+* **A small FW1 image loses the fallback.** The search for FW2 starts behind the size that FW1's header states and tries
+  16 places, 1 MiB apart. If a valid FW1 states less than about 14 MiB (`header.size` below 0xDFC000), it ends before it
+  reaches FW2 [AP30, code; not tested on a device]. Official images are large enough.
 * **FW2 is used only when FW1 fails the loader's check** (wrong magic, header copy mismatch, or a read error). A FW1 that
   passes the check but crashes or hangs at run time is booted again and again: there is no watchdog and no boot
   counter in the loader [AP30, device-proven with a deliberately hung FW1].
@@ -243,8 +251,22 @@ The "try" routine (0x03003460) returns failure on any problem [AP30]:
 
 **Not checked:** the RKCRC32 at the end of the image, the date, the version, the vendor and model strings, any
 signature. There is no signature anywhere [AP30]. Byte-level format: [../formats/rknanofw_container.md](../formats/rknanofw_container.md)
-and [../formats/stage3_sections.md](../formats/stage3_sections.md). Whether the loader handles a section count below 3
-is not verified [?].
+and [../formats/stage3_sections.md](../formats/stage3_sections.md). The loader never reads the section
+count: it always processes the first three records, and records of size zero are fine. A custom image must therefore
+carry at least three records [AP30, code].
+
+## Storage access and boot time
+
+[AP30, code, unless tagged]
+
+* The loader first looks for a SPI flash, which the AP30 does not have. It then identifies the storage chip at 375 kHz
+  and reads it in **1-bit mode at 24 MHz**, by CPU, one 512-byte sector per command.
+* After **every** storage command it prints a line of text to its serial console at 115200 baud and waits for it. That
+  takes far longer than the read itself: about 3.6 ms per sector, some 400 sectors for V1.7.8. The main loader
+  therefore needs about 1.5 s, about 95 % of it for printing [estimate from the code; USB logs of restarts with a custom
+  image agree].
+* Waits for the storage chip have **no time limit**, and the chip is set up **before** the button check. A chip that
+  stops answering could therefore block the button entry too [not seen on a device].
 
 ## Loader USB mode (Rockusb)
 
@@ -312,7 +334,8 @@ State at the jump into the image [AP30, stage C disassembly, unless tagged]:
 |---|---|
 | Core | core A only, privileged thread mode, MSP = word 0 of the image vector table, VTOR = that table (0x03004000) |
 | NVIC | all lines disabled (ICER0-7); pending bits not cleared |
-| SysTick, SHCSR | not touched |
+| SysTick, SHCSR | both cleared (SysTick off) |
+| PRIMASK | 0: interrupts are globally enabled |
 | POWERHOLD (GPIO2_6) | output, high (set first thing in `main`) |
 | PLL | 48 MHz, unless a word left by the boot ROM already reads 0x30 (= 48): refdiv 1, fbdiv 32 (VCO 768 MHz), postdiv 4 × 4; a fixed ~1 ms wait, no lock poll |
 | APB divider | /2 |
@@ -337,14 +360,15 @@ on the start-up sequence: [startup.md](startup.md); clocks and pins: [../hardwar
 |---|---|---|
 | 0x03000000.. (linked address of stage C) | stage C image | [AP30] |
 | 0x03002000 | stage A/B stack top | [AP30] |
-| VTOR 0x0304A000 | the loader's vector table while it runs; stage C (18 KiB) fits up to ~0x0304E800 | [AP30]; that stage C runs from a copy at 0x0304A000 [?, EM gives 0x0304A000-0x0304DFFF for the Echo Mini build] |
-| 0x03088000.. | loader variables; the first three words it finds at 0x03050000 (left by the boot ROM) are saved here before section 0 overwrites them | [AP30] |
+| VTOR 0x0304A000 | the loader's vector table while it runs; stage C (18 KiB) fits up to ~0x0304E800 | [AP30]: stage C copies itself to 0x0304A000 and runs there (code and data up to 0x0304E493) |
+| 0x03088000.. | loader variables; the first three words it finds at 0x03050000 (left by the boot ROM: clock in MHz, boot source, boot area sector) are saved here before section 0 overwrites them | [AP30] |
 | 0x03090000 | stage C stack top (grows down from the start of PMU SRAM) | [AP30] |
 
-The loader contains RAM-test strings naming exactly three ranges: **0x03000000-0x0304A000, 0x03050000-0x03088000 and
-0x03090000-0x030A0000** [AP30]. Read the other way round, the loader's own footprint is **0x0304A000-0x0304FFFF and
-0x03088000-0x0308FFFF**. An image must not place any loaded byte (code, data, or zeroed bss of sections 0-2) there;
-the space can be used after entry as uninitialised memory [AP30 inference; EM: the Echo Mini custom firmware uses it
+While it loads an image, the loader uses 0x0304A000-0x0304E493 (code and data), 0x03088000-0x030880E7 (variables) and
+about 2 KiB of stack below 0x03090000; its USB mode uses more, from 0x030880E8 up [AP30, code]. The safe rule is to keep
+**0x0304A000-0x0304FFFF and 0x03088000-0x0308FFFF** free, the ranges its own (unused) RAM test also leaves out. Nothing
+checks this. An image must not place any loaded byte (code, data, or zeroed bss of sections 0-2) there;
+the space can be used after entry as uninitialised memory [AP30; EM: the Echo Mini custom firmware uses it
 that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30].
 
 ## Interaction with the stock firmware
@@ -384,14 +408,10 @@ that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30]
 
 Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [the boot loader console](../testing/usb_serial.md#the-boot-loader-console).
 
-* Roles of stage A/B (identical, 2 KiB, stack 0x03002000) [?].
-* The common init routine at 0x030006c0 in detail.
 * The full Rockusb command set of loader 4.16 and what the DEVICE_RESET sub-codes do on this loader.
-* Where the ~2 s full-speed burst comes from, and why it was missing once.
-* Version 4.15 (banner) vs 4.16 (reported).
-* The meaning of the header bytes +0x50..0x5F, the trailer at +0x38 of each copy, and sector 1 +0x20.
+* Where the ~2 s full-speed burst comes from (neither the boot ROM nor the loader, by their code), and why it was missing
+  once.
 * ~~Physical sectors 0..63 (unreachable with READ_SECTOR)~~ empty, read by a custom test image (2026-11-30).
-* The boot ROM's three words at 0x03050000 (the first compared with 0x30 = 48, possibly a frequency in MHz [?]).
 * Whether the software entry (`0x18AF` marker) reaches high-speed loader mode on the AP30.
 * Battery-only behaviour in loader mode (unplugged: the code predicts a powered, stuck player until the long press).
 * Whether `0x18CF` survives a real battery power loss (expected not to [?]).

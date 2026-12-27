@@ -43,7 +43,7 @@ More photos: [photos.md](photos.md).
 | Controller | EMMC, base `0x60030000`, IRQ 3 (vector 0x13) | SDMMC, base `0x60020000`, IRQ 4 (vector 0x14) |
 | Chip / medium | `TM3F4GUAI`, 8-pad LGA, SD-NAND (SD protocol confirmed on the device) | microSD slot on board side B |
 | Protocol in use | SD 2.0, standard capacity, byte-addressed (auto-detected; MMC path present) [AP30, device test 2026-11-30] | SD 2.0: SDSC / SDHC / SDXC by protocol |
-| Bus width | 4-bit [?] (pins for 8 muxed) | 4-bit |
+| Bus width | 4-bit at most: the chip has four data pads and accepts the switch (pins for 8 are muxed) | 4-bit |
 | Clock | up to 50 MHz High Speed | up to 50 MHz High Speed |
 | Capacity | 983 040 sectors = 480 MiB | vendor: up to 256 GB; 512 GB reported working [WEB] |
 | Detect | — | GPIO0_11, active low, polled |
@@ -177,7 +177,7 @@ a card swap and the favourites bug: [../firmware/storage_and_filesystems.md](../
 
 ## Throughput
 
-No throughput has been benchmarked on the SD-NAND or the microSD path. Known figures:
+Known figures for the SD-NAND and the microSD path:
 
 | Figure | Value | Tag |
 |---|---|---|
@@ -186,6 +186,9 @@ No throughput has been benchmarked on the SD-NAND or the microSD path. Known fig
 | PIO cost, estimate | ~100 cycles per 64 bytes ≈ 1.6 cycles/byte (~1.6 % of a 100 MHz core at 1 MB/s) | [?] |
 | Loader USB mode read speed | 1.18 MiB/s measured over Rockusb (limited by the loader and its 16-sector reads) | [AP30] measured |
 | Highest stock stream rate | DSD256 DSF ≈ 2.8 MB/s; 24/192 WAV ≈ 1.15 MB/s | arithmetic |
+
+**Small writes to the internal chip:** writing two sectors and reading them back took 1.13 ms at best, about 6 ms on
+average and 95 ms at worst [AP30, device test with a custom image, one unit, 2026-12-27].
 
 SD read access time is bounded at 100 ms worst case by the SD specification; writes can stall for tens to hundreds
 of ms during internal erase / garbage collection [?, general SD behaviour].

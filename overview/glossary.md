@@ -197,7 +197,7 @@ and a data word per channel; writing the data word sends the message. Same IP as
 next: 0x18AF = enter loader mode, 0x18EF = one more loader-mode boot, 0x18CF = keep booting FW2 [AP30].
 [../firmware/boot_loader.md](../firmware/boot_loader.md)
 
-**MaskROM (mode)** — the SoC's built-in ROM USB boot mode, used when no valid loader exists. Never needed on the AP30
+**MaskROM (mode)** — the USB download mode of the SoC's built-in boot ROM, used when no boot source works. Never needed on the AP30
 so far; the firmware can request it with a vendor command [AP30]. [../guides/recovery.md](../guides/recovery.md)
 
 **MCU interface (i8080)** — a parallel display bus with command/data writes, used by small panels with their own

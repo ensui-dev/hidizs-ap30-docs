@@ -44,7 +44,7 @@ flowchart TD
 |---|---|---|---|
 | charging only | none (no host seen) | – | [AP30] |
 | File Transfer | `071b:3203` ("Rockchip Media Player"), high-speed; INQUIRY vendor `HIFI MP3`, product `USB MP3` (LUN 0, internal) / `SD` (LUN 1), revision `1.00` | RKNanoD, overlays 10 + 12 | [AP30, measured on a device] |
-| USB audio (DAC mode) | `0bda:4a35`, high-speed, bcdDevice 0.02, Manufacturer "Realtek", Product "AP30", a serial string built from VID, PID and a date; audio interfaces + a HID interface (HID 1.11) | Realtek ALC5686 | [AP30, measured on a device] |
+| USB audio (DAC mode) | `0bda:4a35`, high-speed, bcdDevice 0.02, Manufacturer "Realtek", Product "AP30", a serial string; audio interfaces + a HID interface (HID 1.11) | Realtek ALC5686 | [AP30, measured on a device] |
 | boot loader USB mode | `2207:262d`, high-speed, Rockusb | the boot loader in the IDB area | [AP30, measured on a device]; see [boot_loader.md](boot_loader.md) |
 | MaskROM USB mode | Rockchip MaskROM Rockusb | the SoC's boot ROM | [AP30 code; not tried] |
 

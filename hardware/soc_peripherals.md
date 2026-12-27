@@ -343,8 +343,8 @@ channel instead [AP30] → [display.md](display.md).
 * **Single-block pitfall** [EM, measured]: without a chain, `SAR`, `DAR` and the block length must be written to the
   channel registers themselves; a chain starts from the item `LLP` points to.
 * **Reach:** both controllers sit on the shared map, so either core can program either; the hardware has no channel
-  ownership [TRM fig 2-1]. DMAC1 reads HIGHRAM1 (the stock firmware does) [AP30]; whether DMAC2 can reach SYSRAM and
-  DMAC1 HIGHRAM0 is untested.
+  ownership [TRM fig 2-1]. DMAC1 reads HIGHRAM1 (the stock firmware does) [AP30]; it reaches HIGHRAM0 and
+  PMU-SRAM too [AP30, device test with a custom image]. Whether DMAC2 can reach SYSRAM is untested.
 
 Stock: DMAC1 is core A's (channel 5 feeds I2S1 TX on request 2; VOP pixel transfers on request 14; memory-to-memory
 copies of decoded audio out of HIGHRAM1; channels 0-4 suspended during clock changes); the SD/eMMC driver does not
@@ -690,14 +690,15 @@ Stock: gated off at boot, never used [AP30].
 ## Open questions
 
 1. **I2S TXDR at +0x24:** an undocumented alias of the FIFO, or a different register that happens to work?
-2. **DMA reach:** can DMAC2 reach SYSRAM and PMU-SRAM; can DMAC1 reach HIGHRAM0?
+2. **DMA reach:** can DMAC2 reach SYSRAM and PMU-SRAM? (DMAC1 reaches all four RAMs.)
 3. **UART0/UART2 DMA request numbers:** 8/9 (table) or 5/6 (prose)?
 4. **USB OTG internal DMA:** present or not (the TRM says both).
 5. **SD/MMC FIFO depth** and whether the eMMC and SDMMC soft resets are separate (stock releases one id for both).
 6. **PWM1 channel-to-pin mapping** (PWM4 = PWM1 channel 0 is inferred).
 7. **`CRU_STCLK_CON0/1`** meaning; **PVTM** registers.
 8. **Reserved bits** the stock firmware sets in CLKGATE0 and SOFTRST3.
-9. **ADC reference power-down reset value** (1 in the register detail, 0 in the summary).
+9. **ADC reference power-down bit:** its reset value (1 in the register detail, 0 in the summary), and its meaning. The
+   boot loader and the stock firmware both run the ADC with the bit at 1, which the TRM calls powered down [AP30, code].
 
 ## Sources
 

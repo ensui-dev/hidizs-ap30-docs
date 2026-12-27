@@ -489,7 +489,7 @@ running.
 2. ~~Cross-core exclusives~~ answered: no global monitor (device test 2026-11-25). Still open: bit-band atomicity on a
    0x400x_xxxx register from both cores.
 3. ~~MPU~~ answered: neither core has one (device test 2026-11-25).
-4. **Interrupt routing:** does every line reach both NVICs; is `ICTR` the same on both cores? (Lines 6, 11, 12, 19
+4. **Interrupt routing:** does every line reach both NVICs? (`ICTR` reads 7 on both cores.) (Lines 6, 11, 12, 19
    and 20 reach core B: device test, 2026-12-22.)
 5. **DMA reach:** can DMAC2 access SYSRAM and PMU-SRAM? (~~DMAC1 and HIGHRAM0~~ answered: it reaches all four RAMs,
    device test 2026-12-22.)

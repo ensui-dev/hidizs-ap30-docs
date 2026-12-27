@@ -101,7 +101,7 @@ One line per chip; the full board description (pin assignment, power tree, test 
 | **Realtek ALC5686** (QFN-48) | USB audio chip for USB DAC mode, enumerates as `0bda:4a35` "AP30" | runs its own firmware; the RKNanoD hands the USB port and audio over to it with GPIOs [AP30] | [../hardware/usb.md](../hardware/usb.md) |
 | **JieLi** Bluetooth SoC (QFN-32, JL logo, marking `…-56C4`, probably AC6956C4 [?]) | Bluetooth 5.3 transmitter, SBC | own 24 MHz crystal, coax to an FPC antenna on the back cover; UART link to the RKNanoD [AP30] | [../hardware/bluetooth.md](../hardware/bluetooth.md) |
 | **AnalogTek AT85163S** (MSOP-8) | real-time clock | PCF8563-compatible at I2C address 0xA2, 32.768 kHz crystal [AP30 + ?] | [../hardware/rtc.md](../hardware/rtc.md) |
-| Storage chip, 8-pad LGA, marked "TM3F4GUAI" | internal flash (FW1 / FW2 / settings / user volume) | SD-NAND-style package, ≈ 4 Gbit [?]; vendor not identified; an empty BGA footprint next to it looks like an alternative eMMC site [?] | [../hardware/storage.md](../hardware/storage.md) |
+| Storage chip, 8-pad LGA, marked "TM3F4GUAI" | internal flash (FW1 / FW2 / settings / user volume) | SD NAND, 4 Gbit, by its marking a Titan Micro TM3F04GUAI [AP30 + WEB]; an empty BGA footprint next to it looks like an alternative eMMC site [?] | [../hardware/storage.md](../hardware/storage.md) |
 | ALPS rotary encoder | volume wheel | quadrature on two GPIOs, 12 detents per turn; pressing the wheel is the Power key (device-tested) | [../hardware/input.md](../hardware/input.md) |
 | 2.0" IPS panel, 22-pin FPC "FDT0201B015-V02" | display | no controller marking visible; init sequence known [AP30] | [../hardware/display.md](../hardware/display.md) |
 | 1200 mAh Li-po ("923033") | battery | soldered to pads BAT+ / BAT- / NTC, protection PCB on the cell [AP30] | [../hardware/power.md](../hardware/power.md) |
@@ -205,7 +205,8 @@ What the firmware actually does [AP30]:
 
 Reports: one reviewer needed several tries and an on-device format before the update took; a community project
 reports updates that only worked after formatting internal storage right before copying [WEB]. The cause is not
-known; a file-read failure on the volume is the most likely explanation [?].
+known; a file-read failure on the volume is the most likely explanation [?]. The RECHO project names a fragmented update file as
+one cause [WEB; not checked here].
 
 Full description: [../firmware/update_process.md](../firmware/update_process.md); safe procedures, downgrade and
 custom images: [../guides/installing_firmware.md](../guides/installing_firmware.md); recovery if an update or a
@@ -229,8 +230,6 @@ custom image goes wrong: [../guides/recovery.md](../guides/recovery.md).
 
 * Which internal version numbers ("1.2.9", "1.3.5") correspond to which firmware files; the update files carry
   header versions 0.0.0 / 5.0.0 / 8.0.0 instead [?].
-* The exact storage chip and its vendor; earlier notes called the internal flash a Samsung eMMC, while the chip on the
-  opened unit is an 8-pad LGA package with a non-Samsung marking [?].
 * The RT6863's exact role and pins (no public datasheet), and how the balanced output is built [?].
 * What the "S/PDIF DoP" line in the spec sheet refers to [?].
 * The LCD controller part number [?].

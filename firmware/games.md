@@ -168,7 +168,8 @@ V1.8.3 keeps game progress when you leave a game or power off, and **holding B d
 | `HIFIYF18.IMG` (2026-10-19, V1.7.8) | 29 in the menu + 4 hidden | [AP30] |
 
 The 11 games of the factory release are exactly V1.7.8's tasks 14-24 (overlays 81-91) [WEB list vs AP30 task table].
-Whether the four hidden games already exist in 5.0.0 has not been checked [?]. Games are absent from every Echo Mini
+The four hidden games are very likely not in 5.0.0: its
+game overlays end at 91, and theirs lie above that in V1.7.8 [AP30, inference]. Games are absent from every Echo Mini
 release: they are Hidizs' addition [EM]. Release history: [../overview/firmware_releases.md](../overview/firmware_releases.md).
 
 ## Known game bugs
@@ -190,7 +191,7 @@ in an emulator and on a device) [WEB]. See [../related/community_projects.md](..
 
 ## Open questions
 
-- Do the four hidden games exist in the 5.0.0 image (and the games in 0.0.0 at all)? [?]
+- Which game the 0.0.0 image holds, compared with later ones? [?]
 - The level ranges of Retro Block Puzzle, Block Puzzle+, Space Battle, Mole Hunt, Chinese Chess and the two maze-chase
   games [?].
 - Background music during a game: the code says it keeps playing; to confirm on a device.

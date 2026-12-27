@@ -201,6 +201,9 @@ Details: [../firmware/boot_loader.md](../firmware/boot_loader.md#choosing-fw1-or
 
 ## If even this fails
 
+This entry needs an intact boot loader **and** a storage chip that answers: the loader sets the chip up before it looks
+at the button, without a time limit [AP30, code].
+
 In order [AP30 advice; untested steps marked]:
 1. Repeat the button entry and keep D-pad Right held longer after the reset (the check takes ~500 samples).
 2. Try another USB port or computer; avoid hubs.
@@ -212,6 +215,10 @@ In order [AP30 advice; untested steps marked]:
    the AP30 there is no such key; the equivalent is board-level work on an unknown pad (a `CLK` test pad exists, role
    unconfirmed). Mask-ROM mode then needs a loader download; Rockchip's SDK contains an RKNanoD loader v4.04, which is
    not the AP30's loader and has never been run on one [EVK, ?].
+
+The boot ROM can also start from a microSD card when the internal boot area fails, which might become a rescue path
+without board-level work. Nobody has tested it on an AP30, and no card image for it exists
+([details](../hardware/soc_rknanod.md#boot-rom-and-boot-sources)) [AP30, code].
 
 > **Warning:** step 4 is board-level work on a part without a schematic. A slip can damage the SoC or the flash for
 > good. It is only for a player that is already dead, never to "check" something.
@@ -226,7 +233,8 @@ The pads are described in [../hardware/board_ap30.md § Test pads](../hardware/b
 
 * Does the software entry (marker `0x18AF`) reach high-speed loader mode?
 * Battery-only behaviour in loader mode (unplugged: the code predicts a powered, stuck player until the long press).
-* The full-speed burst: which boot stage produces it, and why it was missing once after a long press.
+* Where the full-speed burst comes from: by their code, neither the boot ROM nor the loader. Why it was missing once after
+  a long press is unknown too.
 * rkdeveloptool `wl` on this loader (not tested).
 * Which component produces the 8 s reset.
 

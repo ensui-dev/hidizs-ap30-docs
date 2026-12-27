@@ -96,7 +96,6 @@ The ones an owner is most likely to notice, with links to the full entries:
 | Out-of-range sleep-timer value survives loading | The settings loader's range check for the sleep timer (> 5) writes back the same unchecked value (overlay 1, 0x0308241a); the timer then indexes a 6-entry table with it. | Only with a corrupted settings block; random sleep-timer period. | Factory reset | Hidizs | [AP30] |
 | VDD-core adjust is a stub | The core-voltage adjust routine returns the last level without switching anything (the SDK switched 1.2 / 1.0 V on a GPIO); the charge-state / current functions are stubs too. | None known; the voltage is fixed. | – | Hidizs | [AP30, ?] |
 | Dead word in the charge-full check | A new data word is cleared on every check and never read. | Harmless. | – | Hidizs | [AP30, ?] |
-| Unused backlight mode table | An SDK backlight-mode table is still in the image, unreferenced. | Harmless. | – | Hidizs | [AP30, ?] |
 
 ## Drivers: I2C, SPI, I2S, DAC, storage controller
 
@@ -105,7 +104,7 @@ The ones an owner is most likely to notice, with links to the full entries:
 | I2C close sets the wrong GPIO bank | On close, the pins of I2C0 port C and I2C1 port B get their direction set on GPIO bank 2 instead of their own bank (copy-paste from the SDK, kept by Hidizs for those two ports). | Stray direction changes on GPIO2 pins when those buses are closed. | – | SDK | [AP30] |
 | I2C2 port A muxes only SCL | The pin setup for I2C2 port A muxes the clock pin but not the data pin. | Unused port on the AP30 [?]. | – | Hidizs | [AP30, ?] |
 | I2C NAK message reads past the buffer | NAK diagnostics print the 5th byte of the buffer even for shorter writes (output is disabled in this release). | Harmless read. | – | Hidizs | [AP30, ?] |
-| 96 kHz MCLK divider looks inconsistent | 96 kHz gets divider 4 while 64 / 88.2 / 128 / 176.4 / 192 kHz get 2. | Possibly wrong clocking at 96 kHz [?]. | – | Hidizs | [AP30, ?] |
+| 96 kHz MCLK divider looks inconsistent | 96 kHz gets divider 4 while 64 / 88.2 / 128 / 176.4 / 192 kHz get 2. | Harmless: 96 kHz measured exact. | – | Hidizs | [AP30]; rate measured with a test image |
 | I2S1 pins muxed twice | The new I2S pin helper sets port A's pins twice. | Harmless. | – | Hidizs | [AP30, ?] |
 | **176.4 kHz plays 0.68 % fast** | The clock table entry for 176.4 kHz produces 177 606 Hz instead of 176 400 Hz. Its own target value disagrees with the divider settings, so the entry looks miscalculated [?]. 44.1, 48, 88.2, 96 and 192 kHz are exact. | 176.4 kHz files (hi-res at 4 × 44.1 kHz) play about 12 cents sharp and 0.68 % short. | Convert to 88.2 or 192 kHz | SDK | [AP30, measured with a test image using the stock table entry, one unit, 2026-11-30]; stock playback inferred (same entry) |
 | I2S1 clock table entry for 64 kHz does not fit | The divider for 64 kHz does not match the master clock it gets. The Echo Mini community measured 11.025 / 22.05 / 64 / 128 kHz broken and 176.4 kHz 0.28 % off with the same tables [EM]; on the AP30 176.4 kHz measured +0.68 % (row above). | Wrong pitch or failure for those rates [?]. | Convert files to 44.1 / 48 kHz families | SDK | [AP30, ?] |
@@ -446,7 +445,6 @@ Arm's micro-library, statically linked into section 0 and every core-B module.
 | Sky Shooter: dead win path, unskippable banner | The "YOU WIN!" state is never set (stage clear after level 30 instead); during the "STAGE nn" banner every key including Back is ignored (~0.5 s); asymmetric spawn clamp. | Minor. | – | Hidizs | [AP30] |
 | Jigsaw: score overwritten | Solving sets the score instead of adding to it; some states unreachable. | Score does not accumulate. | – | Hidizs | [AP30] |
 | Block Shooter: no win state, lives unused when invaded | The win state is never set; a second explosion is never triggered; invaders reaching the ship end the game regardless of lives (possibly intended). | Minor. | – | Hidizs | [AP30] |
-| Mole Hunt: burst drawn at hole 0 | When an unhit bomb times out, its burst is drawn at hole 0. | Cosmetic. | – | Hidizs | [AP30, ?] |
 | Chinese Chess: move list can overflow | The move limit is only checked in the chariot / cannon loop. | Unlikely with normal material. | – | Hidizs | [AP30, ?] |
 | Backlight timer left on in two games | Chinese Chess and the hidden Bomber game enable the backlight-off timer where the others hold it; Chinese Chess leaves text mode changed on exit. | Screen may switch off during play. | Press a key now and then | Hidizs | [AP30, ?] |
 | Number Slide string buffer one short | Up to 4 digits + terminator in a 4-element buffer. | Latent (tiles only go to 24). | – | Hidizs | [AP30] |

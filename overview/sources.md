@@ -105,7 +105,7 @@ Full descriptions, findings and where we agree or disagree: [../related/communit
 | echo-mini-opus (berettavexee) | Echo Mini | see repository | [github.com/berettavexee/echo-mini-opus](https://github.com/berettavexee/echo-mini-opus) |
 | ReChord (brnomt) | Echo Mini | GPL-3.0 (repository licence) | [github.com/brnomt/ReChord](https://github.com/brnomt/ReChord) |
 | EchoPod (BasilSkyWalk) | Echo Mini | GPL-3.0 | [github.com/BasilSkyWalk/echopod](https://github.com/BasilSkyWalk/echopod) |
-| RECHO | Echo Mini | closed source, no licence | [recho.atzkey.workers.dev](https://recho.atzkey.workers.dev/) |
+| RECHO | Echo Mini, AP30 | no source or licence found | [recho.atzkey.workers.dev](https://recho.atzkey.workers.dev/) |
 | snowsky-echo-mini-recovery (TheMVS) | Echo Mini | see repository | [github.com/TheMVS/snowsky-echo-mini-recovery](https://github.com/TheMVS/snowsky-echo-mini-recovery) |
 | Echo-Mini-Customizer (BlackVllad) | Echo Mini | see repository | [github.com/BlackVllad/Echo-Mini-Customizer](https://github.com/BlackVllad/Echo-Mini-Customizer) |
 | flame-ocean-website (losses) | Echo Mini | see repository | [github.com/losses/flame-ocean-website](https://github.com/losses/flame-ocean-website) |

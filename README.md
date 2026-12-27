@@ -24,9 +24,10 @@ and maintainers; details, what each found and how it relates to this collection:
 
 | Project | What it is | For whom | Licence |
 |---|---|---|---|
-| [**Aerogel**](https://github.com/mime-r/aerogel) | replacement firmware with a full music player (library, playlists, album art, many formats), built from ReChord's source. **Experimental**: take a [backup](guides/backup.md) and know the [recovery](guides/recovery.md) first | owners who want a different player firmware | GPL-3.0 |
-| [**MUNIX**](https://munix.ensui.dev) | free nanokernel and firmware written from scratch; test images, no music player yet | developers | GPL-2.0 |
+| [**Aerogel**](https://github.com/mime-r/aerogel) | replacement firmware with a full music player (library, playlists, album art, many formats), built from ReChord's source. Take a [backup](guides/backup.md) and know the [recovery](guides/recovery.md) first | owners who want a different player firmware | GPL-3.0 |
+| [**MUNIX**](https://munix.ensui.dev) | free nanokernel and firmware written from scratch; its music player is in development, no release yet | developers | GPL-2.0 |
 | [**ap30emu**](https://ap30emu.ensui.dev) | emulator of the whole player: runs official firmware (your own copy), Aerogel and MUNIX test images | developers, anyone trying firmware without a device | MIT |
+| [**More**](related/community_projects.md) | plumOS-AP30, RECHO, amuletOS and AP30 Library | owners who like to try things | see each project |
 | [**hidizs-ap30-game-emu**](https://github.com/nkahoang/hidizs-ap30-game-emu) | Game Boy / Game & Watch emulator in a stock game slot | owners, developers | MIT |
 
 Projects for the Snowsky Echo Mini, which uses the same chip and firmware code base, are listed on the same page.

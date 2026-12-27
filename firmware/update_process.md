@@ -52,7 +52,7 @@ custom image installed and booted, and a downgrade back to the official image).
 [AP30]
 
 * Runs once per boot, early, in overlay 1 (main initialisation), after the internal user volume is mounted. If the
-  volume cannot be mounted it is formatted first.
+  volume cannot be mounted it is formatted first, which also erases an update file on it, without a message.
 * **Order of the scan**: `ECHOMINI.IMG` first. If it exists, the file number is set to 0xF5 and the scan stops.
   Otherwise the firmware tries `HIFIYF00.IMG` to `HIFIYF89.IMG` in order and keeps the **last one it finds**. The
   file number goes to configuration block +0x2df (the previous one is kept at +0x2de).

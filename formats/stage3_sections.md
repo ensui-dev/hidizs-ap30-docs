@@ -191,7 +191,8 @@ so addresses in this collection apply to V1.7.8 only [AP30; WEB nkahoang/hidizs-
 
 ## Open questions
 
-* Records 2 and 3 are empty; whether the loader handles a count below 3 is not verified.
+* ~~Can the count be below 3?~~ The boot loader ignores the count and always processes the first three records; empty
+  ones are fine, so an image needs at least three [AP30, code].
 * The 16 KiB of zeros after section 0 code (purpose unknown).
 * How section 35's data is accessed.
 * The meaning of most fields of the configuration block.

@@ -28,7 +28,7 @@ sector-numbering schemes in use, and what may and may not be written.
 | Size | 983,040 sectors × 512 B = 480 MiB | [AP30, loader flash info] |
 | Loader report | "Samsung eMMC", block 512 KiB, page 8 KiB | [AP30]; vendor field probably a default [?] |
 | Part on the board | an 8-pad LGA package marked as a Titan Micro TM3F-series SD-NAND (4 Gbit), next to an empty BGA eMMC footprint | [AP30 board inspection; WEB datasheet match only, ?] |
-| Protocol | the firmware auto-detects SD vs MMC; SD protocol, 4-bit, up to 50 MHz is most likely | [AP30; ?] |
+| Protocol | SD 2.0, standard capacity (byte addressed); the firmware detects it and would also accept an MMC part. The chip accepts 4-bit and High Speed (50 MHz) | [AP30, device test with a custom image, one unit] |
 
 Hardware details: [../hardware/storage.md](../hardware/storage.md). Erased space reads as 0xFF [AP30].
 
@@ -52,10 +52,10 @@ neither command.
 
 | Physical | Loader LBA | Size | Content | Partition |
 |---|---|---|---|---|
-| 0x000000 | — | 32 KiB | unknown, unreadable over USB [?] | hidden |
+| 0x000000 | — | 32 KiB | no data (each sector all 0x00 or all 0xFF); not reachable over USB | hidden |
 | 0x000040 | — | ~3 MiB | "boot area": IDB copies 0-4 at physical 0x40 + 0x400·i, each ~60 sectors (loader 4.16), rest erased; FAT16 leftover | hidden |
 | 0x001800 | — | 512 KiB | "reserved area" the firmware can access raw (read as 0xFF) | hidden |
-| 0x001C00 | — | 512 KiB | unknown (read as 0xFF) [?] | hidden |
+| 0x001C00 | — | 512 KiB | erased (0xFF) | hidden |
 | 0x002000 | 0x00000 | 28 MiB | FW1: RKnanoFW image + header copy (0xE000 sectors written) | part 0 |
 | 0x010000 | 0x0E000 | 2 MiB | rest of the FW1 slot: leftover data (an older header) | part 0 |
 | 0x011000 | 0x0F000 | 28 MiB | FW2: same image (the stock updater writes both) | part 0 |
@@ -82,8 +82,8 @@ partition code; the two agree exactly].
   physical 0x1800-0x1BFF (the "reserved area"). The only write seen in use clears a `FWUP` tag in sectors 1-2 of IDB
   copy 0 [AP30].
 * **IDB sector 1 values the firmware uses:** +0x02 = system-zone size in MiB (60); the firmware converts it to sectors
-  (× 2048 = 0x1E000) and takes half of it (0xF000) as the FW2 slot offset; +0x0A = `NANO` tag (checked); +0x20 = another
-  value, role unknown [AP30].
+  (× 2048 = 0x1E000) and takes half of it (0xF000) as the FW2 slot offset; +0x0A = `NANO` tag (checked); +0x20 = a
+  count of loader upgrades [AP30 + EVK].
 
 ## Firmware slots FW1 and FW2
 

@@ -206,8 +206,8 @@ survives it [TRM + ?, not measured].
 
 ## Reset markers that survive a reset
 
-`PMU_SYS_REG3` (0x5002004C) keeps its value across soft and watchdog resets but is cleared by the ~8 s hardware
-reset [AP30]. The boot loader and firmware use its low half as a boot-mode marker: 0x18DF = booted from FW1,
+`PMU_SYS_REG3` (0x5002004C) keeps its value across soft resets but is cleared by the ~8 s hardware reset [AP30]; a
+watchdog reset should keep it too [?, not measured]. The boot loader and firmware use its low half as a boot-mode marker: 0x18DF = booted from FW1,
 0x18CF = booted from FW2 (sticky fallback), 0x18AF = enter loader USB mode, 0x18EF = one extra loader-mode boot,
 0x18BF = MaskROM [AP30]. Details: [../firmware/boot_loader.md](../firmware/boot_loader.md).
 

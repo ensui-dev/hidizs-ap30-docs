@@ -81,7 +81,7 @@ From the TRM feature list and the datasheet; the right-hand column says whether 
 | Item | Value | Source |
 |---|---|---|
 | Architecture | ARMv7-M, Thumb/Thumb-2, SDIV/UDIV, single-cycle 32-bit multiply, unaligned access support | [TRM ch7.1.1, 7.2.2] |
-| Revision | the TRM refers to Arm's *Cortex-M3 r2p0 TRM* (DDI0337G); the CPUID register has not been read on a device | [TRM ch6.4, ch7.3]; [?] |
+| Revision | the TRM refers to Arm's *Cortex-M3 r2p0 TRM* (DDI0337G); CPUID reads 0x412FC230 = r2p0 on both cores | [TRM ch6.4, ch7.3]; [AP30, device test with a custom image, one unit] |
 | FPU, cache | none (the Cortex-M3 has neither) | [TRM ch7]; [WEB] Arm |
 | Buses | I-Code, D-Code and System AHB-Lite per core | [TRM ch7.1.1] |
 | NVIC | per core; 41 external lines in the interrupt table; **5 priority bits** (32 levels, bits 7:3 of each priority byte) | [TRM ch2.3, ch7.1.1]; [AP30] every stock priority value is a multiple of 8 |
@@ -445,14 +445,25 @@ uses SysTick, PendSV and its software timers: [architecture.md](../firmware/arch
 
 ## Boot ROM and boot sources
 
-* The 16 KiB MaskROM at 0x00000000 can boot from an SD card, eMMC, SPI NAND/NOR, or fall back to USB download
-  [TRM ch2.2].
+The boot ROM was read on one unit with a read-only custom test image and studied as code [AP30, 2026-12-27].
+
+* The 16 KiB boot ROM (MaskROM) at 0x00000000 tries its sources **always in the same order**: SPI NOR, SPI NAND, the
+  internal flash, the microSD card, and last USB download mode. No button, pin or register changes the order [AP30; TRM
+  ch2.2 lists the sources]. The AP30 has no SPI flash, so the internal flash comes first in practice.
+* **microSD boot** exists in the ROM, with the same layout as on the internal flash (first copy at card sector 0x40). It
+  is reached only when the internal boot area fails, so it could at most be a rescue path. Not tested on a device.
+* **How it accepts a boot area copy:** the first word must be Rockchip's magic value (compared in its scrambled form), and
+  each stage must end with the tag `RK26`. It ignores the header's checksums, the backup stage B,
+  sectors 1-3 and the flash-info sector. If a copy's magic or stages are wrong, it tries the next; a read error on a
+  header ends the internal-flash attempt, and it goes on to the microSD card.
+* It leaves the CPU on the 24 MHz crystal and starts USB only when every source has failed.
 * On the AP30 it reads Rockchip's IDB (boot loader) from the hidden area of the internal flash; the IDB is stored as
   five identical RC4-scrambled copies 1024 sectors apart [AP30]. The word at ROM 0x8C is the ROM's USB-boot entry
   point; the stock firmware jumps through it to reach MaskROM USB mode [AP30].
-* Before the loader overwrites 0x03050000 it saves the three words the ROM left there to 0x03088000; the first one is
-  compared with 0x30 (= 48, the loader's PLL MHz value) [AP30]; [EM] says the ROM path stores the CPU frequency there.
-  The meaning of the other two words is unknown.
+* The ROM leaves three words at 0x03050000. The loader copies them to 0x03088000 and prints them, before the firmware's
+  section 0 is loaded over them. The first one is
+  the CPU clock in MHz, the second the boot source (2 = internal flash, 5 = microSD, 10 = USB), the third the sector of
+  the boot area copy in use [AP30].
 
 The boot loader, its markers, its button check and the FW1/FW2 choice: [boot_loader.md](../firmware/boot_loader.md).
 The flash layout: [idb_and_flash_layout.md](../formats/idb_and_flash_layout.md). Recovery:
@@ -475,9 +486,9 @@ The flash layout: [idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 
 | Reset | `PMU_SYS_REG0-3` | PMU-SRAM | SYSRAM / HIGHRAM | Source |
 |---|---|---|---|---|
-| Power cut, ~8 s long press | cleared | lost [?] | lost [?] | [AP30, measured: a loader marker is gone after the long press] |
+| Power cut, ~8 s long press | cleared | lost at a power-off [AP30, device test with a custom image]; long press [?] | lost [?] | [AP30, measured: a loader marker is gone after the long press] |
 | `SYSRESETREQ` | kept | kept [EM: a log ring survives a reset on the Echo Mini] | not cleared by hardware [?]; the loader then overwrites its own areas and the loaded sections | [AP30, measured: loader markers survive a soft reset] |
-| Watchdog reset | unknown | unknown | unknown | — |
+| Watchdog reset | unknown | kept | unknown | [AP30, device test with a custom image, one unit] |
 | Global soft reset | unknown (the TRM only promises GRF and GPIOs are kept) | unknown | unknown | [TRM ch3.4] |
 
 * `PMU_SYS_REG3` (0x5002004C) carries the boot loader's protocol: the low half is a boot marker written as
@@ -486,7 +497,8 @@ The flash layout: [idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
   [boot_loader.md](../firmware/boot_loader.md) has the details.
 * `PMU_SYS_REG0-2` are presumably kept the same way [?].
 * Just before it resets, the stock reboot path writes the 16-byte text `NanoCRebootFlag` at 0x0309FFF0 (top of
-  PMU-SRAM); who reads it is unknown [AP30].
+  PMU-SRAM). Only a power-key check in the firmware itself reads it, and no caller of that check was found; the boot
+  loader does not read it [AP30].
 * The stock reboot path ungates every clock, releases every soft reset and returns every pin mux and pull to its
   default before requesting `SYSRESETREQ`, which suggests the request does not reset those blocks itself [AP30;
   inference ?].
@@ -498,7 +510,7 @@ The flash layout: [idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 
 * **Measured:** a small test image read the system control registers on both cores. Both report `CPUID` 0x412FC230
   (Cortex-M3 revision r2p0), and `MPU_TYPE.DREGION` (0xE000ED90, bits 15:8) is 0 on both: no regions, so no MPU.
-  Core A's `ICTR` reads 7 (interrupt lines implemented in groups of 32, up to 256); core A ran at 48 MHz when the
+  `ICTR` reads 7 on both (interrupt lines implemented in groups of 32, up to 256); core A ran at 48 MHz when the
   boot loader handed over [AP30, device].
 * **Documents** never mentioned one either: the CPU feature lists (TRM ch1.1, ch7.1.1) name Thumb, banked SP, divide,
   NVIC, bit-band and debug [TRM; DS]. Arm makes the Cortex-M3 MPU an implementation option, so only the measurement
@@ -651,13 +663,13 @@ Collected here so nobody trips over them twice [TRM unless named]:
 | ADC reference power-down reset value | bit 0 resets to 1 (ch4 detail) | GRF summary reset value 0x18 (bit 0 = 0) | unknown [?] |
 | Core clock limits | 200 / 400 MHz (SDK guide) | 250 / 500 MHz (EVK guide) | neither measured; stock caps 200 / 450 MHz [AP30] |
 | PMU-SRAM size | "256KB" (block diagram label, EVK guide figure) | 64 KiB (everywhere else) | 64 KiB |
-| USB OTG DMA | "AHB slave only, no internal DMA" (ch14.1.1) | "internal DMA logic" (ch14.2.1) | untested; the stock driver copies by CPU [AP30] |
+| USB OTG DMA | "AHB slave only, no internal DMA" (ch14.1.1) | "internal DMA logic" (ch14.2.1) | untested; the stock driver uses DMAC1 for packets of 512 bytes and more, the CPU for smaller ones [AP30] |
 
 ## Open questions
 
 1. ~~**MPU present on either core?**~~ No, on either core (device test, 2026-11-25; [The MPU question](#the-mpu-question)).
-2. ~~**Core revision and line count**~~ `CPUID` reads r2p0 on both cores and core A's `ICTR` reads 7 (device test,
-   2026-11-25). Still open: the 5-bit priority claim is backed only by the firmware's priority values.
+2. ~~**Core revision and line count**~~ `CPUID` reads r2p0 on both cores and `ICTR` reads 7 on both (device test,
+   2026-11-25). A priority register reads back 0xF8, which confirms 5 priority bits.
 3. **Interrupt routing:** does every one of the 41 lines reach both NVICs (could core A take DMAC2's IRQ 40, could core
    B take DMAC1's IRQ 6)? Not documented.
 4. **Reset semantics:** what a watchdog reset, the global soft reset and `SYSRESETREQ` each reset, and whether

@@ -407,7 +407,7 @@ More on the Echo Mini: [../related/snowsky_echo_mini.md](../related/snowsky_echo
 - The WAV module's input-buffer size [?].
 - ~~Global exclusive monitor~~ answered: there is none; LDREX/STREX are not atomic across cores [AP30, device test
   2026-11-25; [../hardware/dual_core.md](../hardware/dual_core.md#shared-memory-and-ordering)].
-- Do all peripheral interrupt lines reach core B's NVIC? The TRM's "20 external interrupts" per NVIC contradicts its
+- Do all peripheral interrupt lines reach core B's NVIC? Lines 6, 11, 12, 19 and 20 do (device test, 2026-12-22). The TRM's "20 external interrupts" per NVIC contradicts its
   own 41-line table and core B's use of IRQ 40 [TRM vs AP30].
 - Does a decoder error path in the OGG or WMA module really fault core B through the semihosting breakpoint
   (device test) [?].
