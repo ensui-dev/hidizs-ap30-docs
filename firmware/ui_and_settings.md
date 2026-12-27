@@ -58,17 +58,17 @@ flowchart TD
 ## Main menu and the top-level screens
 
 The main menu (task 0, overlay 21) is a 2 × 3 icon grid [AP30]. Reviewers list the six icons as Music, Games,
-E-book, Files, Bluetooth, Settings [WEB, reviews]. What each icon starts [AP30; the reading of the arguments as
-1-based start nodes of the Settings tree is an inference, [?]]:
+E-book, Files, Bluetooth, Settings [WEB, reviews]. What each icon starts [AP30, code]. The
+argument counts the top-level entries of the Settings tree from 1:
 
 | Grid item | Starts | Argument | Screen |
 |---|---|---|---|
 | 0 | task 1 (overlay 22) | – | Library menu |
-| 1 | task 10 (overlay 32) | 7 | Settings tree at its 7th top-level node = **Game** menu [?] |
+| 1 | task 10 (overlay 32) | 7 | Settings tree at its 7th top-level node = **Game** menu |
 | 2 | task 9 (overlay 31) | 3 | file browser filtered to TXT = **E-book** |
 | 3 | task 9 (overlay 31) | 5 | file browser = **Files** |
-| 4 | task 10 (overlay 32) | 3 | Settings tree at node 3 = **Bluetooth** [?] |
-| 5 | task 10 (overlay 32) | 4 | Settings tree at node 4 = **System** settings [?] |
+| 4 | task 10 (overlay 32) | 3 | Settings tree at node 3 = **Bluetooth** |
+| 5 | task 10 (overlay 32) | 4 | Settings tree at node 4 = **System** settings |
 
 The main menu task also runs the firmware update when the boot scan found an update file (message 0x192, see
 [update_process.md](update_process.md)), and it starts the library rebuild task when the library is marked dirty.
@@ -195,7 +195,7 @@ editor, a backlight popup and the Yes/No dialogs [AP30].
 | **About** | Shows the software version line, the header date of the installed image (month-day, read from the firmware header: a custom image with another header date shows that date) [AP30, device-verified], and internal / microSD storage total and free. The version text itself is hard-coded (V1.7.8: "Ver: 1.7.8", V1.8.3: "Ver 1.8.3") although the code reads the real version (see [known_bugs.md](known_bugs.md)). No licence or open-source line ([third_party_components.md](third_party_components.md)). |
 | **Date/Time** | Clock editor; writes the RTC (PCF8563-compatible chip on I2C0, see [hardware/rtc.md](../hardware/rtc.md)). |
 | **Custom EQ** | Band-gain editor feeding the EQ engine of overlay 36 ([audio_playback.md](audio_playback.md)). |
-| **Factory Reset** | Asks "Restore Defaults?". Loads defaults from a descriptor block inside the firmware image (stage3 descriptor +0x154: language, volume, backlight, timeouts and more), clears both favourites lists, sets the RTC to **2026-08-19 09:00:00** (the factory firmware's build date), marks the library dirty and starts a rebuild. The weekday written to the RTC is garbage (uninitialised counter, see [known_bugs.md](known_bugs.md)). |
+| **Factory Reset** | Asks "Restore Defaults?". Loads defaults from a descriptor block inside the firmware image (the [default-configuration block](../formats/stage3_sections.md#the-default-configuration-block): language, volume, backlight, timeouts and more), clears both favourites lists, sets the RTC to **2026-08-19 09:00:00** (the factory firmware's build date), marks the library dirty and starts a rebuild. The weekday written to the RTC is garbage (uninitialised counter, see [known_bugs.md](known_bugs.md)). |
 | **Format / Format SD** | Asks "Format Storage?", formats the internal user volume or the microSD card (MBR + one partition at sector 0x40), marks the library dirty. |
 
 ## The configuration block
@@ -207,14 +207,15 @@ The settings live in RAM at **0x03022894**, 0x2f5 bytes [AP30]. Known fields:
 | +0x08 / +0x0a / +0x0c | u16 ×3 | installed firmware version major / minor / revision = the update image's header version (5.0.0 factory, 8.0.0 after V1.7.8); returned by the USB vendor "info" command | [AP30, device-verified] |
 | +0x10 | u8 | language slot (order below; 0x0c = Thai, 0x13 = Hebrew) | [AP30] |
 | +0x12 | u8 | volume 0..100, default 30, clamped at load | [AP30] |
-| +0x16 | u8 | a 0/1 setting; indexes a table {80, 100} that gates the screen-off key filter; meaning unknown | [AP30, ?] |
+| +0x16 | u8 | screen-off mode: 0 = half dark, 1 = dark. The Screen-Off Button setting works only in mode 1. The default is 1 and no menu changes it | [AP30, code] |
 | +0x17 | u8 | brightness index (backlight duty table) | [AP30] |
 | +0x18 | u8 | screen-off (backlight) timeout index | [AP30] |
 | +0x1a | u8 | sleep timer index (off / 10 / 15 / 30 / 60 / 120 min) | [AP30] |
 | +0x1b | u8 | auto-off (idle power-off) index (off / 1 / 5 / 10 min) | [AP30] |
 | +0x1c | u8 | Screen-Off Button mode 0-3 | [AP30] |
+| +0x1d / +0x1e | u8 | start-volume limit: on / off, and its value (default 30). When on, it replaces the saved volume at boot. No menu turns it on | [AP30, code] |
 | +0x2a | u8 | last library disk, restored at boot: 2 = internal, 4 = microSD; an update sets it to 2 | [AP30] |
-| +0x2c | u8 | flag: media shortcuts with the key lock off; also blocks fast forward / rewind in the start-volume-limit editor | [AP30, ?] |
+| +0x2c | u8 | unused option: with 1, D-pad Left / Right mean previous / next while music plays, also with the screen on. The firmware only writes 0 and no menu offers it | [AP30, code] |
 | +0x2e | u16 | library: total entries (non-zero = library usable) | [AP30] |
 | +0x30 / +0x32 / +0x34 / +0x36 | u16 | library counts: All Music, Artist, Album, Genre | [AP30] |
 | +0x38 | u16 | favourites count | [AP30] |
@@ -222,18 +223,32 @@ The settings live in RAM at **0x03022894**, 0x2f5 bytes [AP30]. Known fields:
 | +0x42 | u8 | **library dirty**: 1 = rebuild the media library | [AP30] |
 | +0x4a … +0x5a | | browse position (list type, record, file number) for "Now playing" | [AP30] |
 | +0x89 / +0x8b | | resume information: list type, file name | [AP30] |
-| +0x19a | | A-B repeat count ("Repeats") | [AP30] |
+| +0x5e / +0x60 | u16 / u32 | resume: file number, position in the track | [AP30, code] |
+| +0x65 | u8 | repeat: 0 Folder Once, 1 Folder Repeat, 2 Repeat One, 3 All Once, 4 Repeat All | [AP30, code] |
+| +0x67 | u8 | play order: 0 Order, 1 Shuffle | [AP30, code] |
+| +0x6c | u8 | EQ: 0 Normal, 1 Bass, 2 Metal, 3 Pop, 4 Jazz, 5 Unique, 6 Custom | [AP30, code] |
+| +0x6f … +0x78 | u16 ×5 | custom EQ, one value per band, 0-7, default 3 | [AP30, code] |
+| +0x19a | u8 | A-B repeat count ("Repeats"), 0-10 | [AP30, code] |
+| +0x19b | u8 | A-B repeat interval, 0-7 | [AP30, code] |
+| +0x19c | u8 | scan mode: 0 Accelerating, 1 Constant | [AP30, code] |
 | +0x1b2 | u8 | picture viewer slideshow on/off | [AP30] |
 | +0x1cc … +0x2d9 | | Bluetooth: last device address, paired list, names, flags (see [bluetooth.md](bluetooth.md)) | [AP30] |
 | +0x2de | u8 | update file number of the previous update | [AP30] |
 | +0x2df | u8 | update file number set by the boot scan: *nn* of `HIFIYFnn.IMG`, or 0xF5 for `ECHOMINI.IMG` | [AP30] |
-| +0x2e7 | u8 | DAC option byte written to CS43198 register 0x080000 (gain) | [AP30] |
+| +0x2e6 | u8 | DAC filter, 0-4, default 0 | [AP30, code] |
+| +0x2e7 | u8 | gain, default 1 = high; written to CS43198 register 0x080000 | [AP30, code] |
 | +0x2e8 | u8 | USB class selector (0 = mass storage, 1 = the SoC's own USB audio); only ever 0 on the AP30 | [AP30] |
 | +0x2e9 | u32 | **clean-shutdown marker**: 0x55aa after a clean power-off, cleared at every boot | [AP30] |
 | +0x2f1 | u32 | checksum: CRC-8, polynomial 0x1d, initial value 0x0f, over the first 0x2f1 bytes (0x1788 bits) | [AP30] |
 
-The EQ preset, play order, repeat mode, scan mode and filter values are also in the block (the Settings code
-writes them), but their offsets are not mapped yet [?].
+The structure starts with the word "SAVE" and has "INFO" at +0x2ed [AP30, code]. Its layout is **not** that of the
+image's [default-configuration block](../formats/stage3_sections.md#the-default-configuration-block); the firmware copies the
+defaults over field by field.
+
+**After an update or a downgrade** [AP30, code]: when the saved version or date differs from the running firmware, some
+settings go back to defaults: language (Simplified Chinese, then the language picker opens), Screen-Off Button mode, A-B
+repeat, sleep timer, auto-off, DAC filter, gain (high) and scan mode. Volume, brightness, EQ, repeat, play order and
+Bluetooth stay. 5.0.0 does the same; 0.0.0 has a slightly different routine that is not compared yet [?].
 
 ### Where and when it is stored
 
@@ -247,9 +262,9 @@ writes them), but their offsets are not mapped yet [?].
 | 0x0008_4000 | user volume | FAT32, USB LUN 0 |
 
 * Block 0 of part 1 (loader LBA 0x1E000, physical 0x20000) holds the settings, written through a 0x800-byte buffer
-  that also carries "SAVE" and "INFO" magic words [AP30]. A device dump shows a "SAVE" header with the firmware date
-  and version at the start of that area and a settings record a few sectors in, whose defaults equal the image's
-  0x224-byte descriptor block [AP30, device dump]. Full layout:
+  that also carries "SAVE" and "INFO" magic words [AP30]. The whole structure is
+  written in one go, padded with 0xFF [AP30, code]. A device dump also shows a second block 4 sectors in, much like the
+  image's 0x224-byte default block. This code neither reads nor writes it; where it comes from is open [?]. Full layout:
   [formats/idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 * **Load at boot** (overlay 1, 0x03082090): read the block, check the CRC-8 and the magics. On failure every field
   is set to 0xFF and message 400 is raised, which makes the boot code probe the user disk and format it if the probe
@@ -285,7 +300,8 @@ writes them), but their offsets are not mapped yet [?].
 | 6 | French | 13 | Polish | 20 | Arabic |
 
 This is the column order of Rockchip's 21-language menu sheets [?: SDK tool sheets seen in public SDK copies].
-The language list appears twice in the tree (under System and as a top-level node); the Settings code picks the
+The language list appears twice in the tree. The copy under System is the one users reach. The top-level copy is the
+picker that opens by itself after a firmware change or a factory reset [AP30, code]. The Settings code picks the
 language through a table of available languages [AP30]. The 5.0.0 image used Simplified characters in the
 Traditional Chinese "Games" label; V1.7.8 fixed it [AP30].
 
@@ -335,13 +351,7 @@ Only the UI-level bugs are listed here; full descriptions with triggers and work
 
 ## Open questions
 
-* Offsets of the EQ, play order, repeat, scan and filter fields in the configuration block.
-* Meaning of +0x16 (the {80, 100} gate), and +0x2c.
-* Why the language list appears twice (first-boot language picker? [?]).
-* Mapping of the 5 brightness levels to the 6-entry duty table.
 * Who writes the `FWUP` tag.
-* Whether the "SAVE" header at the start of part 1 and the 0x800-byte settings record are one structure or two
-  (the code view and the dump view do not line up exactly yet).
 
 ## Sources
 

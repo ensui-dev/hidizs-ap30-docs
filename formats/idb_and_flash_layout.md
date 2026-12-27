@@ -80,7 +80,7 @@ partition code; the two agree exactly].
 * **FAT16 leftover** at physical 0x1F0 (a boot sector "MSDOS5.0" / "NO NAME" whose hidden-sector field is 496 = its own
   position, plus two empty FATs): most likely left by a factory format [AP30; origin ?].
 * **Firmware access:** the stock firmware has raw functions for physical 0x40 + n (limit 0x1800, the "boot area") and for
-  physical 0x1800-0x1BFF (the "reserved area"). The only write seen in use clears a `FWUP` tag in sectors 1-2 of IDB
+  physical 0x1800-0x1BFF (the "reserved area"; these are never called, in any of the four public images). The only write seen in use clears a `FWUP` tag in sectors 1-2 of IDB
   copy 0 [AP30].
 * **IDB sector 1 values the firmware uses:** +0x02 = system-zone size in MiB (60); the firmware converts it to sectors
   (× 2048 = 0x1E000) and takes half of it (0xF000) as the FW2 slot offset; +0x0A = `NANO` tag (checked); +0x20 = a
@@ -118,7 +118,7 @@ sectors (512 KiB):
 
 | Loader LBA | Content | Written by |
 |---|---|---|
-| 0x1E000 | settings: "SAVE" / "INFO" magics, firmware date/version, the settings structure (same layout as the default block in the code stage), CRC-8 | boot, settings changes, power-off |
+| 0x1E000 | settings: "SAVE" / "INFO" magics, firmware date/version, the settings structure ([layout](../firmware/ui_and_settings.md#the-configuration-block)), CRC-8 | boot, settings changes, power-off |
 | 0x1E400 | e-book bookmarks (0x188-byte records) | e-book reader |
 | 0x1E800 | favourites for the internal disk: 500 × {u32 directory cluster, u32 entry index}, count, magic 0x55AA55AA | favourites, library rebuild |
 | 0x1EC00 | favourites for the microSD card (same format) | same |
@@ -142,7 +142,8 @@ Wrong data here costs settings, favourites or the library, nothing worse; the fi
 * This is what File Transfer mode exposes as LUN 0 ("HIFI MP3 / USB MP3"), and where update files are copied [AP30].
 * The firmware formats it if mounting fails at boot [AP30].
 * **Stale layout:** a second MBR + FAT32 at loader LBA 0x71000 (511,936 sectors) with older files was found in a dump.
-  It fits an older layout with a smaller part 1 (166 MiB) [AP30 measured; interpretation ?]. If a future firmware
+  It fits a smaller part 1 of 166 MiB [AP30 measured; interpretation ?]. All four public images use 200 MiB, so it is
+  older than they are [AP30, code]. If a future firmware
   changes the part-1 size, the user volume moves and is reformatted [?].
 
 ## Write rules

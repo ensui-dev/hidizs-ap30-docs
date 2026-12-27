@@ -85,7 +85,7 @@ browse and control the player, HiBy Link style (1) [IR].
 | **Output power limited** (61 mW SE / 137 mW BAL @ 32 Ω) | **16** | SU, MS, CL, PI, CI, IB, SL, CI2, AB, CH, SS, TT, IC, DD, JQ, DE | vendor figure, quoted by most reviews [WEB]; set by the RT6863 amplifier stage [AP30 + ?] |
 | **No parametric EQ** (6 presets + 5-band graphic) | **7** | MS, CL, CI, CH, MN, RQ, TT | the EQ is software on the system core: presets feed a filter bank and up to 10 biquad filters [AP30]. In V1.7.8 the EQ is **skipped** for 192 kHz, DSD and ≥ 24-bit material [AP30] ([../firmware/known_bugs.md](../firmware/known_bugs.md)) |
 | **No gapless playback** | **5** | CL, JR, AB, CH, MN | confirmed: every track change tears down the audio chain, reloads the decoder on core B, waits a fixed 80 ms and fades the last ~250 ms of the previous track; estimate 130-300 ms of silence [AP30]. **Partly fixed in V1.8.3:** gapless for FLAC → FLAC with the same rate, bit depth and channels (device-confirmed); every other transition unchanged [AP30]. [../firmware/audio_playback.md](../firmware/audio_playback.md#gapless-playback-v183) |
-| No volume limiter | 1 | CH | the firmware has AVLS (volume limiter) code; whether it is reachable from the menus is not established [AP30 + ?] |
+| No volume limiter | 1 | CH | confirmed for V1.7.8: code for a start-volume limit (AVLS) exists, but no menu leads to it [AP30, code] |
 | PCM limited to 24-bit / 192 kHz | 1 | DD | matches the spec; DSD is converted to 44.1 kHz PCM, no native DSD or DoP output [AP30] |
 | Slow track change (up to 3 s after next / previous) | 1 | CH | consistent with the full tear-down per track (decoder reload from flash, file re-parse, tag read) [AP30 + ?] |
 
@@ -98,7 +98,7 @@ Wishes: **more output power (3)** [CL, PI, SS]; gapless playback (1) [JR]; param
 | **microSD / library limited to 256 GB** | **13** | SU, EB, MS, CL, JR, PI, CI, AB, CH, SS, MN, TT, DE | cards above 256 GB are **not refused**; the limit is the library: at most **7,168 song records** and 28,672 files + folders per scan [AP30]. 7,168 CD-quality FLAC tracks ≈ 250 GB, probably the origin of "256 GB" [?]. A 512 GB card is reported to work [RQ] |
 | Embedded cover art slow or fails to load | 5 | EB, JR, SL, RQ, IC | a cover shows only if it is a **baseline JPEG** (not progressive) of at most **600 × 600 pixels and 256 KiB** [AP30]; how to fix blank ones: [album art that shows](../firmware/audio_playback.md#album-art-that-shows). Reviewers saw large (> 300 × 300) covers or some ID3 versions fail, and re-saving as ID3v2.3 helped [EB, JR] |
 | Slow initial library scan | 5 | EB, SL, CH, JQ, QA | reports range from "under 40 s" [MS] to 3 min [CH] and 7-10 min [EB] for a full 256 GB card. The rebuild runs after an unclean shutdown, a format or a USB write [AP30] |
-| Songs listed / shown by file name, not the title tag | 4 | CI, CI2, CH, MN | the tag reader extracts the title [AP30]; which string the song lists and Now Playing use is not yet documented [?] |
+| Songs listed / shown by file name, not the title tag | 4 | CI, CI2, CH, MN | confirmed: the library scan replaces the title with the file name, in every public build; only CUE tracks keep a title [AP30, code] |
 | Tiny internal storage (~210 MB) | 3 | CL, JR, BE | the user volume is 216 MiB of a ≈ 480 MiB flash; the rest holds two firmware copies, settings and library data [AP30] |
 | Library rescans or asks for an update unprompted | 2 | SL, CH | rebuild triggers include any unclean stop; a crash and restart (see firmware bugs) would set the flag [AP30 + ?] |
 | An artist's albums play alphabetically, not by year | 1 | EB | the library sorts with pinyin-style keys [AP30] |
@@ -257,8 +257,6 @@ Single observations worth checking once (no counts):
 
 ## Open questions
 
-* Which string the library lists show (file name or title tag), and whether that changed between builds [?].
-* Whether the AVLS volume-limiter code can be reached from the UI [?].
 * The exact cause of crashes on early builds (24/96 FLAC on `HIFIYF26`) and whether V1.7.8 still has them [?].
 * The Realtek chip's supported USB DAC rates [?].
 * Why some updates and microSD cards only work after an on-device format [?].

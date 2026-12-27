@@ -22,7 +22,6 @@ copy wins" routine exists in the image, but nothing calls it in V1.7.8. The imag
 - [6. Consequences](#6-consequences)
 - [7. Related paths](#7-related-paths)
 - [Bugs in this area](#bugs-in-this-area)
-- [Open questions](#open-questions)
 - [Sources](#sources)
 
 ## Summary
@@ -35,8 +34,10 @@ flowchart TD
     Q -->|"else HIFIYF00 … HIFIYF89.IMG"| F2["file number nn (last one found wins), message 0x192"]
     F1 --> MM
     F2 --> MM
-    MM["main menu (overlay 21) sees message 0x192"] --> P1["pass 1: draw the #quot;updating#quot; screen,<br/>mark the library dirty, re-queue 0x192"]
-    P1 --> P2["pass 2: load overlay 8 → updater"]
+    MM["main menu (overlay 21) sees message 0x192"] --> P1["draw the #quot;updating#quot; screen"]
+    P1 --> PQ{"last library disk = internal?"}
+    PQ -->|"no: switch to it,<br/>mark the library dirty, second pass"| P1
+    PQ -->|yes| P2["load overlay 8 → updater"]
     P2 --> U1["updater (overlay 8): open the file, check magic #quot;RKnanoFW#quot;<br/>+ header == header copy (no CRC, no version)"]
     U1 --> U2["FW2 slot: invalidate first 8 KiB → write the rest → write the first 8 KiB (header) last<br/>every block read back and compared"]
     U2 --> U3["copy FW2 → FW1 the same way<br/>(FW1 header invalidated first, written last)"]
@@ -57,6 +58,8 @@ custom image installed and booted, and a downgrade back to the official image).
   Otherwise the firmware tries `HIFIYF00.IMG` to `HIFIYF89.IMG` in order and keeps the **last one it finds**. The
   file number goes to configuration block +0x2df (the previous one is kept at +0x2de).
 * **No version or date check**: any of these names starts an update, newer or older.
+* **Never from the microSD card**: the scan runs while only the internal disk is mounted, and the main menu switches back
+  to the internal disk before it starts the updater [AP30, code].
 * `ECHOMINI.IMG` is a name from the **Snowsky Echo Mini** updater: the AP30 firmware is built from the same code base
   ([related/snowsky_echo_mini.md](../related/snowsky_echo_mini.md)) [AP30 + EM].
 * Official file names so far: `HIFIYF26.IMG` (0.0.0, 2026-07-23), `HIFIYF05.IMG` (5.0.0, the "11-Game" firmware and
@@ -74,8 +77,8 @@ custom image installed and booted, and a downgrade back to the official image).
 
 1. Boot logo, then (instead of the main menu) a full-screen "updating" image: one image for Chinese, another for the
    other languages. The string table also has "Upgrading firmware…" and "Restoring firmware…" texts.
-2. The write of two 28 MiB slots, each block read back; no progress percentage is computed by the updater [?: progress
-   display not traced].
+2. The write of two 28 MiB slots, each block read back; no progress is drawn: the picture
+   stands still until the player restarts, which does not mean it hangs [AP30, code].
 3. The file disappears from the user volume.
 4. The player reboots (by the watchdog), shows the boot logo, and because the library was marked dirty it rebuilds
    the media library ("Updating Library…") before the main menu.
@@ -130,7 +133,7 @@ either ([boot_loader.md](boot_loader.md)) [AP30].
 
 ## 5. The unused date check and sync
 
-Two routines in V1.7.8 are **never called** (no direct branch, no stored pointer, their trigger message is never
+Two routines in V1.7.8 (the date check also in 0.0.0, 5.0.0 and V1.8.3) are **never called** (no direct branch, no stored pointer, their trigger message is never
 sent) [AP30]:
 
 * **Date check** (overlay 1): would validate both slots, search FW2 from the end of FW1 in 1 MiB steps (stopping at
@@ -181,12 +184,6 @@ other builds of the code base (for example Echo Mini firmware) [?].
 * Debug traces left in the library rebuild that follows an update (output disabled) [AP30].
 
 Details: [known_bugs.md](known_bugs.md#boot-system-and-update).
-
-## Open questions
-
-* Whether an update file on the microSD card is ever considered.
-* Whether a progress display is drawn during the write.
-* Whether the date check is called in other builds (0.0.0, 5.0.0, Echo Mini releases).
 
 ## Sources
 

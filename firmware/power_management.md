@@ -234,7 +234,25 @@ The firmware's clock manager (section 0; requirement table at 0x0307DF10) works 
 | file-system work (remount, delete, background scan) | 450 / 200 / 200 / 75 / 450 / 450 |
 | USB VBUS service | 400 / 200 / 200 / 75 / 400 / 400 |
 | USB audio (unused class) | 48 flat |
-| decoding profiles (18 entries) | core B 300-480, chosen per format and sample rate ([audio_playback.md](audio_playback.md)) |
+| decoding profiles | per format, see below ([audio_playback.md](audio_playback.md)) |
+
+Clock profiles while decoding, in the same order and in MHz. The real clock is the sum of all active modules, then capped
+[AP30, image bytes and code]:
+
+| Used for | PLL / sys / bus / APB / core B / core-B bus |
+|---|---|
+| MP3 | 300 / 150 / 150 / 75 / 300 / 300 |
+| WMA, AAC | 200 / 150 / 150 / 75 / 300 / 300 |
+| WAV | 450 / 148 / 148 / 48 / 450 / 450 |
+| Ogg Vorbis, most bit rates up to 380 kbit/s | 300 / 80 / 80 / 80 / 400 / 400 |
+| Ogg Vorbis, stereo 380-500 kbit/s and very low bit rates | 480 / 200 / 200 / 80 / 480 / 480 |
+| FLAC | 400 / 100 / 100 / 100 / 400 / 400 |
+| APE, ALAC, DSDIFF | 480 / 200 / 200 / 80 / 480 / 480 |
+| DSF | 480 / 150 / 150 / 80 / 480 / 480 |
+| added by the EQ: small blocks up to 48 kHz / medium / the rest | 36 / 72 / 140 on every target |
+
+The table is the same in 5.0.0, V1.7.8 and V1.8.3; 0.0.0 differs in a few rows. Two more profiles, for APE and FLAC, are
+left over and never chosen.
 
 **Change protocol** (order matters) [AP30]: mask the deferred audio service, tell core B a change is coming (mailbox
 channel 0, command 2; wait up to ~50 ms for its answer), suspend DMA channels 0-4 (channel 5, the I2S feed, keeps
@@ -274,7 +292,6 @@ Full entries in [known_bugs.md](known_bugs.md#power-battery-and-clocks):
 * Charger part, its current, and whether GPIO1_0 is its enable.
 * Real APB clock in normal use (watchdog period).
 * Standby and off currents.
-* What the decoding profiles' exact table values are per format (partly decoded).
 
 ## Sources
 

@@ -37,6 +37,7 @@ version, installing a custom image, and what the date field in the header does a
 3. Copy the `.IMG` file to the **root of the internal disk**, not to the microSD card. Keep the file name as published.
 4. Eject the disk properly, unplug, restart the player.
 5. At boot the player finds the file, shows an "updating" screen, installs, deletes the file and restarts [AP30].
+   The picture does not move while it works. Do not switch the player off.
 6. Check Settings → About: the version and the header date (month-day) of the new image [AP30, device].
 
 Done on a device: the factory firmware was updated to V1.7.8 this way; afterwards both slots held the V1.7.8 header
@@ -97,7 +98,8 @@ Done on a device: a custom image dated 2026-11-17 was replaced by the official V
 simply by copying it; the normal boot screen and the original About date came back [AP30].
 
 The same warning box as for the official update applies. Note that firmware versions differ in their string-table
-layout and settings; a downgrade to 5.0.0 or 0.0.0 may reset some settings [?]. V1.7.8 and V1.8.3 use the same settings
+layout and settings; every change of version, up or down, resets some settings, among them the
+language, gain and DAC filter ([list](../firmware/ui_and_settings.md#the-configuration-block)) [AP30, code]. V1.7.8 and V1.8.3 use the same settings
 layout [AP30].
 
 ## Installing a custom image
@@ -153,7 +155,8 @@ carry the same date, and the CRC must be recomputed [AP30].
 ## If an update does not take
 
 * The file stays on the disk and nothing happens: check the name (exact, upper case is how official files are named;
-  whether the scan is case-sensitive is not tested [?]) and that it is in the root of the **internal** disk.
+  upper or lower case should not matter [AP30, code; not tested on a device], but a name like
+  `HIFIYF18 (1).IMG` does not match) and that it is in the root of the **internal** disk.
 * The "updating" screen flashes briefly and the file disappears, but the firmware is unchanged: the header check or a
   file read failed. A community project reported that its updates only took after formatting the internal storage right
   before copying ([WEB] <https://github.com/nkahoang/hidizs-ap30-game-emu/blob/main/docs/FINDINGS.md>); on the device tested
@@ -163,8 +166,6 @@ carry the same date, and the CRC must be recomputed [AP30].
 
 ## Open questions
 
-* Is the file-name scan case-sensitive?
-* Does a downgrade to 5.0.0 or 0.0.0 reset settings?
 * Behaviour on a real power cut in the middle of an update (expected: one slot left invalid; whether
   the player then runs properly depends on FW1, see above).
 

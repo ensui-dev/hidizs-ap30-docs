@@ -178,8 +178,8 @@ Module messages forwarded to the player when it is in a matching state [AP30; th
 
 | Module message | Forwarded as |
 |---|---|
-| `CP`, `CC` | play / pause |
-| `CA`, `CB` | next / previous track |
+| `CP`, `CC` | on the Bluetooth screen pause (acts only while playing) / play (only while paused); on other screens both toggle |
+| `CA`, `CB` | previous / next track |
 | `CD`, `CU`, `CM` | ignored (remote volume down / up / mute? [?]) |
 
 ## Bugs in this area
@@ -205,7 +205,8 @@ Both are frequent user requests; see [community/user_feedback.md](../community/u
 ## Open questions
 
 * JieLi part number (marking `…-56C4`, probably AC6956C4 [?]) and capabilities.
-* Meaning of the `CY0` byte, of `CC00`, `CKKK`, `CD` / `CU` / `CM`, and the `CL06` / `CH06` difference.
+* What the module does with `CC00` and the `CY0` byte, how it treats `CL06` and `CH06` differently, and when it sends
+  `CD` / `CU` / `CM`. The player's side is known.
 * PIN / passkey pairing support.
 * Where the JieLi audio input is tapped (DAC output, amplifier), and whether the wired outputs are muted.
 * An unreferenced 8-byte frame `55 01 02 01 00 02 AA 00` in the image: leftover of another module protocol [?].

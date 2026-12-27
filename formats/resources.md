@@ -56,7 +56,8 @@ All [AP30].
   the flash in 1 KiB chunks and swaps the bytes on the way to the display [AP30]. Images have no alpha; glyphs are drawn
   through a separate 1-bit path [AP30].
 * **Names** keep the original BMP file names, e.g. `POWERON0_(0,0).BMP` (the boot screen) or `MAINMENU_MUSIC_(x,y).BMP`.
-  The `(x,y)` part is the screen position, the same as the table entry [AP30].
+  The `(x,y)` part is the screen position, the same as the table entry. The firmware never reads the names:
+  to move an image, change x and y in the table [AP30, code].
 * Image 0 is the boot screen (`POWERON0`), 296 × 240 = the full screen [AP30]. Screen size and display path:
   [../hardware/display.md](../hardware/display.md).
 * **The 16-byte trailer hash** looks like an MD5 but matches no tested byte range, and the firmware contains no MD5 code
@@ -101,7 +102,9 @@ All [AP30].
 The record count is also stored in the code stage's configuration block (+0x4C), next to the language count (+0x50)
 ([stage3_sections.md](stage3_sections.md#the-default-configuration-block)) [AP30]. A tool should detect the record size
 from the block offsets and the record ids rather than hard-code it; the boundary between child slots and text is found
-from where the `0xFFFF` padding ends [AP30 method; exact intended split [?]].
+from where the `0xFFFF` padding ends [AP30 method]. The
+code that reads the text uses a fixed offset: **+0x4A** in V1.7.8 (8 header words, 29 child slots) and **+0x3A** in 5.0.0
+and 0.0.0 (21 slots) [AP30, code].
 
 **Content** [AP30]:
 * The 8-word headers and child lists are **identical in all 21 languages**; only the text differs.
@@ -142,8 +145,8 @@ Two fonts, both **indexed directly by Unicode code point U+0000-U+FFFF**, one fi
 
 * Glyph address = `code_point × cell_size` from the blob start [AP30].
 * The metrics byte is `0x80 + width in pixels`; `0x80` alone is a space [AP30; EVK GUI manual].
-* Both blobs end with the same **0x1C06-byte table** of unknown purpose (u16 pairs, starting `3c7e e372 3cd9 e316 …`)
-  [AP30].
+* Both blobs end with the same **0x1C06-byte table** of unknown purpose (u16 pairs, starting `3c7e e372 3cd9 e316 …`).
+  V1.7.8 never reads it [AP30, code].
 * The firmware uses a 16-bit glyph index, so characters beyond the Basic Multilingual Plane cannot be shown [AP30].
 * **Origin:** both are Rockchip SDK font files (same sizes, same trailing table) with some glyphs redrawn [AP30, byte
   comparison with a public SDK copy]:
@@ -160,7 +163,9 @@ Two fonts, both **indexed directly by Unicode code point U+0000-U+FFFF**, one fi
 pinyin table** [AP30, byte comparison].
 
 * `GBK.bin` is 14 code pages × 128 KiB, addressed as "table base + code page × 128 KiB" by the SDK's conversion code
-  [EVK]. The layout inside a page is not decoded [?].
+  [EVK]. Each page is a table of 65,536 **big-endian** u16 values. The index is the character code (a single byte, or
+  `lead << 8 | trail`), the value its Unicode code point, 0 = none. Page order: 874, 932, 936, 949, 950, 1250-1258. All
+  match Python's codecs, except for a few unassigned or user-defined codes in 932, 936 and 950 [AP30, file comparison].
 * The appended pinyin table (it ends in pinyin initials, `.P.W.P.Y.M…`) is what the firmware reads to sort Chinese titles
   in the media library [AP30].
 
@@ -186,9 +191,7 @@ code stage changed; the string table is identical too [AP30].
 
 * What the 16-byte image trailer hash is computed over (if anything).
 * The 0x1C06-byte table at the end of both fonts.
-* The page layout of `GBK.bin` and the exact format of the code-page sections.
-* Whether the `(x,y)` in image names is ever used by the firmware, or only the table entry.
-* The intended split between child slots and text in string records (the size is detected, not documented).
+* The exact format of the code-page sections in the code stage.
 
 ## Sources
 

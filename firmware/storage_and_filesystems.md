@@ -90,7 +90,7 @@ Physical sectors of 512 bytes. "Loader LBA" = physical − 0x2000, the numbering
 |---|---|---|---|
 | 0x000000-0x00003F | (hidden) | 32 KiB | no data: each sector all 0x00 or all 0xFF [AP30, device test with a custom image, one unit] |
 | 0x000040-0x0017FF | (hidden) | ~3 MiB | boot area: IDB copies 0-4 (boot loader), identity sector; the firmware reads/writes IDB copy 0 sectors 1-2 (FWUP tag) |
-| 0x001800-0x001BFF | (hidden) | 512 KiB | a small reserved area with its own read/write routines |
+| 0x001800-0x001BFF | (hidden) | 512 KiB | a small reserved area; its read and write routines are never called, in any of the four public images [AP30, code]. Perhaps meant for factory data [?] |
 | 0x001C00-0x001FFF | (hidden) | 512 KiB | erased (0xFF) [AP30, same test] |
 | 0x002000-0x010FFF | 0x00000-0x0EFFF | 30 MiB | part 0, FW1 slot |
 | 0x011000-0x01FFFF | 0x0F000-0x1DFFF | 30 MiB | part 0, FW2 slot (offset = half of part 0) |
@@ -99,8 +99,9 @@ Physical sectors of 512 bytes. "Loader LBA" = physical − 0x2000, the numbering
 
 [AP30, measured on a device with a 983,040-sector (480 MiB) chip.] The size of part 0 ("system zone", 60 MiB here)
 and the FW2 offset come from IDB sector 1; the size of part 1 is a **constant 200 MiB** set during boot in V1.7.8;
-part 2 is the rest [AP30]. A stale MBR + FAT32 found inside part 1 fits an older layout with a 166 MiB part 1 [?]: if a
-future firmware changes that constant, the user volume moves and would be reformatted.
+part 2 is the rest [AP30]. The constant is 200 MiB in 0.0.0,
+5.0.0, V1.7.8 and V1.8.3 [AP30, code]. A stale MBR + FAT32 found inside part 1 fits a 166 MiB part 1, so it must come
+from something older than the public images [?]. If a future firmware changes that constant, the user volume moves and would be reformatted.
 
 Byte-level layout of the slots and the IDB: [../formats/idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 
@@ -180,6 +181,8 @@ blocks [AP30]. There is **one library at a time**: it describes the disk that wa
 - **Card detect**: GPIO0_11, active low, **polled** (no interrupt; the host's own detect pin is not muxed) [AP30].
 - A latch compares the pin with its last state and raises a "changed" flag that the media layer reads; the USB
   mass-storage code uses it to report a medium change on LUN 1 [AP30].
+  The pin is read once per pass of the main loop, without a debounce. After an insertion the firmware waits about 3 s,
+  then tries to mount the card up to 5 times, 100 ms apart. A removal acts at once [AP30, code].
 - **At boot**: if the microSD was the last-used disk and a card is present, it becomes the current disk; if no card is
   present, the internal disk is used and the library is marked dirty [AP30]. "Last-used" is the disk of the last
   library build, which is saved with the settings.
@@ -227,8 +230,17 @@ the "256 GB library" figure in the marketing [?].
 | DFF, DSF | none |
 | CUE | sheets expand to tracks (TITLE, PERFORMER; a track without its own tags takes another track's) |
 
-The tag result has fields for year, title, artist, album and genre (UTF-16) [AP30]. Which field the song lists sort by
-and display (title tag or file name) is not traced yet [?].
+The tag result has fields for year, title, artist, album and genre (UTF-16) [AP30].
+
+**Song lists show the file name, not the title tag** [AP30, code]. They sort by and show the record's title field, but
+the library scan always overwrites that field with the long file name. The heading on the now-playing screen uses the
+file name too. Tracks from a CUE sheet are the exception: they keep the title from the sheet. Artist, album and genre do
+come from the tags. The scan does this in 0.0.0, 5.0.0, V1.7.8 and V1.8.3 alike. So name your files the way you want
+them listed.
+
+**When settings are written** [AP30, code]: when a setting is applied, after a library rebuild, when a file is deleted,
+and at power-off or reboot. A track change only updates the resume position in RAM. So playing music does not wear the
+flash, but a hard power cut loses the last position.
 
 ## Building the library
 
@@ -344,12 +356,7 @@ and no next-file prefetch [AP30].
 
 ## Open questions
 
-- What the small reserved area at physical 0x1800 is for (it reads as erased) [?].
-- Was part 1 ever 166 MiB (the stale MBR inside part 1)? Compare the part-1 constant in the 0.0.0 and 5.0.0 images.
-- Which record field the song lists display and sort (title tag or file name) [?].
-- Does the player write to flash at each track change (resume info)? [?]
 - Read latency of typical microSD cards.
-- Debounce of the card-detect pin and how often it is polled [?].
 
 ## Sources
 

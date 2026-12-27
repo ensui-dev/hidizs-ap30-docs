@@ -28,7 +28,7 @@ upper half and the reset request bit set resets the system; the AP30 firmware re
 device (`0bda:4a35`) [AP30]. [../hardware/usb.md](../hardware/usb.md)
 
 **AVLS** — "Automatic Volume Limiter System", a volume cap feature. Code for it exists in the AP30 firmware and not in
-the Echo Mini's [AP30]; whether users can reach it is not established [?].
+the Echo Mini's [AP30]; no menu leads to it in V1.7.8 [AP30, code].
 
 ## B
 

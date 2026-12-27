@@ -113,7 +113,7 @@ Frame = `C`, a letter, then fields [AP30]:
 | Frame | Meaning (as the firmware reacts) |
 |---|---|
 | `CV1` | module ready (checked only during power-up) |
-| `CKKK` | keep-alive / acknowledgement [?]; clears the "waiting" flag |
+| `CKKK` | acknowledgement: clears the "waiting" flag, so the 5 s repeat is not sent; any other `C` frame does the same [AP30, code] |
 | `CS` nn addr[6] name | one scan result; nn = 6 + name length (decimal, ≤ 37 accepted), name UTF-8, ≤ 31 bytes. The firmware keeps at most 6 results and drops repeats by comparing the byte sum of the address (a weak test) |
 | `CSEN` | scan finished |
 | `CSER`, `CLER`, `CHER` | error for scan / connect / reconnect |
@@ -127,7 +127,7 @@ Frame = `C`, a letter, then fields [AP30]:
 | `CH` | link up ("Connected") |
 | `CL` | link attempt over, back to idle |
 | `CP`, `CC` | remote play / pause from the headphones (AVRCP) [?] |
-| `CA`, `CB` | remote next / previous track [?] |
+| `CA`, `CB` | remote previous / next track [AP30, code] |
 | `CD`, `CU`, `CM` | ignored by the firmware (remote volume down / up / mute? [?]) |
 
 The protocol carries no codec, bitpool, sample-rate or role command in either direction [AP30; EM agrees].

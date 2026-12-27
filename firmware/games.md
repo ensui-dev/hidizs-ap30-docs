@@ -32,7 +32,7 @@ accepts (values outside fall back to level 0), where it was traced [AP30].
 
 | Menu record | Game | Task | Overlay | Levels | Notes |
 |---|---|---|---|---|---|
-| 273 | Retro Block Puzzle | 15 | 82 | none | falling-block puzzle; handles a microSD change itself (forces a library rebuild) |
+| 273 | Retro Block Puzzle | 15 | 82 | shown 0-9, from the score | falling-block puzzle; handles a microSD change itself (forces a library rebuild) |
 | 274 | Snake | 14 | 81 | speed level = score / 100 (max 9) | score capped at 99,999 |
 | 275 | Box Pusher | 16 | 83 | 50 | push boxes onto targets |
 | 276 | Brick Breaker | 17 | 84 | 20 | paddle and ball |
@@ -57,7 +57,7 @@ accepts (values outside fall back to level 0), where it was traced [AP30].
 | 295 | Bubble Pop | 38 | 105 | 30 | bubble shooter |
 | 296 | Chinese Checkers | 30 | 97 | 30 | its entry callbacks live in section 0 (0x03054f00-0x0305523c), not in the overlay |
 | 297 | Frog Crossing | 39 | 106 | 30 | 3 lives |
-| 298 | Block Puzzle+ | 40 | 107 | none | a second falling-block game with a piece bag |
+| 298 | Block Puzzle+ | 40 | 107 | speed 0-29, one per 8 rows | a second falling-block game with a piece bag |
 | 299 | Space Battle | 41 | 108 | 30 | shooter |
 | 300 | Chinese Chess | 43 | 109 | 30 rounds | xiangqi against the AI; shares overlay 109 with Mole Hunt |
 | 301 | Mole Hunt | 42 | 109 | 30 | whack-a-mole with bombs |
@@ -189,7 +189,7 @@ flowchart TD
 ```
 
 [AP30.] The main menu opens the settings task with argument 7 for its second item, which is the games icon by the
-reviews' description of the home screen [AP30 + WEB; mapping of icon to item inferred]. The settings tree format and
+reviews' description of the home screen [AP30, code; WEB]. The settings tree format and
 the string table are described in [ui_and_settings.md](ui_and_settings.md) and
 [../formats/resources.md](../formats/resources.md).
 
@@ -209,7 +209,8 @@ Every game overlay follows one plan [AP30]:
   levels) and sets up the board; action games show a "Level N" / "STAGE N" banner for 25 frames.
 - **Randomness**: a linear congruential generator, `x = x × 0x41c64e6d + 0x3039`, seeded from the system tick XOR
   `level × 0x9e3779b1` XOR a per-game constant, often ASCII: 0x534c4944 "SLID", 0x4d417443 "MAtC", 0x4c696e6b "Link",
-  0x20482048 "2048", 0xf1a99b ("flappy"). Tank Battle seeds from the level only, so its maps are the same every time.
+  0x20482048 "2048", 0xf1a99b ("flappy"). Tank Battle seeds from the level only, so its maps are the same every time; Bomber adds
+  the system tick, so its maps differ in every play.
 - **Drawing**: a handful of helpers copied into each overlay that needs them (horizontal and vertical lines, rectangle
   outlines, filled circles and ellipses, pixels, an integer square root), on top of the section 0 drawing and text
   routines.
@@ -258,7 +259,7 @@ V1.8.3 keeps game progress when you leave a game or power off, and **holding B d
 
 | Image | Games | Tag |
 |---|---|---|
-| `HIFIYF26.IMG` (2026-07-23, 0.0.0) | very likely one: the image has one game overlay (slot 81) among 83 section slots (V1.7.8: 113) and 277 string records (V1.7.8: 307). A reviewer who started on the first build wrote that the later update "added 10 games" to reach 11, which suggests one game before [WEB, ?] | [AP30], [WEB] |
+| `HIFIYF26.IMG` (2026-07-23, 0.0.0) | one, Retro Block Puzzle (21 of its 24 functions are the same in V1.7.8): the image has one game overlay (slot 81) among 83 section slots (V1.7.8: 113) and 277 string records (V1.7.8: 307). A reviewer who started on the first build wrote that the later update "added 10 games" to reach 11, which suggests one game before [WEB, ?] | [AP30], [WEB] |
 | `HIFIYF05.IMG` (2026-08-19, 5.0.0, "11-Game Firmware") | 11: Retro Block Puzzle, Snake, Box Pusher, Brick Breaker, Block Shooter, Tank Battle, Gomoku, Minesweeper, Maze, Sudoku, Make 24 (the list a reviewer gave after the update; "production units will have all 11 games built in") | [WEB], [AP30] (string records: 289) |
 | `HIFIYF18.IMG` (2026-10-19, V1.7.8) | 29 in the menu + 4 hidden | [AP30] |
 | `HIFIYF23.IMG` (2026-11-23, V1.8.3) | the same games; progress is now saved | [AP30] |
@@ -288,11 +289,9 @@ in an emulator and on a device) [WEB]. See [../related/community_projects.md](..
 
 ## Open questions
 
-- Which game the 0.0.0 image holds, compared with later ones? [?]
 - Whether the volume wheel still works during a game [?].
 
 - Background music during a game: the code says it keeps playing; to confirm on a device.
-- Which main-menu item index belongs to which icon (the games icon is inferred to be item 1) [?].
 
 ## Sources
 

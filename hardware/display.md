@@ -263,7 +263,7 @@ e-ink controller block, unused on the AP30 [AP30, ?].
 | Frequency | 15 kHz: PERIOD = PWM clock / 15 000 | [AP30] |
 | Duty | DUTY = percent × PERIOD / 100; CTRL = enabled, continuous mode, duty polarity "negative"; 0 % or 100 % disables the channel instead | [AP30] |
 | Level table | six entries **85 / 80 / 70 / 60 / 40 / 95 %**, indexed by a settings-block byte (+0x17) | [AP30] |
-| UI | brightness 1-5 in Settings; the mapping from UI level to table index is not checked | [WEB] + [?] |
+| UI | brightness 1-5 in Settings; level 1-5 = table index 0-4, default 4; the sixth entry cannot be chosen | [WEB]; [AP30, code] |
 | Polarity | **DUTY is the off time**, as on the Echo Mini: the stock on-times are 15 / 20 / 30 / 40 / 60 / 5 %, so the brightest stock level is only ~60 % on | [AP30, device test with a custom image, one unit]; [EM] |
 | Usable range | at the stock 15 kHz setting (nominal; the real PWM clock is not measured) the light works from about 10 % to 100 % on-time and stays dark at 5 % and below, so the stock table's 5 % entry would give a dark screen [provisional] | [AP30, device test, one unit] |
 | Off | PWM channel stopped, its clock gated when no other channel runs, GPIO2_4 back to GPIO output low | [AP30] |
@@ -299,7 +299,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 | 3 | Is TE routed to any SoC pin? (Frame rate: 59.95 Hz, measured) | scope the FPC's TE pin (TE is enabled, so pulses should appear) |
 | 4 | ~~Which clock `VOP_MCU_TIMING` counts~~ hclk at 48 and 200 MHz (device test); the exact strobe waveform | logic analyser on WRN |
 | 5 | ~~Byte and half-word order~~ answered by a device test pattern (see [Drawing](#drawing-window-pixel-modes-dma)) | — |
-| 6 | ~~Backlight polarity~~ DUTY = off time (device test); the real PWM clock, and the UI level → table index | scope GPIO2_4 |
+| 6 | ~~Backlight polarity~~ DUTY = off time (device test); the real PWM clock | scope GPIO2_4 |
 | 7 | ~~Window coverage~~ exact (device test), with 60 px rounded corners | — |
 | 8 | Role of GPIO2_14: toggling it with the panel running has no visible effect, so it is not the panel reset, enable or backlight [AP30, device test] | continuity to the panel FPC, DAC and amplifier |
 

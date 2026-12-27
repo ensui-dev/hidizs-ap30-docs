@@ -47,7 +47,7 @@ The layout matches `struct rknano_header_t` in Rockbox's `rkboottool` [WEB], con
 | 0x004 | u16 | major (BCD) | 8 | "8.0.0" |
 | 0x006 | u16 | minor (BCD) | 0 | |
 | 0x008 | u16 | revision (BCD) | 0 | |
-| 0x00A | u8[6] | unknown | `00 00 10 32 54 76` | constant in all AP30 images seen [?] |
+| 0x00A | u16 + u8[4] | loader version, device id | 0, `10 32 54 76` | constant in all AP30 images seen; V1.7.8 checks neither [AP30, code] |
 | 0x010 | char[32] | vendor | "Rockchip" | the RECHO Echo Mini community image uses "RECHO" here [AP30 comparison] |
 | 0x030 | char[32] | model | "RKnano SDK 1.0" | |
 | 0x050 | u32 + 4 × {u32 offset, u32 size} | stage group | entries 0-2: offset 0x200, size 0; entry 3: the code | **stage[3].offset is at 0x06C**, its size at 0x070 |
@@ -55,7 +55,7 @@ The layout matches `struct rknano_header_t` in Rockbox's `rkboottool` [WEB], con
 | 0x0C8 | u32 + 5 × {offset, size} | gbk group | 1 table | |
 | 0x0F4 | u32 + 10 × {offset, size} | strtbl group | 1 table | |
 | 0x148 | u32 + 10 × {offset, size} | imageres group | 1 blob | |
-| 0x19C | u32 + 10 × {offset, size} | unknown group | count 1, entry (0, 0) | |
+| 0x19C | u32 + 10 × {offset, size} | reserved | count 1, entry (0, 0) | the firmware never reads 0x19C-0x1F3; only third-party tools show it as a group [AP30, code] |
 | 0x1F0 | u32 | pad | 0 | |
 | 0x1F4 | u32 | **size** | `0x01B90000` | offset of the header copy = length of header + blobs + padding |
 | 0x1F8 | char[8] | **magic** | `RKnanoFW` | checked by the loader and the updater |
@@ -183,10 +183,8 @@ known [?].
 
 ## Open questions
 
-* The six bytes at +0x0A (`00 00 10 32 54 76`).
-* The "unknown" group at +0x19C (one empty entry).
 * The real alignment rule of the generator (4, 8 or 16 KiB all fit the official images).
-* Whether any tool ever checks the RKCRC32.
+* Whether any PC tool checks the RKCRC32. The player does not.
 
 ## Sources
 

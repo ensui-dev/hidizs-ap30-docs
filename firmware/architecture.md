@@ -23,7 +23,6 @@ unless another version is named [AP30].
 - [The configuration block](#the-configuration-block)
 - [RAM use](#ram-use)
 - [Debug output](#debug-output)
-- [Open questions](#open-questions)
 - [Sources](#sources)
 
 ## Lineage: SDK, Echo Mini, Hidizs
@@ -250,14 +249,14 @@ Parts of the firmware signal each other through a bitmap of numbered flags at 0x
 | Message | Meaning |
 |---|---|
 | 0x0a | USB: leave / disconnect handling |
-| 0x15 | sent together with 0x17 by the backlight auto-off [?] |
+| 0x15 | the screen has been switched off; cleared on wake [AP30, code] |
 | 0x16 | power key released (unlocked); also forces the backlight off |
 | 0x17 | backlight is off |
 | 0x18 | key-lock hint |
 | 0x1a, 0x1a6 | power-off request (saves settings with the clean-shutdown mark, then powers down) |
 | 0x1b | low battery (< 3450 mV for 21 samples) |
 | 0x1c | backlight hold: auto-off suspended |
-| 0x1d | set/cleared by the picture viewer and LCD code [?] |
+| 0x1d | "keep the LCD out of standby", set by the picture viewer; has no effect on the AP30 [AP30, code] |
 | 0x1e | battery level changed |
 | 0x21 | charger present |
 | 0x25 | headphone jack state changed (the player would pause; on the AP30 this never happens, see [audio_playback.md](audio_playback.md)) |
@@ -347,7 +346,7 @@ Core A sees 640 KiB (SYSRAM0 320 KiB + SYSRAM1 256 KiB + PMU-SRAM 64 KiB); core 
 | Overlay code windows | 0x03080e9c-0x0309f7cc | 123 KiB | largest user: library build |
 | ↳ main window code | 0x030815c4-0x03084bac | 13.5 KiB | largest occupant: overlay 86 (a game) |
 | ↳ playback engine code | 0x0308bf84-0x0308f724 | 13.9 KiB | overlay 33 |
-| Reboot flag | 0x0309fff0-0x0309ffff | 16 B | the text "NanoCRebootFlag", written just before a software reboot |
+| Reboot flag | 0x0309fff0-0x0309ffff | 16 B | the text "NanoCRebootFlag", written just before a software reboot. Only a power-key check that nothing calls reads it, in all four public images: dead code |
 | HIGHRAM0 | 0x01000000-0x01020000 | 128 KiB | core-B module code, only while playing |
 | HIGHRAM1 | 0x01020000-0x01060000 | 256 KiB | core-B module data, buffers, only while playing |
 
@@ -365,13 +364,6 @@ writes to a null sink [AP30]. The UART console code is still present but unrefer
 handler writes registers straight to UART1, and core B's print requests (mailbox channel 3) are forwarded to UART0,
 which V1.7.8 never initialises (its pins carry the DAC's I2C bus) [AP30]. Details:
 [core_b_codecs.md](core_b_codecs.md#channel-3-debug-text) and [../hardware/bluetooth.md](../hardware/bluetooth.md).
-
-## Open questions
-
-
-- Roles of messages 0x15, 0x1d and the "media mode" (0x1aa) that turns some keys into 0x1a7-0x1a9 [?].
-- Who reads the RAM reboot flag at 0x0309fff0: a power-key check in overlay 1 reads it, but no caller of that check
-  was found [?].
 
 ## Sources
 

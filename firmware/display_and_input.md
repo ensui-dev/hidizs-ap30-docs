@@ -108,7 +108,8 @@ The backlight timeout values are in [power_management.md](power_management.md#ba
 * PWM block 0 channel 0 on GPIO2_4, **15 kHz**. Duty = percent × period / 100; 0 % and 100 % switch the channel off
   instead.
 * **Duty table** (6 entries, index = configuration byte +0x17): **85 / 80 / 70 / 60 / 40 / 95 %**. The UI offers
-  brightness 1-5; how the five UI levels map to the six entries is not checked [?].
+  brightness 1-5; they are entries 0-4, and level 4 is the default. The sixth entry (5 % on) cannot be chosen in
+  the menu [AP30, code].
 * **Polarity:** the duty value is the *off* time, measured on the AP30 as on the Snowsky Echo Mini [AP30, device
   test with a custom image, one unit; EM]. So the stock on-times are 15 / 20 / 30 / 40 / 60 / 5 %, the brightest
   stock level is only ~60 % on, and the 5 % entry would leave the screen dark (details:
@@ -215,10 +216,12 @@ When the screen is off the key lock is on, and the firmware filters keys by the 
 
 * A rejected key shows the "locked" hint.
 * This filter applies only when a two-entry table {80, 100} indexed by configuration byte +0x16 yields 100;
-  otherwise every key while locked raises the wake / hint message. The meaning of +0x16 is open [AP30, ?].
-* **Media shortcuts**: when a "media active" message (0x1aa, not identified) is set and the lock is on, short releases
+  otherwise every key while locked raises the wake / hint message. +0x16 is the screen-off mode; its default is
+  1 (= 100) and no menu changes it, so in practice the filter always applies [AP30, code].
+* **Media shortcuts**: while the playback service runs (message 0x1aa is set) and the lock is on, short releases
   of Right / Left / right pill become next / previous / play-pause messages (0x1a7 / 0x1a8 / 0x1a9). With the lock
-  off the same mapping applies to Right / Left only if configuration flag +0x2c is set [AP30, ?].
+  off the same mapping applies to Right / Left only if configuration flag +0x2c is set, which the
+  firmware never does [AP30, code].
 * **Quirk**: in mode 0 the right pill (play/pause) is not accepted, so play/pause with the screen off works only in
   mode 3 [AP30, from code; not tested on a device].
 * **History**: early builds (reviewers' 1.2.9) disabled every control, wheel included, with the screen off. The
@@ -262,13 +265,12 @@ Full entries in [known_bugs.md](known_bugs.md#display-text-and-input):
 
 * Exact panel controller part (JD9853 is an inference), whether TE is routed anywhere.
 * WR pulse width in ns; which clock the VOP timing register counts.
-* The UI-level → duty-table mapping of the backlight.
-* Meaning of configuration bytes +0x16 and +0x2c, and of message 0x1aa.
 * Which physical turning direction is "up" (edges per detent and detents per turn are answered by device tests, see
   [input.md](../hardware/input.md)).
 * Why USB power can raise PLAYON by itself, the likely reason why Power is ignored for 5 s after it appears.
 * Real ladder timings (the 4/3 stretch is derived).
-* Key mapping and lock behaviour across the 0.0.0, 5.0.0 and V1.7.8 images.
+* What single screens do with a key in the 0.0.0 and 5.0.0 images. The key scan, thresholds and key codes are the same in
+  all four public images [AP30, code].
 
 ## Sources
 

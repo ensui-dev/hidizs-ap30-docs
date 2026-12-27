@@ -74,8 +74,8 @@ A player that is switched off and gets USB power boots (USB power is part of the
 * Title "USB Mode", two options: **File Transfer** (option 0, default) and **USB audio** (option 1, DAC mode).
 * Up / Down toggle, A picks, B picks File Transfer.
 * **Timeout**: in V1.7.8 the menu waits 20 × 300 ticks = **60 s**, then takes the current choice. Reviewers saw the
-  prompt disappear after about **3 s** on earlier builds (one with a photo of HIFIYF26) [WEB]; whether the timeout
-  changed between builds is not checked in code [?].
+  prompt disappear after about **3 s** on earlier builds (one with a photo of HIFIYF26) [WEB]; the code agrees: 0.0.0 waits
+  a single 3 s; 5.0.0, V1.7.8 and V1.8.3 wait about a minute and start over at each key press [AP30, code].
 * USB power removed while the menu is open → abort, back to option 0.
 * A "resume DAC mode" flag lets the firmware skip the menu and go straight to DAC mode [AP30; who sets it ?].
 * Task argument 0x10 makes the USB task reboot into MaskROM at once [AP30; caller not identified].
@@ -233,7 +233,6 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 * ALC5686 capabilities (rates, HID usages, volume control).
 * Why charging is off in DAC mode.
 * Why the loader-mode vendor command produced a black screen but no loader device on the host in the attempts made.
-* Did the mode-menu timeout change between builds (3 s seen on early builds, 60 s in V1.7.8)?
 
 ## Sources
 

@@ -102,8 +102,8 @@ image resources keep their sizes [AP30]: the releases differ in code and strings
 * **Games: 1 → 11** [AP30]. `HIFIYF05` has game overlays 81-91. A reviewer lists the eleven games that the update
   brought (Retro Block Puzzle, Snake, Box Pusher, Brick Breaker, Block Shooter, Tank Battle, Gomoku, Minesweeper, Maze,
   Sudoku, Make 24; "production units will have all 11 games built in") [WEB]; these are exactly the first eleven
-  games of V1.7.8's game menu (overlays 81-91) [AP30]. `HIFIYF26`'s single game overlay is about the size of the
-  block-puzzle game, so it is probably the block game the Kickstarter page advertised [?].
+  games of V1.7.8's game menu (overlays 81-91) [AP30]. `HIFIYF26`'s single game overlay is **Retro
+  Block Puzzle**, the block game the Kickstarter page advertised: 21 of its 24 functions are the same in V1.7.8 [AP30, code].
 * **Strings: 277 → 289 records** (same record layout) [AP30].
 * **Second-core decoders:** both images carry the same generation of decoder modules for MP3, WMA, OGG, FLAC, ALAC and
   APE, and the same AAC and WAV modules. `HIFIYF05` also has newer DSDIFF and DSF modules [AP30]. That generation
@@ -112,7 +112,7 @@ image resources keep their sizes [AP30]: the releases differ in code and strings
 * Compared with V1.7.8, the `HIFIYF26` MP3 module has 212 of 279 functions identical, 61 moved, 6 changed; its FLAC
   module has about 60 changed functions; AAC is identical (303 / 303) in all three files [AP30].
 * USB connection prompt: reviewers on `HIFIYF26` saw the "USB Audio / File Transfer" prompt vanish after about 3 s
-  [WEB]; in V1.7.8 the timeout is 60 s [AP30]. Not yet checked in the older images' code [?].
+  [WEB]; the code agrees: 0.0.0 waits 3 s, every later image about a minute [AP30, code].
 
 ### HIFIYF05 (5.0.0) → HIFIYF18 (V1.7.8, 8.0.0)
 
@@ -154,8 +154,8 @@ A function-by-function comparison of the two images [AP30]: of about 5,300 funct
   files that played badly" [?]. The other nine decoder modules (MP3, WMA, AAC, WAV, OGG, ALAC, APE, DSDIFF, DSF) are
   byte-identical to V1.7.8 [AP30].
 * **Game progress saved.** A new save routine writes a block tagged "GAME" to a reserved area of the internal flash
-  (not to the settings record) [AP30]. 28 games gained a new save flag and code for it [AP30]; three hidden games (the bomb-laying
-  maze game, the dot-eating maze chase and the dig-and-climb game) are unchanged [AP30]. Details:
+  (not to the settings record) [AP30]. 28 games gained a new save flag and code for it [AP30]; the four hidden games are
+  unchanged: their code only moved [AP30]. Details:
   [../firmware/games.md](../firmware/games.md#saved-progress-v183).
 * **Playback screen.** One tag-reading routine was replaced by a new one and the MP4 tag parser and the now-playing
   window changed [AP30]. What the screen shows differently has not been analysed yet [?].
@@ -256,11 +256,9 @@ a different file and not analysed here: [community projects](../related/communit
 
 * Which internal builds the reviewers' "1.2.9" and "1.3.5" were, and whether a build older than `HIFIYF26` was ever
   public [?].
-* Which game is in `HIFIYF26`'s single game overlay (size suggests the block-puzzle game) [?].
 * The exact code change behind "Custom EQ fixed" in V1.7.8 [?].
 * Whether V1.7.8 brings back decoder bugs that FiiO fixed in the Echo Mini's V3.8.0 decoders (OGG "unsupported
   format" on Previous track, missing APE/WMA tags, missing MP3 covers) [?: device test needed].
-* The USB prompt timeout and key mapping in the older images (code comparison not done) [?].
 * Where V1.7.8's WAV, ALAC and APE modules come from (a Hidizs-only build, or an Echo Mini build not in the public
   archive) [?].
 * What V1.8.3's "better information on the playback screen" shows (not analysed or observed yet) [?].

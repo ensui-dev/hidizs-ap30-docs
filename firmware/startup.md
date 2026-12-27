@@ -100,7 +100,7 @@ The main init routine (section 0, 0x030631d6) calls overlay 1 piece by piece. Or
 | 7 | Storage devices | internal flash identified and its IDB read (system-zone size, FW2 offset), microSD driver initialised |
 | 8 | **Settings load** | see [below](#settings-load-and-the-boot-area-tag) |
 | 9 | ADC | SAR-ADC clock and reference set up |
-| 10 | **Boot battery check** | if the battery reads **≤ 3299 mV and no USB power** is present, POWERHOLD is released: the player switches itself off again |
+| 10 | **Boot battery check** | if the battery reads **≤ 3299 mV and no USB power** is present, POWERHOLD is released: the player switches itself off again. The threshold is the same in all four public images, and so is the low-battery threshold of 3450 mV |
 | 11 | Fonts, images, LCD | font base addresses read from the image header, the image set selected, LCD driver chosen and initialised, white text colour; UI clock profile entered |
 | 12 | **Boot logo** | shown unless message 0x191 is set (it never is in V1.7.8) |
 | 13 | I2S pin group | I2S1 port A selected |
@@ -213,9 +213,6 @@ Music) starts a track; see [core_b_codecs.md](core_b_codecs.md#starting-and-stop
 
 - Why the firmware uses a trampoline and a second vector table instead of starting from the boot table directly [?].
 - Who writes the `FWUP` tag in the boot area (a factory or PC tool?) [?].
-- Whether the boot-time power-key check in overlay 1 (it reads the RAM reboot flag at 0x0309fff0) is called at all in
-  V1.7.8; no caller was found [?].
-- Whether the boot battery threshold (3299 mV) and the low-battery threshold (3450 mV) differ between releases.
 
 ## Sources
 

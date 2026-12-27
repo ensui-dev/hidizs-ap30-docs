@@ -165,17 +165,34 @@ Sections 71-80 are the audio decoders that run on the second Cortex-M3 core ("co
 The 0x224 bytes right after the record table (stage3 offset `8 + 32 × count`: 0xE28 in V1.7.8, 0xBA8 in 5.0.0) are not
 covered by any section. They are the **factory default settings** and board configuration [AP30]:
 
-| Offset | Value (V1.7.8) | Meaning |
+| Offset (u32) | Value (V1.7.8) | Meaning |
 |---|---|---|
-| +0x10 | 0x1E (30) | default volume [?] |
-| +0x4C | 0x133 (307); 0x121 (289) in 5.0.0 | number of string records per language |
+| +0x00 | 1 | microSD support |
+| +0x04 | 1 | FM radio resources |
+| +0x08 | 7 | number of keys |
+| +0x0C | 0 | language |
+| +0x10 | 30 | volume |
+| +0x14 | 1 | screen-off mode |
+| +0x18 | 3 | brightness index (level 4) |
+| +0x1C | 2 | screen-off timeout index (60 s) |
+| +0x20, +0x24 | 0 | power-off timers (off) |
+| +0x28 | 4 | repeat (Repeat All) |
+| +0x2C | 0 | play order (Order) |
+| +0x30 | 0 | EQ (Normal) |
+| +0x34 … +0x3C | 0 | radio area, stereo, sensitivity |
+| +0x40, +0x44 | 2 | slideshow time, e-book auto-page time |
+| +0x48 | 0 | image set |
+| +0x4C | 307; 289 in 5.0.0, 277 in 0.0.0 | number of string records per language |
 | +0x50 | 21 | number of languages |
-| +0x1A4 | 1 | index of the LCD driver to use |
-| +0x1A8 | 2 | number of LCD drivers |
+| +0x54 … +0x153 | 1 (all 64) | which languages are enabled |
+| +0x154, +0x158 | 1, 2 | index and number of FM drivers; their tables are empty |
+| +0x1A4, +0x1A8 | 1, 2 | index and number of LCD drivers |
 | +0x1AC | 2 × 15 function pointers | LCD driver operation tables (begin write, panel init, write data, set window, clear, DMA blit, standby, wake-up, …); 12 of the 15 slots point into section 4, the rest are null or no-ops |
 
 The settings area on the flash (the start of the reserved partition, see [idb_and_flash_layout.md](idb_and_flash_layout.md))
-holds the same structure with the user's changed values [AP30, measured: 387 of 548 bytes equal on a used device].
+has its **own** layout; the firmware copies these defaults into it field by field [AP30, code]. A flash dump also shows a
+block much like this one 4 sectors in (387 of 548 bytes equal on a used device); this code does not use it, and its origin
+is open [AP30, measured; ?].
 Settings in detail: [../firmware/ui_and_settings.md](../firmware/ui_and_settings.md).
 
 ## Differences between versions
