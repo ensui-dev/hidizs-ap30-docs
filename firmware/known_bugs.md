@@ -116,6 +116,8 @@ The ones an owner is most likely to notice, with links to the full entries:
 | MMC init path clocked above spec | The MMC (eMMC) initialisation clocks the storage at 48 MHz right after identification in legacy mode, and also when the chip only reports 26 MHz high-speed (SDK: 25 MHz); both above the JEDEC 26 MHz limits (0x03060478, 0x030605c6). | Not used on the AP30 as built: its internal SD NAND takes the SD 2.0 path [measured]; the stock driver auto-detects and has no caller for its forced-MMC mode, so this code never runs; it would matter only with an eMMC part fitted on the empty BGA footprint [?]. | – | Hidizs | [AP30, ?] |
 | microSD over-clocked in the first build (0.0.0 only) | In the July 0.0.0 build (`HIFIYF26`) the microSD high-speed request (50 MHz) is raised to 80 MHz; with the controller's even dividers the card runs at 75 or 80 MHz depending on the PLL, above the SD 2.0 high-speed maximum of 50 MHz. 5.0.0 and later request 50 MHz. | Possible read errors or timeouts with some microSD cards on that build [?]. Not measured on a device; an emulator run flagged it. | Update to any later release. | Hidizs | [AP30, code check] |
 | ALC5633 driver compiled in | A complete driver for a Realtek ALC5633 codec (from Rockchip's old reference board) is in the image; nothing calls it. | Harmless. | – | Hidizs | [AP30, ?] |
+| Last DMA list entry keeps its link bits | Transfers of more than 4088 units are split into a linked list. The last entry has a zero link address but keeps the two link-enable bits set (0x03056786); the TRM says to clear them. | None seen: display transfers of this kind work on the device. | – | SDK / Hidizs [?] | [AP30, code] |
+| Clock setup divides by zero | The frequency code (0x030678d0) divides by the requested core-B reference clock, which is 0 in the table rows that do not need core B. The Cortex-M3 returns 0 by default, and the code then replaces 0 by 1. | Harmless, unless divide-by-zero trapping is turned on. | – | SDK / Hidizs [?] | [AP30, code] |
 
 ## Display, text and input
 
@@ -158,6 +160,7 @@ The ones an owner is most likely to notice, with links to the full entries:
 | Dead second file-system probe; empty format branches | A second probe routine (0x0305892c) has no caller; the formatter keeps empty branches where the SDK created folders. | Harmless. | – | Hidizs | [AP30] |
 | First start reformats a valid user volume | On a first start (empty settings partition, factory defaults) the user volume is formatted even when it already holds a valid FAT32. The format writes one FAT copy and the boot sector, so remains of an older, differently placed FAT or root directory are not overwritten. | Only when the settings area is empty (new unit, or after it was erased): files on the internal disk are lost. | Back up the internal disk first. | Hidizs [?] | [V1.7.8, inferred from emulation] |
 | Interrupted first-start format is not redone | A first-start format of the user volume that is cut by a power loss is not repeated at the next start. | A half-formatted internal disk until it is formatted again. | – (no tested way yet) | Hidizs [?] | [V1.8.3, inferred from emulation, one cut position] |
+| Unset value tested when a directory grows | While adding a long file name, the code that extends a directory tests a variable that was never set. In this build the compiler reduced the test to comparing a register with itself (0x0305d12c), so the result is always the same. | Harmless in this build. | – | SDK | [AP30, code] |
 
 ## Media library, favourites, tags and CUE sheets
 
@@ -384,6 +387,7 @@ Overlays 77 (ALAC, FFmpeg n2.1-based) and 78 (APE, FFmpeg v0.6-based).
 | ALAC: version-1 `mdhd` always fails | A stray `;` makes the 64-bit branch return failure (0x0100464c). | ALAC files with a version-1 media header do not play. | Re-mux the file | library | [AP30] |
 | Positions cut to 32 bits; "abnormal end" treated as success | APE frame positions are cut before seeking; the MP4 parser returns success with < 512 bytes left. | APE files over 4 GB; truncated M4A files. | – | library | [AP30] |
 | Harmless leftovers | A refill path with no return, a call with one argument too few, an inverted free loop, wrong numbers in debug messages, typo "unkown". | Harmless. | – | library | [AP30] |
+| ALAC in M4A gets the wrong codec label | For an ALAC track the M4A parser stores the label "VAC" instead of "alac": it reuses the string of another case (0x01003e46). | Effect on playback not traced [?]. | – | library | [AP30, code] |
 
 ## DSD decoders (DSF, DSDIFF)
 
@@ -410,7 +414,7 @@ Overlay 72 (a Microsoft-derived decoder with DRM code; names and behaviour recon
 | Quantiser steps 157-162 wrong | Large mantissas are tested as signed; steps above 162 overflow and the frame is dropped. | Loud passages at high quantiser steps [?]. | – | library | [AP30, ?] |
 | Possible endless loops in band setup | Uninitialised bark index (version 3), zero-energy band normalisation, uninitialised shift arguments. | Version 3 is rejected earlier; the zero-band case needs unusual input. | – | library | [AP30, ?] |
 | Malformed packet reaches semihosting printf | Multiple payloads with length type 0 hit a debug `printf` → breakpoint → fault. | A malformed WMA file could fault core B. | – | library | [AP30, ?] |
-| DRM: MAC key, record loop, DES | A MAC key word uses `rand[0] + 12` where `rand[12]` was meant; the licence record loop never advances; DES rounds only run with one flag value; the DES tables are never initialised (read from address 0). | DRM-protected WMA cannot work [?]; protected files are rare. | – | library / Hidizs | [AP30, ?] |
+| DRM: MAC key, record loop, DES tables | A MAC key word uses `rand[0] + 12` where `rand[12]` was meant; the licence record loop never advances; the DES tables are never initialised (read from address 0). | DRM-protected WMA cannot work [?]; protected files are rare. | – | library / Hidizs | [AP30, ?] |
 | Packet parser accepts every length type | All four packet-length type values are accepted (the original kit is believed to reject some). | Malformed files parsed further than they should be [?]. | – | library | [AP30, ?] |
 | Unreachable or harmless leftovers | Version-3 paths with uninitialised values (blocked by the format check), a retry loop of 1,000,001 attempts, a licence init that returns "DRM failed" for unprotected files (only called for protected ones), dead loops, dropped metadata results, a NULL test after use, a bound check that never triggers. | None (unreachable or harmless). | – | library | [AP30] |
 
@@ -448,9 +452,12 @@ Arm's micro-library, statically linked into section 0 and every core-B module.
 | Jigsaw: score overwritten | Solving sets the score instead of adding to it; some states unreachable. | Score does not accumulate. | – | Hidizs | [AP30] |
 | Block Shooter: no win state, lives unused when invaded | The win state is never set; a second explosion is never triggered; invaders reaching the ship end the game regardless of lives (possibly intended). | Minor. | – | Hidizs | [AP30] |
 | Chinese Chess: move list can overflow | The move limit is only checked in the chariot / cannon loop. | Unlikely with normal material. | – | Hidizs | [AP30, ?] |
-| Backlight timer left on in two games | Chinese Chess and the hidden Bomber game enable the backlight-off timer where the others hold it; Chinese Chess leaves text mode changed on exit. | Screen may switch off during play. | Press a key now and then | Hidizs | [AP30, ?] |
+| Backlight timer runs in 16 of 33 games | 17 games hold the backlight-off timer when they start; the other 16 do not: Snake, Retro Block Puzzle, Box Pusher, Tank Battle, Gomoku, Minesweeper, Maze, Sudoku, Make 24, Number Merge, Number Slide, Match 3, Pair Link, Reversi, Chinese Chess and the hidden Bomber. Chinese Chess also leaves the text mode changed on exit. | The screen may switch off while you think. | Press a key now and then | Hidizs | [AP30, code] |
 | Number Slide string buffer one short | Up to 4 digits + terminator in a 4-element buffer. | Latent (tiles only go to 24). | – | Hidizs | [AP30] |
 | Harmless leftovers in many games | Clear loops that never run (end ≤ start; the overlay load zero-fills memory anyway) in Minesweeper, Maze, Memory Match, Sudoku, Reversi, Pair Link, Make 24, Match 3, Maze Chase; unused functions, unused strings and states (Sudoku's lives never change; Block Puzzle+ ignores its level; Make 24's undo does not restore one field; Snake re-places the food twice; Frog Crossing and Space Battle dead code; Dig Runner level 4 row 5 has 25 characters and no terminator). | Harmless. | – | Hidizs | [AP30] |
+| Space Battle: no win screen | The "won" state is never set. A cleared level goes straight to the next stage banner, and level 30 to the all-clear screen. | "YOU WIN!" never shows. | – | Hidizs | [AP30, code] |
+| Hidden "Flappy": B restarts in every state | The B key first tests for a state that the game never enters, so the test never blocks anything. | B restarts the level even while paused or after a crash. | – | Hidizs | [AP30, code] |
+| Gold Catch: score starts at 0 on every level | Starting a level clears the score. | No running total; possibly intended. | – | Hidizs | [AP30, code] |
 
 The games, including four hidden ones, are described on [games.md](games.md).
 
