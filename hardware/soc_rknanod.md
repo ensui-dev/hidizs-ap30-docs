@@ -670,7 +670,7 @@ Collected here so nobody trips over them twice [TRM unless named]:
 1. ~~**MPU present on either core?**~~ No, on either core (device test, 2026-11-25; [The MPU question](#the-mpu-question)).
 2. ~~**Core revision and line count**~~ `CPUID` reads r2p0 on both cores and `ICTR` reads 7 on both (device test,
    2026-11-25). A priority register reads back 0xF8, which confirms 5 priority bits.
-3. **Interrupt routing:** does every one of the 41 lines reach both NVICs Lines 6, 11, 12, 19 and
+3. **Interrupt routing:** does every one of the 41 lines reach both NVICs? Lines 6, 11, 12, 19 and
    20 reach core B [AP30, device test with a custom image, one unit, 2026-12-22]; the others, and whether core A can take DMAC2's
    IRQ 40, are open.
 4. **Reset semantics:** what a watchdog reset, the global soft reset and `SYSRESETREQ` each reset, and whether
