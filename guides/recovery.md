@@ -133,7 +133,8 @@ sudo python3 ap30_recovery.py restart
 
 `check` needs no player: it says whether the file is whole and which official release it is. `restore` asks before it writes,
 reads every piece back and compares the whole slot at the end. If it stops halfway, leave the cable in and repeat the same
-command. Your own backup works too: give it the backup's `flash.bin`. After the button entry, `restart` usually comes back in the
+command. It also takes your own backup: give it the backup's `flash.bin` (so far only tried in the tool's simulated tests, not on
+a player). After the button entry, `restart` usually comes back in the
 loader and the screen stays black: send it once more ([why](#leave-loader-usb-mode)).
 
 Tested on one player on 29 December 2026: a full backup and its comparison with the player (about 7 minutes each), a restore of the

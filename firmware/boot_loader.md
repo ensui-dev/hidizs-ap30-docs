@@ -236,6 +236,8 @@ fails.
   [update_process.md](update_process.md).
 * The stock updater writes the same image to both slots, so after any official install FW1 == FW2 and the fallback has
   nothing different to fall back to [AP30].
+* To try the choice without a player, the emulator can hold a different image in each slot:
+  [the two firmware slots](https://ap30emu.ensui.dev/emulation/storage#the-two-firmware-slots) in the ap30emu docs.
 
 ## What the loader checks and loads
 
