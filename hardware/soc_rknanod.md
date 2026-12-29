@@ -33,6 +33,8 @@ More photos: [photos.md](photos.md).
 - [Boot ROM and boot sources](#boot-rom-and-boot-sources)
 - [Resets and what survives them](#resets-and-what-survives-them)
 - [The MPU question](#the-mpu-question)
+- [Stray accesses](#stray-accesses)
+- [The debug watch (DWT)](#the-debug-watch-dwt)
 - [Debug ports](#debug-ports)
 - [Electrical limits](#electrical-limits)
 - [Pin-mux table (LFBGA121)](#pin-mux-table-lfbga121)
@@ -130,8 +132,8 @@ All blocks are 64 KiB windows unless noted [TRM fig 2-1].
   AP30]. The stock firmware only ever writes 0 (crash handler, watchdog ISR, reboot path) [AP30]; what uses remap = 1 is
   not known (probably wake-up from the PMU low-power mode [?]).
 * **Writes to the boot ROM are ignored** (core A, no remap): words, half words and bytes at 0x0000, 0x008C and 0x3FFC cause no
-  fault, and the ROM stays the same. Reads just behind it (0x4000, 0xFFFC) and any access at 0x02000000 end in a bus fault.
-  Core B and writes behind the ROM were not tried [AP30, custom test image, 2026-12-29, three runs].
+  fault, and the ROM stays the same [AP30, custom test image, 2026-12-29, three runs]. Reads and writes just behind it (0x4000,
+  0xFFFC) and at 0x02000000 end in a bus fault. More: [Stray accesses](#stray-accesses).
 * **Core B at 0.** Core B sees a 128 KiB alias of HIGHRAM0 at 0x00000000, so its vector table is the first words of
   HIGHRAM0 [TRM fig 2-1].
 
@@ -536,6 +538,58 @@ The same test needs a custom image on the player:
 > [recovery.md](../guides/recovery.md) working (USB cable in, D-pad Right + Power) and a full backup
 > ([backup.md](../guides/backup.md)) before you start. Never write the IDB area (flash sectors 0-0x1FFF), never run
 > `rkdeveloptool ef`, never download a random loader (`db`/`ul`).
+
+## Stray accesses
+
+What core A gets when a pointer is wrong [AP30, custom test images, one unit, 2026-12-29]:
+
+| Address | Read | Write |
+|---|---|---|
+| 0x0000-0x3FFF, the boot ROM | the ROM's bytes | ignored, no fault |
+| 0x4000 and 0xFFFC, behind the ROM | bus fault | bus fault |
+| 0x01000000, core B's HIGHRAM | real memory | **real memory: it is changed, without a fault** [AP30, memory map and code; not part of this test] |
+| 0x02000000, nothing there | bus fault | bus fault |
+
+* So a null pointer goes unnoticed, and so does a null pointer with an offset below 16 KiB. The addresses between 0x4000 and 0xFFFC
+  probably fault too [?]; 0x10000 and up was not tried.
+* **Read faults are precise:** `CFSR` reads 0x8200 and `BFAR` holds the address.
+* **Write faults normally are not.** The write goes through a buffer, so the fault comes some cycles later: 6 `adds` instructions later in one test, at the
+  very next instruction when that was an `sdiv`. `CFSR` then reads 0x0400 and `BFAR` is not valid.
+* **For debugging**, set `ACTLR` (0xE000E008) bit 1, `DISDEFWBUF`. Write faults are then precise too.
+* Without a separate BusFault handler switched on, all of these arrive as a HardFault with `HFSR.FORCED` set.
+* Not tried: core B (it sees HIGHRAM0 at 0, not the ROM), `noc_remap` = 1 (address 0 is then PMU-SRAM, so a null write
+  would change memory [TRM]), DMA, an access across 0x3FFF/0x4000, a jump through a null pointer.
+
+## The debug watch (DWT)
+
+Neither core has an MPU, but the Cortex-M3's own debug block can report writes to a chosen address range, without a debugger.
+Core A has **4 comparators** (`DWT_CTRL` reads 0x4F000000), each for one range of up to 32 KiB [AP30, custom test image, one
+unit]. Core B has the same kind of core; not tested.
+
+It is **off after every reset**: `DEMCR` and `DWT_FUNCTION0` read 0 when the boot loader hands over [AP30, measured]. The stock
+firmware V1.7.8 never turns it on [AP30, code].
+
+To watch for writes to 0x0000-0x3FFF, the boot ROM ([WEB] Arm, ARMv7-M; tried on core A):
+
+1. `DEMCR` (0xE000EDFC): set `TRCENA`, bit 24. Nothing in the block works before that.
+2. `DWT_FUNCTION0` (0xE0001028) = 0, off while setting up.
+3. `DWT_MASK0` (0xE0001024) = 14: ignore the low 14 address bits, which makes 16 KiB. Read it back; the hardware limits it.
+4. `DWT_COMP0` (0xE0001020) = 0: the start, a multiple of the range's size.
+5. `SHPR3` (0xE000ED20), lowest byte = 0: the highest priority for the DebugMonitor exception, so it also comes inside most handlers.
+6. `DWT_FUNCTION0` = 6 for writes (5 = reads, 7 = both; reads were tried too).
+7. `DEMCR`: set `MON_EN`, bit 16, and clear `MON_PEND`, bit 17.
+
+A hit raises **DebugMonitor** (exception 12, vector offset 0x30). The handler checks `DFSR` (0xE000ED30) bit 2, clears it by writing 1,
+and reads `DWT_FUNCTION0`, which clears its "matched" bit 24.
+
+Its limits:
+* **It reports, it doesn't prevent.** The exception comes with the next instruction, or up to 3 instructions later with the write buffer on, so
+  the saved PC is already past the write [AP30, measured].
+* With interrupts masked (`PRIMASK`) or in a handler of priority 0 there is no exception. Only the "matched" bit shows the hit.
+* With a debugger attached and halting switched on, the core stops instead.
+* It doesn't see DMA or the other core.
+* It costs no time: 1,000 writes took 4,007 cycles with the watch on and off [AP30, measured].
+* Four ranges with sizes that are powers of two don't replace an MPU.
 
 ## Debug ports
 
