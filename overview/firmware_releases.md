@@ -131,9 +131,11 @@ image resources keep their sizes [AP30]: the releases differ in code and strings
   with a decoder-open error [AP30]. Such files were too heavy to decode in real time and were a likely stutter source
   [?].
 * **EQ skipped for hi-res:** V1.7.8 skips the per-block EQ / effect call when the sample rate is 192 kHz, the file is
-  DSD, or the bit depth is 24 or more [AP30; "bit depth" reading of the field: ?]. 5.0.0 applied it whenever an EQ
-  preset was active. So the custom EQ probably has no effect on hi-res playback in V1.7.8 [?]; it looks like a CPU
-  budget fix for the stutter [?]. Details: [../firmware/known_bugs.md](../firmware/known_bugs.md).
+  DSD, or the bit depth is 24 or more [AP30, code]; V1.8.3 does the same. 5.0.0 applied it whenever an EQ
+  preset was active. So presets and Custom EQ have no effect on such files; it looks like a CPU budget fix for the
+  stutter [?]. Details: [../firmware/known_bugs.md](../firmware/known_bugs.md).
+* **New bug in the genre lists:** since V1.7.8 each genre's artist list ends with the first artist of the next genre
+  [AP30, code]. Details: [known bugs](../firmware/known_bugs.md#media-library-favourites-tags-and-cue-sheets).
 * "Custom EQ fixed" (changelog): the specific change was not isolated [?].
 * Port offsets: a community project that patches V1.7.8 found 18-24 of its 25 patch-point functions again in 5.0.0
   by masked signatures, shifted by 0x280-0x678 bytes (not a constant shift) [WEB].

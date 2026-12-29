@@ -323,9 +323,18 @@ values: [../hardware/audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md).
   7 classic, 8 rock [AP30]. A preset sets up a 21-entry filter bank; the pre-gain step is chosen from preset and
   volume [AP30].
 - **Custom EQ**: a 5-band user curve edited in the settings (overlay 32) [AP30]. Its UI: [ui_and_settings.md](ui_and_settings.md).
-- **V1.7.8 skips the EQ entirely** when the sample rate is 192 kHz, the codec is DSD, or the stream is 24-bit or more;
-  the factory 5.0.0 gated it only on the preset [AP30, version comparison]. Probably a CPU-budget fix for stutter [?];
-  the user-visible effect (custom EQ silently inactive on hi-res files) is unconfirmed on a device [?].
+  The labels on the screen are wrong [AP30, code]:
+
+  | Label | 60 | 300 | 1K | 3K | 6K |
+  |---|---|---|---|---|---|
+  | Real centre at 44.1 kHz | 100 Hz | 315 Hz | 1000 Hz | 3150 Hz | 10000 Hz |
+
+  The seven slider positions are −10, −6, −3, 0, +3, +6 and +10 dB, not even steps between −6 and +6 dB.
+- **Other sample rates**: files from 32 to 176.4 kHz use the 44.1 kHz filters, so every band shifts with the rate (100 Hz acts
+  at 218 Hz in a 96 kHz file) [AP30, code].
+- **V1.7.8 and V1.8.3 skip the EQ entirely** when the sample rate is 192 kHz, the codec is DSD, or the stream is 24-bit or more;
+  the factory 5.0.0 gated it only on the preset [AP30, code]. So presets and Custom EQ do nothing for these files, without a
+  notice; not checked by ear. Probably a CPU-budget fix for stutter [?].
 - EQ adds its own clock profiles (frequency modules 0x17-0x19) while active [AP30].
 - Known defects in the preset gain table and the "all-zero user EQ" check: [known_bugs.md](known_bugs.md).
 
@@ -355,7 +364,7 @@ The clock table: [../hardware/soc_peripherals.md](../hardware/soc_peripherals.md
 - V1.7.8 refuses DSF above about DSD256 (more than 22.58 Mbit/s); the DSDIFF module has no such check. The factory
   5.0.0 opened DSD up to about DSD512 [AP30, version comparison].
 - The now-playing screen shows any DSD rate other than DSD64/128/256 as "DSD64" [AP30]; see [known_bugs.md](known_bugs.md).
-- The EQ is skipped for DSD in V1.7.8 (above).
+- The EQ is skipped for DSD in V1.7.8 and V1.8.3 (above).
 
 ## CPU clock during playback
 
@@ -435,7 +444,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
   switch: measured, [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md)).
 - What output level the "low" gain setting really gives (reserved code) [?].
 - Do 11.025 / 22.05 / 64 / 128 kHz play at the right speed on the AP30? [?] (176.4 kHz: 0.68 % fast, measured.)
-- Does the custom EQ really stay off for hi-res files in V1.7.8 (audible check)? [?]
+- An audible check that the EQ stays off for hi-res files (certain from the code).
 - How the 4.4 mm plug is detected, if at all: no input tested reacts to it (3.5 mm = GPIO0_13, measured) [?].
 
 ## Sources

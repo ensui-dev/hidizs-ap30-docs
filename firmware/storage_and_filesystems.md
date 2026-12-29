@@ -137,7 +137,7 @@ blocks [AP30]. There is **one library at a time**: it describes the disk that wa
 | Type | Support | Notes |
 |---|---|---|
 | FAT16 | read / write | |
-| FAT32 | read / write | the format the firmware creates |
+| FAT32 | read / write | the format the firmware creates; the safer choice for a card |
 | exFAT | read / write | allocation bitmap, entry sets, up-case table and name hash; files flagged "no FAT chain" are read as contiguous without touching the FAT |
 
 [AP30.] Behaviour:
@@ -160,9 +160,11 @@ blocks [AP30]. There is **one library at a time**: it describes the disk that wa
 - **File size**: sizes are 32-bit; WMA files of 2 GB or more hang the WMA decoder ([known_bugs.md](known_bugs.md)).
 - **Card size**: SDSC, SDHC and SDXC by protocol (sector count up to 2 TiB); no UHS-I modes [AP30]. Cards above
   256 GB are not refused; a 512 GB card working fits the code [WEB report].
-- **exFAT writes are risky**: several exFAT write paths are wrong (bitmap updates that lose earlier sectors, a bitmap
-  assumed to start at cluster 2, a wrong end-of-chain mark, a bad volume-label write, wrong free-space maths). Reading
-  exFAT works [AP30]; details in [known_bugs.md](known_bugs.md).
+- **exFAT writes are risky**: several exFAT write paths are wrong. A new file can overwrite the entry of the next one, the
+  wrong file can be deleted, a full card can get a few damaged sectors, and the space of deleted files is never freed.
+  FAT32 does not have these faults. The firmware rarely writes to a card by itself: known cases are the temporary cover of an
+  Ogg file and deleting a file in the browser. Reading exFAT works [AP30]; details in
+  [known_bugs.md](known_bugs.md#file-system-fat--exfat).
 
 ## Directory scans and folder depth
 
@@ -173,7 +175,7 @@ blocks [AP30]. There is **one library at a time**: it describes the disk that wa
 - Folder-order playback finds "the N-th matching file" by walking folders from the root or the folder start each
   time, so it slows down with folder size [AP30].
 - The file browser (overlay 31) filters by type (music, TXT, JPG/JPE/BMP …), shows "Internal" and "SD Card" as roots,
-  and can delete files (FAT chain freed + entry deleted, or the exFAT entry set); a delete triggers a library rebuild
+  and can delete files (FAT: chain freed and entry deleted; exFAT: only the entry, so the space stays taken); a delete triggers a library rebuild
   [AP30].
 
 ## microSD handling

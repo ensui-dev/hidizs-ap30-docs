@@ -39,7 +39,7 @@ analysis or a measurement adds to or corrects a figure, the right-hand column sa
 | Outputs | 3.5 mm single-ended 61 mW + 61 mW @ 32 Ω; 4.4 mm balanced 137 mW + 137 mW @ 32 Ω | two jacks on the bottom edge; both play at the same time; the 3.5 mm plug is detected, no tested input reacts to the 4.4 mm plug [AP30, device test] |
 | Gain | High / Low | |
 | Digital filters | 5 (fast / slow roll-off, minimum / linear phase, NOS) | set through the DAC's filter register [AP30] |
-| EQ | 6 presets + custom 5-band (60 Hz, 300 Hz, 1 kHz, 3 kHz, 6 kHz; ±6 dB) | software EQ on the system core, not in the DAC [AP30]. Preset names in the V1.7.8 English strings: Normal, Bass, Metal, Pop, Jazz, Unique [AP30] |
+| EQ | 6 presets + custom 5-band (labelled 60 Hz, 300 Hz, 1 kHz, 3 kHz, 6 kHz; ±6 dB) | software EQ on the system core, not in the DAC [AP30]. The [real bands](../firmware/audio_playback.md#equaliser-and-custom-eq) differ from the labels [AP30, code]. Preset names in the V1.7.8 English strings: Normal, Bass, Metal, Pop, Jazz, Unique [AP30] |
 | Formats | DSF / DFF (DSD64/128/256), WAV and FLAC up to 24-bit/192 kHz, ALAC, APE (24/96), WMA, MP3, OGG, M4A (AAC) | ten decoder modules run on the second core [AP30]. DSD is **converted to 44.1 kHz PCM** on the device; there is no native DSD or DoP output [AP30]. [../firmware/core_b_codecs.md](../firmware/core_b_codecs.md) |
 | "S/PDIF DoP" | listed as "supported (USB Audio + local playback)" | no S/PDIF output and no DoP path found in the firmware [AP30]; the claim is unexplained [?] |
 | Screen | 2.0" IPS, 296 × 240, not touch | MCU (8080-style) panel driven by the SoC's VOP; controller looks like a Jadard JD9853-class part [?]. [../hardware/display.md](../hardware/display.md) |

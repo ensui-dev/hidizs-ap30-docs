@@ -175,7 +175,7 @@ Notes [AP30 unless tagged]:
   appeared in the update described by the HIFIYF26 changelog [WEB, reviewers quoting the changelog].
 * **Equalizer**: the menu has 7 entries, but the preset numbering in the EQ code does not match the SDK's gain
   table, so Metal, Pop, Jazz and Unique get the wrong curves (see [known_bugs.md](known_bugs.md)). Custom EQ has 5
-  bands at 60 / 300 / 1000 / 3000 / 6000 Hz [WEB, review listing of firmware 1.3.5].
+  bands labelled 60 / 300 / 1K / 3K / 6K; they really act at 100 / 315 / 1000 / 3150 / 10000 Hz [AP30, code].
 * A full listing of the firmware 1.3.5 tree in a public review matches this V1.7.8 tree
   ([ChifiLab on Head-Fi](https://www.head-fi.org/showcase/hidizs-ap30-music-boy.29215/review/44230/)) [WEB].
 
@@ -193,7 +193,7 @@ editor, a backlight popup and the Yes/No dialogs [AP30].
 | Page | Behaviour [AP30 unless tagged] |
 |---|---|
 | **About** | Shows the software version line, the header date of the installed image (month-day, read from the firmware header: a custom image with another header date shows that date) [AP30, device-verified], and internal / microSD storage total and free. The version text itself is hard-coded (V1.7.8: "Ver: 1.7.8", V1.8.3: "Ver 1.8.3") although the code reads the real version (see [known_bugs.md](known_bugs.md)). No licence or open-source line ([third_party_components.md](third_party_components.md)). |
-| **Date/Time** | Clock editor; writes the RTC (PCF8563-compatible chip on I2C0, see [hardware/rtc.md](../hardware/rtc.md)). |
+| **Date/Time** | Clock editor; does not re-check the day when the month or year changes (see [known_bugs.md](known_bugs.md#settings-browser-e-book-and-other-ui)). Writes the RTC (PCF8563-compatible chip on I2C0, see [hardware/rtc.md](../hardware/rtc.md)). |
 | **Custom EQ** | Band-gain editor feeding the EQ engine of overlay 36 ([audio_playback.md](audio_playback.md)). |
 | **Factory Reset** | Asks "Restore Defaults?". Loads defaults from a descriptor block inside the firmware image (the [default-configuration block](../formats/stage3_sections.md#the-default-configuration-block): language, volume, backlight, timeouts and more), clears both favourites lists, sets the RTC to **2026-08-19 09:00:00** (the factory firmware's build date), marks the library dirty and starts a rebuild. The weekday written to the RTC is garbage (uninitialised counter, see [known_bugs.md](known_bugs.md)). |
 | **Format / Format SD** | Asks "Format Storage?", formats the internal user volume or the microSD card (MBR + one partition at sector 0x40), marks the library dirty. |
@@ -347,7 +347,9 @@ Only the UI-level bugs are listed here; full descriptions with triggers and work
 * A saved sleep-timer value out of range survives the load check [AP30].
 * The message box ignores its hold time [AP30].
 * The popup backdrop dimming comes out dark and greenish instead of 80 % brightness [AP30, ?].
-* EQ presets Metal, Pop, Jazz, Unique use the wrong curves [AP30].
+* EQ presets Metal, Pop, Jazz, Unique use the wrong curves, and the Custom EQ screen shows wrong frequencies and dB values
+  [AP30].
+* The date editor accepts days that don't exist, such as 31 February [AP30].
 
 ## Open questions
 

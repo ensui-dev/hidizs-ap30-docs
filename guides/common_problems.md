@@ -41,6 +41,8 @@ but not tried, **[WEB]** reported by others, **[?]** not certain. More: [convent
 | My favourites are gone | This happens when you take the microSD card out, even if you put the same card back: the player reads its library again and drops the favourites [AP30, seen on one unit]. Leave the card in. There is no way to get lost ones back. [Details](../firmware/storage_and_filesystems.md#why-favourites-vanish-after-a-microsd-swap) |
 | Songs show their file name, not the title | That is how the firmware works: its lists show file names. Rename the files the way you want to see them [AP30, code] |
 | Some songs are missing | The library has limits: 7,168 songs, and folders at most 8 levels deep. 500 favourites at most [AP30, code]. [Details](../firmware/storage_and_filesystems.md#the-media-library) |
+| A genre shows an artist who doesn't belong there | A fault in the firmware since V1.7.8: each genre's list ends with the first artist of the next genre [AP30, code]. Your tags are fine |
+| A file or folder on the card has vanished, or there is a file called "PICTURE OGG" | The firmware makes mistakes when it writes to cards formatted as **exFAT**. It does so mainly when it shows the cover of an **Ogg** file, which it first saves on the card, and when you delete files on the player [AP30, code]. Keep a copy of your music on a computer. FAT32 cards are not affected. If you stay with exFAT: no embedded covers in Ogg files, leave some space free, and delete files with the computer. [Details](../firmware/known_bugs.md#file-system-fat--exfat) |
 | One song never plays in shuffle | A fault in the firmware: shuffle never picks the last file of the list [AP30, code] |
 | A short gap between two songs of an album | Update to V1.8.3. It plays without a gap, but only from FLAC to FLAC with the same sample rate, bit depth and channels, in normal order [AP30]. Other formats still have a gap. [Details](../firmware/audio_playback.md#gapless-playback-v183) |
 
@@ -61,7 +63,9 @@ covers; we have not tested it [WEB]. [Details](../firmware/audio_playback.md#alb
 
 | Problem | Why, and what to do |
 |---|---|
-| The equaliser presets sound wrong | *Metal*, *Pop*, *Jazz* and *Unique* use the wrong curves because of a fault in the firmware [AP30]. *Normal*, *Bass* and *Custom EQ* are right. [Details](../firmware/known_bugs.md#playback-engine-eq-and-now-playing-screen) |
+| The equaliser presets sound wrong | *Metal*, *Pop*, *Jazz* and *Unique* use the wrong curves because of a fault in the firmware [AP30]. *Normal* and *Bass* are right. *Custom EQ* works, but its labels are wrong (next row). [Details](../firmware/known_bugs.md#playback-engine-eq-and-now-playing-screen) |
+| The Custom EQ sliders don't do what they say | The labels are wrong. From left to right they really change **100, 315, 1000, 3150 and 10000 Hz**, and the positions stand for −10, −6, −3, 0, +3, +6 and +10 dB [AP30, code]. [Details](../firmware/audio_playback.md#equaliser-and-custom-eq) |
+| The equaliser does nothing | It is off for files of 24 bits or more, 192 kHz and DSD, and the player does not tell you [AP30, code]. It works for ordinary 16-bit files |
 | Too quiet or too loud over the whole range | Try **Settings → System → Gain Adjustment** (low or high gain). Turn the volume down first |
 
 ## Buttons and screen
