@@ -129,6 +129,9 @@ All blocks are 64 KiB windows unless noted [TRM fig 2-1].
   `GRF_SOC_CON0[8]`; the register chapter has it in `GRF_INTER_CON0` (the stock firmware writes it there) [TRM;
   AP30]. The stock firmware only ever writes 0 (crash handler, watchdog ISR, reboot path) [AP30]; what uses remap = 1 is
   not known (probably wake-up from the PMU low-power mode [?]).
+* **Writes to the boot ROM are ignored** (core A, no remap): words, half words and bytes at 0x0000, 0x008C and 0x3FFC cause no
+  fault, and the ROM stays the same. Reads just behind it (0x4000, 0xFFFC) and any access at 0x02000000 end in a bus fault.
+  Core B and writes behind the ROM were not tried [AP30, custom test image, 2026-12-29, three runs].
 * **Core B at 0.** Core B sees a 128 KiB alias of HIGHRAM0 at 0x00000000, so its vector table is the first words of
   HIGHRAM0 [TRM fig 2-1].
 
