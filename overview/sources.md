@@ -193,6 +193,13 @@ Sam Reviews (43565), cleg (43703), Lexfireview (43772), Zerstorer_GOhren (43762)
 Further discovery-thread and Watercooler posts that only link reviews or are short impressions were looked at but
 gave no separate facts.
 
+### Hidizs Discord server
+
+A thread of bug reports by a member of the server, 22 to 29 December 2026 (no public link; the author is not named here). It is
+the first source of 14 entries in [../firmware/known_bugs.md](../firmware/known_bugs.md), marked "first reported on Discord"
+there, and describes 2 more that were already known. Topics: writing to exFAT cards, the equaliser, genre lists, file names
+instead of titles, slow tag reading, switching off, late track starts and the date editor.
+
 ## Looked at, not applicable
 
 * [rockchip-linux/rknn-toolkit2](https://github.com/rockchip-linux/rknn-toolkit2) and the
