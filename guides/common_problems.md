@@ -117,9 +117,8 @@ The short version; [all details here](installing_firmware.md). Charge the batter
 5. If the screen stays dark or it stops at the same place each time, the firmware itself may be damaged.
 
 For step 5 there is a way that has worked on a real player: a small program inside the player can receive a new firmware over USB, even when the
-normal one doesn't run. It is the [recovery guide](recovery.md). It needs a computer, command-line tools and care,
-and at the moment no ready-made, tested tool for the AP30 is published with this documentation. If you have never done
-such a thing, ask the shop or Hidizs first.
+normal one doesn't run. It is the [recovery guide](recovery.md), with a small tool made for the AP30. It needs a computer with
+Linux, the command line and care. If you have never done such a thing, ask the shop or Hidizs first.
 
 > **Warning**
 > Guides for other players or other Rockchip devices don't fit. Never use a tool's "erase flash" (`rkdeveloptool ef`),

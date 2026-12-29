@@ -28,9 +28,9 @@ device with a deliberately broken firmware (see [Evidence](#evidence-the-hang-an
 You need:
 * a computer with a direct USB 2.0/3.x port (Linux used here; rkdeveloptool also runs on macOS; RKDevTool on Windows
   is untested on the AP30),
-* a Rockusb client that supports **read LBA (0x14), write LBA (0x15), per-command timeouts and read-back**
-  (rkdeveloptool can list and query the loader; for reads and writes a client with timeouts is safer, see
-  [Troubleshooting](#troubleshooting)),
+* **[ap30-recovery](https://github.com/ensui-dev/ap30-recovery)**, a small Python tool made for this. It writes only inside the two firmware slots and reads
+  every write back. Any other Rockusb client needs read LBA (0x14), write LBA (0x15), per-command timeouts and read-back;
+  rkdeveloptool is not a good choice for reads and writes here, see [Troubleshooting](#troubleshooting),
 * a known-good image: either your own backup of FW1 ([backup.md](backup.md)) or an official update file
   (`HIFIYFnn.IMG`, whose first 0x1C00000 bytes are exactly what the updater puts into a slot),
 * a charged battery.
@@ -123,6 +123,24 @@ Gotchas found on Linux [AP30]:
 
 ## Restore FW1
 
+**With [ap30-recovery](https://github.com/ensui-dev/ap30-recovery)**, in loader USB mode and with autosuspend off (above):
+
+```
+python3 ap30_recovery.py check HIFIYF23.IMG
+sudo python3 ap30_recovery.py restore HIFIYF23.IMG
+sudo python3 ap30_recovery.py restart
+```
+
+`check` needs no player: it says whether the file is whole and which official release it is. `restore` asks before it writes,
+reads every piece back and compares the whole slot at the end. If it stops halfway, leave the cable in and repeat the same
+command. Your own backup works too: give it the backup's `flash.bin`. After the button entry, `restart` usually comes back in the
+loader and the screen stays black: send it once more ([why](#leave-loader-usb-mode)).
+
+Tested on one player on 29 December 2026: a full backup and its comparison with the player (about 7 minutes each), a restore of the
+official `HIFIYF23.IMG` (81 seconds) and of a small unofficial image. Each time the second `restart` started the firmware [AP30].
+
+The same by hand, with another client:
+
 > **Warning**
 > * Target: **loader LBA 0 (FW1)** only, 0xE000 sectors. Never any LBA outside the FW slots, never the hidden area.
 > * Do not unplug or reset while writing. If the client reports a write or verify failure, run the same write again.
@@ -168,6 +186,7 @@ only images are wrong), just copy an official update file to the internal storag
 | "Overflow" or garbled data on the first command | stale data after a reset or suspend; drain the endpoint and retry once |
 | Read hangs | rkdeveloptool `rl` (infinite timeout) or reads larger than 16 sectors; use a client with timeouts and 16-sector reads |
 | Player stays black after leaving loader mode | the first DEVICE_RESET returned to the loader: reset again, or hold Power ~8 s |
+| The firmware starts, but the computer shows no player, or one error `-110` | not a failed restore: the player is waiting at its "USB Mode" screen. Choose **File Transfer** there, or wait: after about a minute it goes on by itself [AP30] |
 | Hub problems | a USB hub's port power cycle can knock the loader out; use a direct port [AP30] |
 | Unsure whether host or player | the full-speed/high-speed pattern was the same on two different laptops: it is the player's behaviour [AP30] |
 

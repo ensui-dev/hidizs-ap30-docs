@@ -10,6 +10,7 @@ factory update file recovered from it was byte-identical to the official downloa
 
 ## Contents
 - [What you get](#what-you-get)
+- [The short way](#the-short-way)
 - [Before you start](#before-you-start)
 - [Step 1: enter loader USB mode](#step-1-enter-loader-usb-mode)
 - [Step 2: identify the device](#step-2-identify-the-device)
@@ -31,9 +32,23 @@ factory update file recovered from it was byte-identical to the official downloa
 Not reachable over USB: physical sectors 0..63, which hold no data [AP30, read by a custom image]. Map of what is where:
 [../formats/idb_and_flash_layout.md](../formats/idb_and_flash_layout.md).
 
+## The short way
+
+[ap30-recovery](https://github.com/ensui-dev/ap30-recovery) does steps 2, 3 and the comparison of step 5 for the main dump:
+
+```
+sudo python3 ap30_recovery.py info
+sudo python3 ap30_recovery.py backup my-ap30
+sudo python3 ap30_recovery.py backup my-ap30 --check
+```
+
+Start loader USB mode first (step 1) and turn USB autosuspend off (below). The last two commands take about 7 minutes each. An
+interrupted backup goes on when you repeat the command. The hidden area (step 4) is not part of it; you don't need it to
+restore a firmware.
+
 ## Before you start
 
-* A Rockusb client that can read LBAs with **per-command timeouts**, at most **16 sectors per command**, and READ_SECTOR
+* For the way by hand: a Rockusb client that can read LBAs with **per-command timeouts**, at most **16 sectors per command**, and READ_SECTOR
   with **528-byte replies, one sector per command**, ideally resumable. rkdeveloptool's `rl` is not suitable on this
   loader: it uses infinite timeouts and hung once [AP30].
 * Linux: disable USB autosuspend (`echo -1 | sudo tee /sys/module/usbcore/parameters/autosuspend`) before plugging in
