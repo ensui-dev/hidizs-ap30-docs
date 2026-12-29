@@ -66,12 +66,12 @@ These sections are loaded when needed and share memory, so the same address appe
 
 | Address | Section | Bytes | Name | What it does |
 |---|---|---|---|---|
-| `0x0308C2B0` | 33 | 88 | `CoreB_SendCodecCmd` ? |  |
+| `0x0308C2B0` | 33 | 88 | `CoreB_OpenFileAndWait` | Gives core B the file to decode (mailbox channel 2, 0x65) and waits for its answer 0x66, 5,000,000 rounds at most |
 | `0x0308C308` | 33 | 1048 | `CoreB_StartCodec` |  |
 | `0x0308CFBE` | 33 | 78 | `CoreB_WaitStop` |  |
 | `0x0308D024` | 33 | 72 | `CoreB_StopCodec` | Waits until core B has stopped, then switches its clock off and resets it |
 | `0x0308D076` | 33 | 436 | `CoreB_MboxIrq` ? | B->A mailbox channel 1: decoder status/buffer commands (2, 3, 4, 7...) from core B |
-| `0x0308D23A` | 33 | 340 | `CoreB_FileService` | B->A mailbox channel 2: core B file requests (0x66 read, 0x67 seek, 0x68 ..., 0x75) served with Fs_ReadBytes/Seek/Write/Close, answer via A2B |
+| `0x0308D23A` | 33 | 340 | `CoreB_FileService` | B->A mailbox channel 2: core B's file requests (0x69 seek, 0x6b read, ...) served with Fs_ReadBytes/Seek/Write/Close, answer via A2B. 0x66 is core B's answer to 0x65, not a request |
 
 ## Cover art
 
@@ -79,7 +79,7 @@ These sections are loaded when needed and share memory, so the same address appe
 |---|---|---|---|---|
 | `0x0308580C` | 18 | 1910 | `Cover_Id3FindPicFrame` ? |  |
 | `0x030861C0` | 18 | 228 | `Cover_Id3Parse` ? |  |
-| `0x03086594` | 18 | 1380 | `Cover_ExtractPictureBlock` ? | FLAC/OGG "METADATA_BLOCK_PICTURE": base64/OGG pages -> temporary file "PICTURE OGG" (Fs_NewHiddenFile/Write/Delete) |
+| `0x03086594` | 18 | 1380 | `Cover_ExtractPictureBlock` ? | OGG only: the comment "METADATA_BLOCK_PICTURE" (base64 across OGG pages) -> temporary file "PICTURE OGG" (Fs_NewHiddenFile/Write/Delete). FLAC picture blocks are read in place, not here |
 | `0x03086B82` | 18 | 1350 | `Cover_GetPicInfo` | -> ID3; APE -> "APETAGEX" + "Cover Art (front)"; FLAC/OGG -> picture block |
 | `0x03087198` | 18 | 226 | `Cover_StartDecode` |  |
 | `0x0308758A` | 18 | 106 | `Cover_DrawNextRow` ? | Decodes one row (JPEG 0x0308b066) and Gui_DrawBitmap at (x, y + row) |
@@ -618,7 +618,7 @@ These sections are loaded when needed and share memory, so the same address appe
 | `0x030829FE` | 32 | 186 | `SetDetail_Init` | Detail page +0x14: Rtc_Fetch, BCD -> editable year (2000 + yy), month, day, hour, minute, second |
 | `0x03082AB8` | 32 | 16 | `SetDetail_Deinit` | Detail page +0x18 |
 | `0x03082AC8` | 32 | 4 | `SetDetail_Service` | Detail page +8: returns 0 |
-| `0x03082AE8` | 32 | 162 | `SetDetail_ClampDate` ? | Keeps the edited date valid (days per month) |
+| `0x03082AE8` | 32 | 162 | `SetDetail_StepField` | Date and time editor: steps the chosen field up or down, from one limit round to the other. The month's length is only looked at when the day itself is stepped |
 | `0x03082B8A` | 32 | 398 | `SetDetail_EditTime` | Date/time field editing; A writes back as BCD with Rtc_Store, closes the page |
 | `0x03082D18` | 32 | 340 | `SetDetail_Key` | Detail page +0xc: time editing keys, volume, back |
 | `0x03082ED8` | 32 | 50 | `SetDetail_InitScroll` ? | ScrollText_Init |

@@ -265,8 +265,8 @@ section	address	bytes	name	purpose	description
 0	0x03058FE2	64	ExFat_NameHash	inferred	ExFAT NameHash over the up-cased UTF-16 name
 0	0x03059022	146	Fs_FindEntryByName	inferred	
 0	0x030590D8	374	Fat_ReadLongName	inferred	Assembles a VFAT long file name
-0	0x0305924E	420	Fs_MatchName	inferred	
-0	0x03059484	228	Fat_FindShortName	inferred	8.3 lookup (used by Fs_OpenFile / Fs_RemoveFile)
+0	0x0305924E	420	ExFat_FindEntryByName	read from code	exFAT: looks for a name in a folder's entry sets
+0	0x03059484	228	ExFat_GetDirChain	read from code	exFAT: follows a path with ExFat_FindEntryByName and gives the folder's first cluster (used by Fs_OpenFile / Fs_RemoveFile)
 0	0x03059568	174	Fat_FindByName	inferred	
 0	0x0305967A	248	Lfn_ExtractChars	inferred	13 chars per VFAT LFN entry
 0	0x03059772	298	Fat_GetLfnForEntry	inferred	
@@ -307,10 +307,10 @@ section	address	bytes	name	purpose	description
 0	0x0305C2AE	182	Fs_GetLongNameAt	inferred	
 0	0x0305C800	70	Fs_ExtensionTypeIndex	inferred	
 0	0x0305C848	246	Fat_FreeClusterChain	read from code	
-0	0x0305C93E	168	Fat_ChainOp	inferred	
+0	0x0305C93E	168	Fat_WriteClusterEntry	read from code	Writes one cluster's entry in the FAT: FAT12, FAT16, FAT32 or exFAT; leaves out clusters 0 and 1
 0	0x0305C9E6	120	Fat_AllocClusterA	inferred	
 0	0x0305CA5E	176	Fat_ExtendChain	inferred	
-0	0x0305CB0E	192	Fat_FindFreeCluster	inferred	Uses the exFAT bitmap when g_fat_type == 3
+0	0x0305CB0E	192	ExFat_AllocCluster	read from code	exFAT: takes a free cluster from the bitmap, marks it used and lowers the free-space count
 0	0x0305CBF0	58	Fdt_StoreEntry	inferred	Writes a directory entry back
 0	0x0305CC2A	72	Fs_ReadBytesCached	inferred	
 0	0x0305CC72	122	Fdt_StoreRootEntry	inferred	Writes a directory entry into the fixed root directory (FAT12 / FAT16)
@@ -318,7 +318,7 @@ section	address	bytes	name	purpose	description
 0	0x0305CD9E	414	Fdt_Locate	inferred	
 0	0x0305CF3C	674	Dir_Create	inferred	
 0	0x0305D2C8	176	Dir_FindFreeEntries	inferred	
-0	0x0305D378	560	Fdt_WriteEntry	inferred	
+0	0x0305D378	560	ExFat_AddEntrySet	read from code	exFAT: finds free directory entries for a new file's entry set and writes it
 0	0x0305D5FA	140	File_DeleteEntry	inferred	
 0	0x0305D686	88	ExFat_DeleteEntrySet	inferred	Checks entry type 0x85 (exFAT File entry)
 0	0x0305D6DE	108	File_UpdateDirEntry	inferred	On close: size / cluster
@@ -818,7 +818,7 @@ section	address	bytes	name	purpose	description
 18	0x030857FE	14	Exif_SeekChecked	inferred	
 18	0x0308580C	1910	Cover_Id3FindPicFrame	inferred	
 18	0x030861C0	228	Cover_Id3Parse	inferred	
-18	0x03086594	1380	Cover_ExtractPictureBlock	inferred	FLAC/OGG "METADATA_BLOCK_PICTURE": base64/OGG pages -> temporary file "PICTURE OGG" (Fs_NewHiddenFile/Write/Delete)
+18	0x03086594	1380	Cover_ExtractPictureBlock	inferred	OGG only: the comment "METADATA_BLOCK_PICTURE" (base64 across OGG pages) -> temporary file "PICTURE OGG" (Fs_NewHiddenFile/Write/Delete). FLAC picture blocks are read in place, not here
 18	0x03086B82	1350	Cover_GetPicInfo	read from code	-> ID3; APE -> "APETAGEX" + "Cover Art (front)"; FLAC/OGG -> picture block
 18	0x03087198	226	Cover_StartDecode	read from code	
 18	0x0308727A	254	ImgThumb_DecodeLoop	inferred	Decodes and draws rows, Wdt_Kick, aborts on a key
@@ -1092,7 +1092,7 @@ section	address	bytes	name	purpose	description
 32	0x030829FE	186	SetDetail_Init	read from code	Detail page +0x14: Rtc_Fetch, BCD -> editable year (2000 + yy), month, day, hour, minute, second
 32	0x03082AB8	16	SetDetail_Deinit	read from code	Detail page +0x18
 32	0x03082AC8	4	SetDetail_Service	read from code	Detail page +8: returns 0
-32	0x03082AE8	162	SetDetail_ClampDate	inferred	Keeps the edited date valid (days per month)
+32	0x03082AE8	162	SetDetail_StepField	read from code	Date and time editor: steps the chosen field up or down, from one limit round to the other. The month's length is only looked at when the day itself is stepped
 32	0x03082B8A	398	SetDetail_EditTime	read from code	Date/time field editing; A writes back as BCD with Rtc_Store, closes the page
 32	0x03082D18	340	SetDetail_Key	read from code	Detail page +0xc: time editing keys, volume, back
 32	0x03082ED8	50	SetDetail_InitScroll	inferred	ScrollText_Init
@@ -1130,7 +1130,7 @@ section	address	bytes	name	purpose	description
 33	0x0308C016	294	Playback_SelectCpuFreq	read from code	
 33	0x0308C146	164	Playback_SeekToTime	read from code	
 33	0x0308C1EA	198	Playback_OpenDecoder	inferred	Opens the decoder and reads length, sample rate, bitrate, channels and bit depth
-33	0x0308C2B0	88	CoreB_SendCodecCmd	inferred	
+33	0x0308C2B0	88	CoreB_OpenFileAndWait	read from code	Gives core B the file to decode (mailbox channel 2, 0x65) and waits for its answer 0x66, 5,000,000 rounds at most
 33	0x0308C308	1048	CoreB_StartCodec	read from code	
 33	0x0308C842	80	Playback_ReadTags	read from code	Clears the tag block 0x03048580, File_OpenByLocation + Tag_ReadFileInfo (not for WMA, codec 1)
 33	0x0308C8CC	34	Playback_RegisterIrq	inferred	IRQ 0xe (priority 0xe0) -> 0x030661a5; no callers
@@ -1144,7 +1144,7 @@ section	address	bytes	name	purpose	description
 33	0x0308D00C	24	Playback_UnregisterIrq	inferred	IRQ 0xe off; no callers
 33	0x0308D024	72	CoreB_StopCodec	read from code	Waits until core B has stopped, then switches its clock off and resets it
 33	0x0308D076	436	CoreB_MboxIrq	inferred	B->A mailbox channel 1: decoder status/buffer commands (2, 3, 4, 7...) from core B
-33	0x0308D23A	340	CoreB_FileService	read from code	B->A mailbox channel 2: core B file requests (0x66 read, 0x67 seek, 0x68 ..., 0x75) served with Fs_ReadBytes/Seek/Write/Close, answer via A2B
+33	0x0308D23A	340	CoreB_FileService	read from code	B->A mailbox channel 2: core B's file requests (0x69 seek, 0x6b read, ...) served with Fs_ReadBytes/Seek/Write/Close, answer via A2B. 0x66 is core B's answer to 0x65, not a request
 33	0x0308D424	92	Playback_Stop	inferred	Cmd 0xe8: fade, wait, state 4 (stopped)
 33	0x0308D480	196	Playback_Resume	read from code	
 33	0x0308D544	168	Playback_RestartOutput	inferred	Cmd 0xe9: seek to the current time, flush, first PCM block, DMA restart

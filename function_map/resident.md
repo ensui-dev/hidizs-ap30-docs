@@ -190,7 +190,6 @@ Section 0 is always in memory: drivers, file systems, drawing, text, keys, power
 | `0x0305CC72` | 122 | `Fdt_StoreRootEntry` ? | Writes a directory entry into the fixed root directory (FAT12 / FAT16) |
 | `0x0305CCEC` | 178 | `Fdt_StoreEntryAt` ? | Writes a directory entry at (folder, index); the root of FAT12 / FAT16 goes through Fdt_StoreRootEntry |
 | `0x0305CD9E` | 414 | `Fdt_Locate` ? |  |
-| `0x0305D378` | 560 | `Fdt_WriteEntry` ? |  |
 
 ## Disks
 
@@ -252,8 +251,12 @@ Section 0 is always in memory: drivers, file systems, drawing, text, keys, power
 | `0x03058E5A` | 58 | `ExFat_EntrySetChecksum` ? |  |
 | `0x03058E94` | 140 | `ExFat_UpcaseChar` ? | Up-case table lookup |
 | `0x03058FE2` | 64 | `ExFat_NameHash` ? | ExFAT NameHash over the up-cased UTF-16 name |
+| `0x0305924E` | 420 | `ExFat_FindEntryByName` | exFAT: looks for a name in a folder's entry sets |
+| `0x03059484` | 228 | `ExFat_GetDirChain` | exFAT: follows a path with ExFat_FindEntryByName and gives the folder's first cluster (used by Fs_OpenFile / Fs_RemoveFile) |
 | `0x0305B12A` | 148 | `ExFat_BitmapFindFree` ? |  |
 | `0x0305B1BE` | 120 | `ExFat_BitmapSetRun` ? | Sets or clears a run of bits in the exFAT allocation bitmap |
+| `0x0305CB0E` | 192 | `ExFat_AllocCluster` | exFAT: takes a free cluster from the bitmap, marks it used and lowers the free-space count |
+| `0x0305D378` | 560 | `ExFat_AddEntrySet` | exFAT: finds free directory entries for a new file's entry set and writes it |
 | `0x0305D686` | 88 | `ExFat_DeleteEntrySet` ? | Checks entry type 0x85 (exFAT File entry) |
 | `0x0305D74A` | 240 | `ExFat_NameExists` ? | Checks whether a name already exists in an exFAT folder; changes nothing |
 
@@ -274,14 +277,12 @@ Section 0 is always in memory: drivers, file systems, drawing, text, keys, power
 | `0x0305857A` | 548 | `Fat_FormatVolume` ? |  |
 | `0x030589D0` | 88 | `Fat_ClusterToFatSector` |  |
 | `0x030590D8` | 374 | `Fat_ReadLongName` ? | Assembles a VFAT long file name |
-| `0x03059484` | 228 | `Fat_FindShortName` ? | 8.3 lookup (used by Fs_OpenFile / Fs_RemoveFile) |
 | `0x03059568` | 174 | `Fat_FindByName` ? |  |
 | `0x03059772` | 298 | `Fat_GetLfnForEntry` ? |  |
 | `0x0305C848` | 246 | `Fat_FreeClusterChain` |  |
-| `0x0305C93E` | 168 | `Fat_ChainOp` ? |  |
+| `0x0305C93E` | 168 | `Fat_WriteClusterEntry` | Writes one cluster's entry in the FAT: FAT12, FAT16, FAT32 or exFAT; leaves out clusters 0 and 1 |
 | `0x0305C9E6` | 120 | `Fat_AllocClusterA` ? |  |
 | `0x0305CA5E` | 176 | `Fat_ExtendChain` ? |  |
-| `0x0305CB0E` | 192 | `Fat_FindFreeCluster` ? | Uses the exFAT bitmap when g_fat_type == 3 |
 | `0x0305D83A` | 106 | `Fat_WriteShortEntry` ? |  |
 | `0x0305D8CC` | 88 | `Fat_ZeroCluster` ? |  |
 | `0x0305E124` | 78 | `Fat_ChainLength` ? |  |
@@ -312,7 +313,6 @@ Section 0 is always in memory: drivers, file systems, drawing, text, keys, power
 | `0x03058852` | 218 | `FileSys_MakeVolume` | Formats a volume |
 | `0x0305892C` | 164 | `FileSys_Probe` ? |  |
 | `0x03059022` | 146 | `Fs_FindEntryByName` ? |  |
-| `0x0305924E` | 420 | `Fs_MatchName` ? |  |
 | `0x030598B0` | 54 | `Fs_ResetState` | Clears FAT cache and the open-file table |
 | `0x03059C18` | 394 | `Fs_OpenFile` | Returns handle or -1; name83 = 11-char 8.3 name without dot |
 | `0x03059E26` | 328 | `Fs_CloseFile` |  |
