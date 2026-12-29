@@ -323,18 +323,19 @@ values: [../hardware/audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md).
   7 classic, 8 rock [AP30]. A preset sets up a 21-entry filter bank; the pre-gain step is chosen from preset and
   volume [AP30].
 - **Custom EQ**: a 5-band user curve edited in the settings (overlay 32) [AP30]. Its UI: [ui_and_settings.md](ui_and_settings.md).
-  The labels on the screen are wrong [AP30, code]:
+  The labels on the screen are wrong [AP30, code; measured in emulation with V1.8.3]:
 
   | Label | 60 | 300 | 1K | 3K | 6K |
   |---|---|---|---|---|---|
   | Real centre at 44.1 kHz | 100 Hz | 315 Hz | 1000 Hz | 3150 Hz | 10000 Hz |
 
   The seven slider positions are −10, −6, −3, 0, +3, +6 and +10 dB, not even steps between −6 and +6 dB.
+  Custom lowers the level by 12 dB to leave room for the boosts, also with all sliders in the middle.
 - **Other sample rates**: files from 32 to 176.4 kHz use the 44.1 kHz filters, so every band shifts with the rate (100 Hz acts
   at 218 Hz in a 96 kHz file) [AP30, code].
 - **V1.7.8 and V1.8.3 skip the EQ entirely** when the sample rate is 192 kHz, the codec is DSD, or the stream is 24-bit or more;
   the factory 5.0.0 gated it only on the preset [AP30, code]. So presets and Custom EQ do nothing for these files, without a
-  notice; not checked by ear. Probably a CPU-budget fix for stutter [?].
+  notice; in emulation the output is identical bit for bit. Probably a CPU-budget fix for stutter [?].
 - EQ adds its own clock profiles (frequency modules 0x17-0x19) while active [AP30].
 - Known defects in the preset gain table and the "all-zero user EQ" check: [known_bugs.md](known_bugs.md).
 
@@ -444,7 +445,6 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
   switch: measured, [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md)).
 - What output level the "low" gain setting really gives (reserved code) [?].
 - Do 11.025 / 22.05 / 64 / 128 kHz play at the right speed on the AP30? [?] (176.4 kHz: 0.68 % fast, measured.)
-- An audible check that the EQ stays off for hi-res files (certain from the code).
 - How the 4.4 mm plug is detected, if at all: no input tested reacts to it (3.5 mm = GPIO0_13, measured) [?].
 
 ## Sources
