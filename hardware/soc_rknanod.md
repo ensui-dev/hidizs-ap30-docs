@@ -564,7 +564,7 @@ What core A gets when a pointer is wrong [AP30, custom test images, one unit, 20
 
 Neither core has an MPU, but the Cortex-M3's own debug block can report writes to a chosen address range, without a debugger.
 Core A has **4 comparators** (`DWT_CTRL` reads 0x4F000000), each for one range of up to 32 KiB [AP30, custom test image, one
-unit]. Core B has the same kind of core; not tested.
+unit]. Core B has the same kind of core; not tested. The test and its results: [T32](https://munix.ensui.dev/docs/milestones/t32) in the MUNIX docs.
 
 It is **off after every reset**: `DEMCR` and `DWT_FUNCTION0` read 0 when the boot loader hands over [AP30, measured]. The stock
 firmware V1.7.8 never turns it on [AP30, code].
