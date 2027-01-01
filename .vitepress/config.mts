@@ -137,15 +137,18 @@ export default defineConfig({
     nav: [
       { text: 'Overview', link: '/overview/device' },
       { text: 'Hardware', link: '/hardware/', activeMatch: '^/hardware/(?!photos)' },
-      { text: 'Photos', link: '/hardware/photos' },
       { text: 'Firmware', link: '/firmware/' },
       { text: 'Guides', link: '/guides/' },
-      { text: 'Testing', link: '/testing/' },
       { text: 'Projects', link: '/related/community_projects', activeMatch: '^/related/' },
       { text: 'Research', link: 'https://ap30re.ensui.dev' },
-      { text: 'Contribute', link: '/CONTRIBUTING' },
+      // the bar holds no more than this in a narrow window; the rest goes in here
+      { text: 'More', items: [
+        { text: 'Photos', link: '/hardware/photos' },
+        { text: 'Test equipment', link: '/testing/' },
+        { text: 'Contribute', link: '/CONTRIBUTING' },
+      ] },
     ],
-    sidebar: sidebar(),
+    sidebar: [...sidebar(), { text: 'Research: how it was found', link: 'https://ap30re.ensui.dev' }],
     outline: { level: [2, 3] },
     search: { provider: 'local' },
     socialLinks: [{ icon: 'github', link: repo }],

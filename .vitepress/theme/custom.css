@@ -14,3 +14,9 @@
 @media (max-width: 640px) {
   .vp-doc .mermaid-diagram.rendered svg { min-width: 560px; }
 }
+/* Small windows: the menu bar doesn't fit beside the search box, so use the phone's menu button up to 1099 px. */
+@media (min-width: 768px) and (max-width: 1099px) {
+  .VPNavBar .VPNavBarMenu.menu { display: none; }
+  .VPNavBar .VPNavBarHamburger.hamburger { display: flex; }
+  .VPNav .VPNavScreen.VPNavScreen { display: block; }
+}
