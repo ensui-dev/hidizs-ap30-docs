@@ -329,7 +329,7 @@ AP30 [TRM, AP30]. [../hardware/display.md](../hardware/display.md)
 [AP30]. [../firmware/power_management.md](../firmware/power_management.md)
 
 **Write-mask register** — a Rockchip register style where the upper 16 bits of a 32-bit write select which of the
-lower 16 bits change. Example: writing 0xFFFF18AF to `PMU_SYS_REG3` sets all 16 low bits to 0x18AF [TRM, AP30].
+lower 16 bits change. Example: writing 0x00040004 to `CRU_SOFTRST_CON3` sets only bit 2 [TRM].
 [conventions.md](conventions.md#registers)
 
 ## Sources

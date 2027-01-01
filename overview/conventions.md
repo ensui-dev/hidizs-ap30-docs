@@ -102,9 +102,11 @@ packet
 
 Examples:
 
-* Setting the boot-mode marker: write `0xFFFF18AF` to `PMU_SYS_REG3` → low 16 bits become 0x18AF [AP30].
 * Asserting core B's reset: write `(1 << (16+2)) | (1 << 2)` = `0x00040004` to `CRU_SOFTRST_CON3`; releasing it:
   `0x00040000` [TRM].
+* A value of this form doesn't prove a mask: the firmware writes the boot-mode marker to `PMU_SYS_REG3` as `0xFFFF18AF`,
+  but the manual describes that register as plain 32-bit storage
+  ([boot_loader.md](../firmware/boot_loader.md#boot-markers-in-pmu_sys_reg3)).
 * The firmware's clock-gate / soft-reset helpers address a bit with one number, **id = register index × 16 + bit**
   (gates at CRU +0x80, resets at CRU +0xC0). Example: id 0x32 = `SOFTRST_CON3` bit 2 = core B reset [AP30 + TRM].
 

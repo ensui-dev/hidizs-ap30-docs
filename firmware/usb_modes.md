@@ -150,7 +150,8 @@ between the firmware, the boot loader and the ROM ([boot_loader.md](boot_loader.
 
 * The firmware **never reads** the register; its only access is the 0x18af write [AP30].
 * The external 8 s Power reset clears it (power-on-class reset) [AP30, measured on a device].
-* The write uses the PMU's write-mask convention (upper half = mask), hence 0xFFFF18AF [AP30].
+* The firmware writes 0xFFFF18AF [AP30]. That has the form of a masked write, but the manual describes no mask for this
+  register [TRM ch5.4.2]; only the low half matters for the marker.
 
 ## USB audio: hand-over to the Realtek chip
 

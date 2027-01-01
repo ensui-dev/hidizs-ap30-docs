@@ -141,8 +141,10 @@ detected", "ADCounter =%d", "adc time out", "Vbus err", "power down" [AP30].
 
 ## Boot markers in PMU_SYS_REG3
 
-`PMU_SYS_REG3` is at 0x5002004C. Like other Rockchip registers it is written with a mask in the upper 16 bits, so a
-write of `0xFFFF18AF` sets the low half to `0x18AF` [AP30; TRM]. The low half survives a soft reset (Cortex-M
+`PMU_SYS_REG3` is at 0x5002004C. The loader and the firmware write it as `0xFFFF0000 | marker`, for example
+`0xFFFF18AF`, and the loader compares only the low half [AP30]. Whether the upper half acts as a write mask, as in other
+Rockchip registers, is open: the manual describes a plain 32-bit register without a mask [TRM ch5.4.2], and the whole
+word has not been noted from a player. For the markers it makes no difference. The low half survives a soft reset (Cortex-M
 `SYSRESETREQ`) and is cleared by a power-on-class reset, including the ~8 s Power long-press reset [AP30, measured].
 
 | Low 16 bits | Written by | Effect at the next boot | Tag |
