@@ -39,6 +39,7 @@ None of these projects is made or supported by Hidizs.
 |---|---|
 | solve a problem with your player | [Common problems and what to do](guides/common_problems.md) |
 | know what the AP30 is and which versions exist | [overview/device.md](overview/device.md), [overview/firmware_releases.md](overview/firmware_releases.md) |
+| know in plain words how long the battery lasts, how loud the player gets and why the screen or a card behaves as it does | [Explained](explained/README.md) |
 | understand the hardware | [hardware/README.md](hardware/README.md) |
 | understand how the stock firmware works | [firmware/README.md](firmware/README.md) |
 | change a picture or a word in the menus | [Change a picture or a text](guides/change_a_picture_or_text.md) |
@@ -62,6 +63,11 @@ overview/
   glossary.md                terms and abbreviations
   sources.md                 every external source (datasheets, TRM, community projects, reviews), with links
   conventions.md             tags, number formats, register notation, how pages are structured
+explained/
+  README.md                  index of the short pages in plain words
+  battery_and_charging.md    play time, what uses power, the battery display, charging, storing the player
+  sound_and_loudness.md      what the converter can do, how loud each volume is, safe listening times
+  screen_keys_and_card.md    smearing and tearing, brightness, keys and wheel, why not to pull the card
 hardware/
   README.md                  block diagram and index
   soc_rknanod.md             Rockchip RKNanoD: cores, memory map, buses, clocks, interrupts, peripherals overview

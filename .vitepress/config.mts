@@ -19,6 +19,7 @@ const base = process.env.DOCS_BASE ?? '/'
 // the single place that defines the structure.
 const sections: { dir: string; title: string }[] = [
   { dir: 'overview', title: 'Overview' },
+  { dir: 'explained', title: 'Explained' },
   { dir: 'hardware', title: 'Hardware' },
   { dir: 'firmware', title: 'Firmware' },
   { dir: 'function_map', title: 'Function map' },
