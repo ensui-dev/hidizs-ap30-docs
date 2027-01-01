@@ -183,6 +183,11 @@ references `0x60090000 + 0x0C` from two routines that are never called (a second
   when unused [TRM ch12.1]. The ch1.1 feature list says "64KB/bank" instead. Whether a gated bank keeps its contents is
   not stated: treat it as lost until tested [TRM; ?]. The stock firmware never gates SYSRAM or PMU-SRAM banks and gates
   all HIGHRAM banks whenever core B is off [AP30].
+* **Collisions are per RAM, not per 32 KiB block.** One bus port and one converter sit in front of all blocks of a RAM
+  [TRM fig. 12-1], so two masters in the same RAM wait for each other even in different blocks [?, inferred from the
+  figure]. There are five such ports: SYSRAM0, SYSRAM1, HIGHRAM0, HIGHRAM1 and PMU-SRAM. Measured: core B reading HIGHRAM1
+  at 35 MB/s slowed DMA there by 8-12 %, and DMA in HIGHRAM0 by 32-38 % [AP30, device test with a custom image, one unit,
+  2026-12-22].
 * **Totals.** Core A has 640 KiB (SYSRAM0 + SYSRAM1 + PMU-SRAM) at all times; HIGHRAM adds 384 KiB only while PD_HIGH
   is powered [TRM ch12.1].
 * **Byte, half-word and word** accesses work on every SRAM [TRM ch12.1].

@@ -4,7 +4,7 @@ Status: draft, 2026-11, updated 2026-12
 
 The AP30 has a 2.0" IPS panel showing **296×240** pixels, connected by a 22-pin FPC and driven over an **8-bit
 i8080 ("MCU") bus** by the RKNanoD's LCD controller (**VOP**). The panel's controller IC is not marked; its vendor
-command set (`DF 98 53` unlock, `DE` page select) matches the **Jadard JD9853** family [?]. It is a 240×320
+command set (`DF 98 53` unlock, `DE` page select) and its whole init sequence show a **Jadard JD9853**. It is a 240×320
 controller used in landscape (320×240), of which columns 24-319 are visible. Pixels are **RGB565**. The bus is
 write-only (the VOP has no RD pin, and no TE input is used). The backlight is **PWM0 channel 0 on GPIO2_4 at
 15 kHz**; the panel reset is GPIO2_15. This page holds the panel facts, the full init sequence as data, the VOP
@@ -41,7 +41,7 @@ More photos: [photos.md](photos.md).
 |---|---|---|
 | Panel | 2.0" IPS, 296×240 visible, not touch | [WEB] spec, [AP30] |
 | Flex | 22 pins, printed `FDT0201B015-V02`; no controller marking visible | [AP30] |
-| Controller | JD9853-class (vendor unlock `DF 98 53`, page select `DE`) | command pattern [AP30], part [?] |
+| Controller | Jadard **JD9853** (vendor unlock `DF 98 53`, page select `DE`) | init sequence [AP30], compared with a maker's demo code for this controller [WEB] |
 | Native frame | 240×320 portrait, used rotated (MADCTL 0xA0) as 320×240; visible columns 24..319 | [AP30], native size [?] |
 | Pixel format | RGB565 (COLMOD 0x05) | [AP30] |
 | Interface | 8-bit i8080 through the VOP (base 0x60070000): D0-D7, WR, RS, CS; write only | [AP30 + TRM] |
@@ -66,7 +66,11 @@ More photos: [photos.md](photos.md).
 
 ## Panel and controller
 
-- **Controller guess: Jadard JD9853 class** [?]. Evidence: the vendor "password" `DF 98 53`, page select `DE 00` /
+- **Controller: Jadard JD9853.** The stock init sequence sends the same bytes in the same order as EastRising's demo code
+  for its ER-TFT020A1-4 module, a 2.0" 240×296 IPS panel with this controller: all vendor registers and both gamma
+  tables. Only the orientation byte (MADCTL) and the reset pulse differ [AP30 + WEB]. The AP30's panel has another flex (22 pins, 8-bit
+  bus; the module has 15 pins and SPI), so the glass and its tuning are probably the same, but not the module [?].
+  The pattern of the commands: the vendor "password" `DF 98 53`, page select `DE 00` /
   `DE 01`, vendor registers B2, B7, BB, C0-C4, C8, D0, D7, E6, BE, and standard MIPI-DCS commands for everything else
   [AP30]. The `DF` unlock with JD-style paging is not the ST7789 command set; the Echo Mini's two panels are
   ST7789-type, with E0/E1 gamma and no paging [EM].
@@ -294,7 +298,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 
 | # | Question | How it could be answered |
 |---|---|---|
-| 1 | Exact controller part (JD9853?) | compare the init table with a JD9853 datasheet; read the ID (0x04 / 0xDA-0xDC) with a bit-banged RD once the RD pin is known |
+| 1 | ~~Exact controller part~~ JD9853 (init sequence equals a maker's code for it); its ID has not been read | read the ID (0x04 / 0xDA-0xDC) with a bit-banged RD once the RD pin is known |
 | 2 | 22-pin FPC pinout (RD, TE, backlight, supplies) | continuity with the panel unplugged |
 | 3 | Is TE routed to any SoC pin? (Frame rate: 59.95 Hz, measured) | scope the FPC's TE pin (TE is enabled, so pulses should appear) |
 | 4 | ~~Which clock `VOP_MCU_TIMING` counts~~ hclk at 48 and 200 MHz (device test); the exact strobe waveform | logic analyser on WRN |

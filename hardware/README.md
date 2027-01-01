@@ -79,7 +79,7 @@ flowchart TD
     PK["Power key<br/>(wheel press)"]
     SOC["Rockchip RKNanoD-G<br/>LFBGA121, 2× Cortex-M3<br/>24 MHz crystal"]
     USBC --> CHG
-    CHG -->|"VBUS sense (GRF bit)<br/>“full” → GPIO2_3"| SOC
+    CHG -->|"VBUS sense (GRF bit)<br/>charging status → GPIO2_3"| SOC
     SOC -->|"GPIO1_0 (charge ctl?)"| CHG
     CHG --- BAT --> REG
     BAT -->|"SARADC ch0 (2:1 divider)"| SOC
@@ -130,7 +130,7 @@ Part identifications from the package markings of an opened retail unit [AP30]; 
 | Headphone amplifier | Richtek **RT6863** (marked `6863D`) | 10 leads, 5 on each of two sides [AP30 photo] | [AP30] marking + vendor spec [WEB] |
 | Internal storage | marked **`TM3F4GUAI`** (logo "TM"), Titan Micro **TM3F04GUAI**, 4 Gbit SD NAND (by marking, high confidence) | 8-pad LGA, ~6×8 mm | marking [AP30], vendor [?] |
 | USB-audio chip (DAC mode) | Realtek **ALC5686** | QFN-48 | [AP30] marking + USB IDs |
-| Bluetooth | **JieLi** SoC marked `…-56C4` (probably AC6956C4 [?]) | QFN-32 | [AP30] marking |
+| Bluetooth | **JieLi** SoC marked `…-56C4` (AC6956C by its marking) | QFN-32 | [AP30] marking |
 | RTC | AnalogTek **AT85163S** (PCF85163-style numbering [?]) | 8-pin MSOP | [AP30] marking |
 | USB / signal switch | marked `7227`, best match SGMicro SGM7227, a USB 2.0 DPDT switch | 10-lead leadless | [WEB, ?] |
 | Crystals | 24.000 MHz (SoC), 24.576 MHz (DAC), 24.000 MHz (ALC5686), 24.000 MHz (JieLi), 2-pad RTC crystal | SMD | [AP30] markings; RTC frequency [?] |

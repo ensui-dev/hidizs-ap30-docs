@@ -4,8 +4,9 @@ Status: draft, 2026-11, updated 2026-12
 
 After the CS43198 DAC, the analog signal goes through a **Richtek RT6863** headphone amplifier to **two jacks**:
 a 3.5 mm single-ended output and a 4.4 mm balanced output (vendor spec). The amplifier sits on board side B between
-the left jack and the USB-C connector. No public datasheet for the RT6863 was found, so its pins and features are
-inferred from the board and from what the firmware switches. The firmware detects headphones with two GPIOs but
+the left jack and the USB-C connector. By its listing it is a **dual audio op amp with an enable pin**, not a headphone
+driver with its own pop suppression [WEB]. Its datasheet was not found, so details are inferred from the board and from
+what the firmware switches. The firmware detects headphones with two GPIOs but
 treats them as one event: it does not know which jack is in use. This page collects what is known about the analog
 output stage.
 
@@ -54,7 +55,10 @@ More photos: [photos.md](photos.md).
   the RT6863 in his AP30 review, and the board shows the RT6863, so this is most likely a slip [WEB]. Only open way
   it could hold: one of the unidentified parts near the jacks (`A80Q`, a 16-lead leadless part left of the RT6863, possibly a WSP6580Q audio switch [?])
   is an SG Micro part [?].
-- No inductor sits around the RT6863, so it is a linear headphone driver [AP30, ?].
+- **Type:** a dual audio op amp with an enable pin, by Richtek's product listing [WEB]. No inductor sits around it, which fits a
+  linear part [AP30]. The data sheet of a similarly named part from another maker (Semiteh SRT6863) lists no gain pin, no
+  pop suppression and ±2.5 to ±17 V supplies [WEB; whether that holds for the RT6863 ?]. Then external resistors set the gain,
+  and protection against pops has to come from the mute line [?].
 - Whether the RT6863 drives both outputs (four channels for balanced plus a single-ended pair) or whether the
   CS43198's own headphone stage drives one of them is not established [?]. The CS43198 has an integrated
   headphone output stage with a Class H supply that the firmware enables (`0x0B0000` = 0x1E, VP_LDO 3.0 V)
@@ -84,7 +88,7 @@ What the firmware does with each line [AP30], and what a test image measured by 
 
 | Pin (ball) | Behaviour | Candidate role |
 |---|---|---|
-| GPIO2_1 (A5) | **1 = muted**: set on volume 0, before a user stop, when leaving USB DAC mode, at player exit and power-off; cleared ~0.5 s after playback starts, on any non-zero volume while playing, and in USB DAC mode | **mute: 1 silences the output** [measured]; which part it acts on (DAC, amp or a mute FET) [?]. On the Echo Mini this pin was the DAC reset [EM]; on the reference board it is the charger status pin [WEB] EVK |
+| GPIO2_1 (A5) | **1 = muted**: set on volume 0, before a user stop, when leaving USB DAC mode, at player exit and power-off; cleared ~0.5 s after playback starts, on any non-zero volume while playing, and in USB DAC mode | **mute: 1 silences the output** [measured]; which part it acts on [?]; it doesn't silence Bluetooth [AP30, device test with a custom image, one unit, 2026-12]. On the Echo Mini this pin was the DAC reset [EM]; on the reference board it is the charger status pin [WEB] EVK |
 | GPIO2_14 (B3) | high before the first DAC init and when idle; driven **low ~0.5 s after each track start**; high again on player exit | switching it high while playing has **no audible effect** [measured]; role open [?] |
 | GPIO2_2 (B4) | 1 before the first DAC init; 0 when the player exits | **DAC power**: low = the CS43198 stops answering [AP30, device test with a custom image, one unit, 2026-11-30]; whether it also feeds the amplifier [?] |
 | GPIO1_4 (J1) | 1 at the first music start and when entering USB DAC mode; 0 on player exit, in File Transfer and on leaving DAC mode | **amplifier enable, active high**: 0 while playing silences the output [measured] |
@@ -131,7 +135,10 @@ No digital audio path from the RKNanoD to the JieLi Bluetooth chip exists, the f
 receiver is connected, and Bluetooth loudness follows the analog gain setting. So the JieLi very likely digitises
 the DAC / amplifier output with its own ADC [?]. On the Echo Mini two GPIOs route the analog signal to the module
 [EM]; on the AP30 no GPIO changes when a link comes up, so the tap is probably permanent [?]. Whether the wired
-outputs stay live during Bluetooth playback has not been checked. Details: [bluetooth.md](bluetooth.md).
+outputs stay live during Bluetooth playback with the stock firmware has not been checked. With a custom image, muting
+with GPIO2_1 silences the jacks but not Bluetooth, and Bluetooth needs the amplifier enabled (GPIO1_4 = 1)
+[AP30, device test with a custom image, one unit, 2026-12], so the module gets its sound behind the
+amplifier or from a line that depends on it [?]. Details: [bluetooth.md](bluetooth.md).
 
 ## Open questions
 
@@ -143,7 +150,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 | Does the RT6863 drive both jacks, or does the CS43198's own stage drive one? What is `A80Q`? | continuity from DAC outputs and amp pins to the jack contacts |
 | Role of GPIO2_14 (GPIO1_4, GPIO2_1, GPIO0_12 and GPIO2_2 are measured); which parts GPIO2_1 and GPIO0_12 act on | continuity; or toggle each from a test image while playing a tone |
 | How the 4.4 mm jack is detected (3.5 mm = GPIO0_13, 1 = plugged; no GPIO input or ADC channel tried reacts to 4.4 mm, with or without pull-ups, nor the DAC's detect input) | continuity from the 4.4 mm jack's switch contacts |
-| Where the JieLi takes its analog input; are the wired outputs muted during Bluetooth | continuity; listen on a wired headphone while streaming |
+| Where exactly the JieLi takes its analog input (it needs GPIO1_4 = 1 and ignores the mute GPIO2_1); does the stock firmware mute the jacks during Bluetooth | continuity; listen on a wired headphone while streaming |
 | Real output power and noise at both gains | measurement with a load and an analyser |
 
 ## Sources

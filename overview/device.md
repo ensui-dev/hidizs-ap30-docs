@@ -35,14 +35,14 @@ analysis or a measurement adds to or corrects a figure, the right-hand column sa
 |---|---|---|
 | SoC | "RKNONOD" (sic) master chip | Rockchip **RKNanoD-G**, LFBGA121 package, dual Cortex-M3 [AP30, chip marking + firmware]. Details: [../hardware/soc_rknanod.md](../hardware/soc_rknanod.md) |
 | DAC | Cirrus Logic CS43198 (one chip) | on I2C, 8-bit address 0x66, fed by I2S1 [AP30]. [../hardware/audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md) |
-| Amplifier | Richtek RT6863, "true balanced" | QFN next to the jacks [AP30, chip marking]; no public datasheet found. [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md) |
+| Amplifier | Richtek RT6863, "true balanced" | 10-lead part next to the jacks [AP30, chip marking]; a dual audio op amp with an enable pin [WEB]; datasheet not found. [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md) |
 | Outputs | 3.5 mm single-ended 61 mW + 61 mW @ 32 Ω; 4.4 mm balanced 137 mW + 137 mW @ 32 Ω | two jacks on the bottom edge; both play at the same time; the 3.5 mm plug is detected, no tested input reacts to the 4.4 mm plug [AP30, device test] |
 | Gain | High / Low | |
 | Digital filters | 5 (fast / slow roll-off, minimum / linear phase, NOS) | set through the DAC's filter register [AP30] |
 | EQ | 6 presets + custom 5-band (labelled 60 Hz, 300 Hz, 1 kHz, 3 kHz, 6 kHz; ±6 dB) | software EQ on the system core, not in the DAC [AP30]. The [real bands](../firmware/audio_playback.md#equaliser-and-custom-eq) differ from the labels [AP30, code]. Preset names in the V1.7.8 English strings: Normal, Bass, Metal, Pop, Jazz, Unique [AP30] |
 | Formats | DSF / DFF (DSD64/128/256), WAV and FLAC up to 24-bit/192 kHz, ALAC, APE (24/96), WMA, MP3, OGG, M4A (AAC) | ten decoder modules run on the second core [AP30]. DSD is **converted to 44.1 kHz PCM** on the device; there is no native DSD or DoP output [AP30]. [../firmware/core_b_codecs.md](../firmware/core_b_codecs.md) |
 | "S/PDIF DoP" | listed as "supported (USB Audio + local playback)" | no S/PDIF output and no DoP path found in the firmware [AP30]; the claim is unexplained [?] |
-| Screen | 2.0" IPS, 296 × 240, not touch | MCU (8080-style) panel driven by the SoC's VOP; controller looks like a Jadard JD9853-class part [?]. [../hardware/display.md](../hardware/display.md) |
+| Screen | 2.0" IPS, 296 × 240, not touch | MCU (8080-style) panel driven by the SoC's VOP; controller Jadard JD9853, by its init sequence. [../hardware/display.md](../hardware/display.md) |
 | Bluetooth | 5.3, transmit only, SBC | separate JieLi chip on a UART [AP30]; no receive (sink) mode in the firmware [AP30]. [../hardware/bluetooth.md](../hardware/bluetooth.md) |
 | USB | USB-C 2.0: file transfer, USB DAC | USB DAC mode is a separate Realtek chip, reported limited to 24-bit/48 kHz [WEB]. [../hardware/usb.md](../hardware/usb.md) |
 | Storage | microSD up to 256 GB, small internal memory | ~216 MiB user volume on the internal flash [AP30, measured]; a 512 GB card is reported to work [WEB]. See [Storage](#storage) |
@@ -97,9 +97,9 @@ One line per chip; the full board description (pin assignment, power tree, test 
 |---|---|---|---|
 | **Rockchip RKNanoD-G** (LFBGA121) | main SoC: two Cortex-M3 cores (system core A, calculation core B), 1 MB SRAM, VOP display controller, USB 2.0 OTG, SD/eMMC hosts, I2S, I2C, UART, SAR-ADC | marking "RKNANOD-G" [AP30] | [../hardware/soc_rknanod.md](../hardware/soc_rknanod.md) |
 | **Cirrus Logic CS43198** (QFN-40) | stereo DAC | I2C address 0x66, I2S1 audio [AP30] | [../hardware/audio_dac_cs43198.md](../hardware/audio_dac_cs43198.md) |
-| **Richtek RT6863** (QFN, marked "6863D") | headphone amplifier | next to the jacks; function from the spec sheet [AP30 + WEB] | [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md) |
+| **Richtek RT6863** (10 leads, marked "6863D") | headphone amplifier | next to the jacks; function from the spec sheet [AP30 + WEB] | [../hardware/audio_amp_rt6863.md](../hardware/audio_amp_rt6863.md) |
 | **Realtek ALC5686** (QFN-48) | USB audio chip for USB DAC mode, enumerates as `0bda:4a35` "AP30" | runs its own firmware; the RKNanoD hands the USB port and audio over to it with GPIOs [AP30] | [../hardware/usb.md](../hardware/usb.md) |
-| **JieLi** Bluetooth SoC (QFN-32, JL logo, marking `…-56C4`, probably AC6956C4 [?]) | Bluetooth 5.3 transmitter, SBC | own 24 MHz crystal, coax to an FPC antenna on the back cover; UART link to the RKNanoD [AP30] | [../hardware/bluetooth.md](../hardware/bluetooth.md) |
+| **JieLi** Bluetooth SoC (QFN-32, JL logo, marking `…-56C4`, AC6956C by its marking) | Bluetooth 5.3 transmitter, SBC | own 24 MHz crystal, coax to an FPC antenna on the back cover; UART link to the RKNanoD [AP30] | [../hardware/bluetooth.md](../hardware/bluetooth.md) |
 | **AnalogTek AT85163S** (MSOP-8) | real-time clock | PCF8563-compatible at I2C address 0xA2, 32.768 kHz crystal [AP30 + ?] | [../hardware/rtc.md](../hardware/rtc.md) |
 | Storage chip, 8-pad LGA, marked "TM3F4GUAI" | internal flash (FW1 / FW2 / settings / user volume) | SD NAND, 4 Gbit, by its marking a Titan Micro TM3F04GUAI [AP30 + WEB]; an empty BGA footprint next to it looks like an alternative eMMC site [?] | [../hardware/storage.md](../hardware/storage.md) |
 | ALPS rotary encoder | volume wheel | quadrature on two GPIOs, 12 detents per turn; pressing the wheel is the Power key (device-tested) | [../hardware/input.md](../hardware/input.md) |

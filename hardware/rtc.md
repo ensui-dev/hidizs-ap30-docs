@@ -71,7 +71,8 @@ PCF8563 / PCF85163 layout [WEB NXP datasheets]; the stock access pattern matches
 7. A failed read keeps the previous values in RAM.
 
 Consequences: the software clock drifts with the 24 MHz crystal while the player runs and is corrected only at the
-next boot; a lost-power RTC (VL set) with plausible values is not detected; years ≥ 2100 are not handled.
+next boot; an RTC that lost power (VL set) but holds plausible values is not detected, so the player can show a wrong
+time after an empty battery [AP30, code; not seen]; years ≥ 2100 are not handled.
 
 ## Open questions
 

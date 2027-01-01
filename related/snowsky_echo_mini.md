@@ -32,7 +32,7 @@ firmware, and collects the Echo Mini findings that matter for the AP30.
 |---|---|---|
 | SoC | Rockchip RKNanoD | Rockchip RKNanoD-G (LFBGA121) |
 | DAC | 2 × Cirrus Logic CS43131, on I2C0 | 1 × Cirrus Logic CS43198 on I2C1 (pin set C), address 0x66, + Richtek RT6863 amplifier |
-| Display | 320 × 170 (ST7789-type panel, needs colour inversion) | 296 × 240 (JD9853-like controller [?], no inversion command) |
+| Display | 320 × 170 (ST7789-type panel, needs colour inversion) | 296 × 240 (JD9853 controller, no inversion command) |
 | USB DAC | the RKNanoD itself, through overlay 11 (48 kHz, from Echo Mini V2.4.0) | a separate Realtek ALC5686 (`0bda:4a35`); overlay 11 is present but never selected |
 | Volume control | no wheel code in its firmware (buttons [?]) | ALPS wheel (quadrature encoder) |
 | Bluetooth | transmitter module on a UART (protocol documented by EchoPod) | JieLi transmitter chip on UART1 (pin set A), 115200 8N1 |

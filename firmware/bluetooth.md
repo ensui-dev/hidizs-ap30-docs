@@ -204,7 +204,7 @@ Both are frequent user requests; see [community/user_feedback.md](../community/u
 
 ## Open questions
 
-* JieLi part number (marking `…-56C4`, probably AC6956C4 [?]) and capabilities.
+* JieLi part number (marking `…-56C4`, AC6956C by its marking) and capabilities.
 * What the module does with `CC00` and the `CY0` byte, how it treats `CL06` and `CH06` differently, and when it sends
   `CD` / `CU` / `CM`. The player's side is known.
 * PIN / passkey pairing support.

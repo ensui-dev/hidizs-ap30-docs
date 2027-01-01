@@ -117,7 +117,9 @@ The firmware has one reboot routine (section 0, 0x03053d9e) with an address argu
 | jump to **MaskROM USB** (message 0xb9) | save settings, then call the boot ROM's USB entry (pointer at ROM address 0x8c) |
 
 Before the reset the routine also writes the `NanoCRebootFlag` RAM marker, ungates every clock, releases every
-soft reset, returns pins to their defaults and selects ROM-at-0 [AP30]. The loader-mode and MaskROM requests come
+soft reset, returns pins to their defaults and selects ROM-at-0 [AP30]. All three GPIO ports become inputs, the
+power latch POWERHOLD included, so until the loader raises it again the board relies on the key, USB power or its own
+pull resistor [AP30, code; what happens on battery is not measured]. The loader-mode and MaskROM requests come
 from the USB vendor commands ([usb_modes.md](usb_modes.md)). After a successful firmware update the firmware instead
 sets the watchdog timeout to its minimum and spins, so the **watchdog** reboots the player
 ([update_process.md](update_process.md)).
@@ -163,7 +165,8 @@ States: 0 not charging, 1 charging, 2 full [AP30].
 * On charger attach the firmware drives **GPIO1_0** high (its role as a charge control line is a guess [?]) and resets
   the "full" counter; in USB DAC mode charging is deliberately suppressed [AP30].
 * **Full**: GPIO2_3 sampled every 5 s; more than 20 consecutive high samples (about 100 s) → state 2, "Fully
-  charged" [AP30].
+  charged" [AP30]. The pin really says "charging" (0) or "not charging" (1) [AP30, measured], so a charger that stopped
+  for another reason, such as a hot or cold cell, would be shown as full too [?].
 * No charge-current or termination control in firmware: the charge-current setter only stores a value and the two
   charge hooks are empty [AP30].
 * Charging behaviour per USB mode: [usb_modes.md](usb_modes.md#charging-in-each-mode).

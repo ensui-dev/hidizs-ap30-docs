@@ -78,6 +78,8 @@ More photos: [photos.md](photos.md).
 |---|---|---|
 | Package: 8-pad LGA, ~6×8 mm, 4 pads per long side, on side A's top edge; an **empty** ~150-ball BGA footprint beside it | SD-NAND (8 pads = VCC, GND, CLK, CMD, D0-D3); the BGA site is an alternate eMMC fit | [AP30] + [?] |
 | Marking `TM3F4GUAI`, stylised "TM" logo | Titan Micro **TM3F04GUAI**, a 4 Gbit SD NAND in an LGA-8 package (SD 2.0 or SPI mode). Its datasheet describes the 1-4 Gbit parts as SD 2.0, max 50 MHz, 512-byte sectors. Pads: 1 DAT2, 2 DAT3, 3 CLK, 4 GND, 5 CMD, 6 DAT0, 7 DAT1, 8 VCC, so **4-bit at most**: the EMMC host's 8-bit mode can't be used. The body measures about 5.2 × 7.6 mm on the photos against 6 × 8 mm in the datasheet (unresolved) | [WEB: Titan Micro TM3Fxxx datasheet V1.5] + [AP30 photo]; part number by marking, high confidence on the family |
+| Endurance and speed by the datasheet | 100,000 write / erase cycles (with error correction), 17 MB/s reading, 10 MB/s writing; sleeps by itself 5 ms after the last command | [DS: Titan Micro TM3Fxxx V1.5] |
+| Erase unit | 128 KiB, from the chip's own CSD | [AP30, measured with a custom test image, one unit, 2026-11-30] |
 | Capacity 983 040 sectors = 480 MiB | a 4 Gbit flash after spare / management area; eMMC parts this small are rare | [AP30] + [?] |
 | The stock driver identifies the chip with **auto-detect** (CMD0, CMD8 0x1AA, CMD5, CMD55 probes, then SD or MMC init); a forced-MMC mode exists but has no caller | the firmware does not assume eMMC | [AP30] |
 | No eMMC boot partitions used: the only partition-config switch has no caller; the boot loader lives in the user area from sector 64 | SD-style boot layout | [AP30] |
@@ -141,7 +143,7 @@ for 4 then 8 bits and BUS_WIDTH; it clocks the card at 48 MHz, above the 26 MHz 
 
 Reset controller + FIFO + DMA and wait; FIFO thresholds: burst 16, RX watermark 15, TX watermark 16; 1-bit bus to
 start; debounce 600 000 clocks (25 ms at 24 MHz); interrupts: command done, data transfer over, TX request, RX
-request, host timeout, start-bit error. Initial CRU divider 32 from 24 MHz (750 kHz); identification at 400 kHz.
+request, FIFO under- or overrun, start-bit error. Initial CRU divider 32 from 24 MHz (750 kHz); identification at 400 kHz.
 
 ## microSD slot
 

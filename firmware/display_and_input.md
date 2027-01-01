@@ -263,7 +263,7 @@ Full entries in [known_bugs.md](known_bugs.md#display-text-and-input):
 
 ## Open questions
 
-* Exact panel controller part (JD9853 is an inference), whether TE is routed anywhere.
+* Whether the panel's TE output is routed anywhere. (The controller is a JD9853, by its init sequence.)
 * WR pulse width in ns; which clock the VOP timing register counts.
 * Which physical turning direction is "up" (edges per detent and detents per turn are answered by device tests, see
   [input.md](../hardware/input.md)).

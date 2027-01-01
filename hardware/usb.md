@@ -114,13 +114,14 @@ MSC + audio device, does not fit in 3 endpoints [TRM, ?]. Register-level notes:
 
 | Item | Value | Tag |
 |---|---|---|
-| Part | Realtek ALC5686, QFN-48 (6 × 6 mm, measured on a photo), board side A lower left, own 24.000 MHz crystal | [AP30] marking |
+| Part | Realtek ALC5686, QFN-48 (6.5 × 5 mm [DS]), board side A lower left, own 24.000 MHz crystal | [AP30] marking |
 | Enumeration | `0bda:4a35`, high-speed, bcdDevice 0.02, Manufacturer "Realtek", Product "AP30", a serial string | [AP30] measured on a device |
 | Interfaces | USB audio (interface 2 shows a descriptor quirk in the Linux log: "no altsetting 3/6") + **HID** (interface 3, HID 1.11, probably media / volume keys [?]) | [AP30] measured |
+| Abilities of the chip | USB full and high speed, USB audio class 1 and 2, PCM 8-384 kHz up to 32 bit; stereo DAC and headphone output with 0.94 Vrms full scale into 10 kΩ; I2S only as master and only at 48 kHz; I2C only as master; no RESET, ENABLE or mode pin | [DS] |
 | Firmware | its own: no Realtek string, address or `0bda:4a35` anywhere in the RKNanoD image. The ALC5686 is documented with embedded flash and a FLASH_CS pin | [AP30] + [WEB] Igor's Lab |
 | Microphone | the board's small brass capsule (side B, by the gold jack) is the ALC5686's microphone. In USB DAC mode the device declares two microphone input terminals besides the headphone output, and Linux lists an "AP30" capture device. An 8 s capture at 48 kHz / 16-bit with nothing in either jack idles at −66 to −70 dBFS RMS and rises to −15 to −25 dBFS RMS (peaks −5 to −10 dBFS) with taps next to the capsule or speech; left and right are sample-identical, so one mono mic. Only usable in USB DAC mode: the RKNanoD cannot record it ([board_ap30.md](board_ap30.md)) | [measured, 2026-12-06] |
-| Rate limit | 24-bit / 48 kHz (reviewers); set by the ALC5686 and its firmware, which the RKNanoD firmware cannot change | [WEB] + [AP30] |
-| Audio output path | the ALC5686 has its own DAC and headphone driver (product class); in DAC mode the analog output may come from it through a switch, or it may feed the CS43198 over I2S. Not traced. The firmware does not run the CS43198 init on entering DAC mode | [WEB] + [AP30] + [?] |
+| Rate limit | 24-bit / 48 kHz (reviewers). The chip itself can do more (above), so the limit comes from its firmware or the host, not from the RKNanoD | [WEB] + [DS] + [AP30] |
+| Audio output path | **most likely the ALC5686's own DAC**, through an analog switch to the amplifier, and not the CS43198 [?, not measured]. For it: the chip has a complete DAC and headphone output [DS]; the firmware doesn't set up the CS43198 on entering the mode [AP30]; GPIO0_12 = 1, set in this mode, takes the CS43198 off the jacks [measured]; its I2S could reach the CS43198 only at 48 kHz [DS]. Against it: one review says the sound goes through the CS43198, without a measurement [WEB]. If it is right, the player's DAC settings (filter, gain) can't act in this mode | [DS] + [AP30] + [?] |
 | Volume | from the host only; the wheel does nothing (see below) | [WEB] + [AP30] |
 | Power | runs from the player's battery; no charging in this mode | [WEB] + [AP30] |
 
@@ -139,7 +140,7 @@ Entering USB DAC mode, in this order [AP30]:
 | 4 | GPIO2_1 | 0 | unmute |
 | 5 | GPIO1_0 | switched from I2S1A MCLK to GPIO, driven low; "suppress charging" flag set, so it is not raised and "full" is never reported | charge control [?] |
 | 6 | — | the RKNanoD's own USB stack is **not** started | |
-| 7 | GPIO0_12 | 1, 0.5 s later | output source switch: 1 takes the RKNanoD / CS43198 path off the output [measured, test image, 2026-11-30], presumably handing it to the ALC5686 [?] |
+| 7 | GPIO0_12 | 1, 0.5 s later | output source switch: 1 takes the RKNanoD / CS43198 path off the output [measured, test image, 2026-11-30], presumably handing it to the ALC5686's own analog output [?] |
 
 Leaving DAC mode reverses it: GPIO1_4 = 0, GPIO0_14 = 1, GPIO2_1 = 1, GPIO0_12 = 0, then GPIO1_0 = 1 if VBUS is
 still present (charging back on); the key-timer interrupt is re-registered [AP30].
@@ -215,8 +216,8 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 | Question | How it could be answered |
 |---|---|
 | `7227` wiring: is GPIO0_14 its select; does it switch the USB pair? | continuity from its pins to USB-C D+/D-, the ALC5686, the SoC USB balls and GPIO0_14 (ball A7) |
-| Which parts GPIO1_4 (amplifier enable) and GPIO0_12 (source switch) act on | continuity to the DAC / amp supply enables and the ALC5686 reset pin |
-| Who configures the CS43198 in DAC mode; how the ALC5686 reaches the output | logic analyser on the DAC's I2C and I2S pins in DAC mode |
+| Which parts GPIO1_4 (amplifier enable) and GPIO0_12 (source switch) act on (not an ALC5686 reset: it has no such pin [DS]) | continuity to the amplifier and to the `A80Q` part |
+| Does the sound in DAC mode come from the ALC5686's own DAC? | check in DAC mode, after a fresh start without playback, whether the CS43198 is powered or answers on I2C while a tone plays |
 | ALC5686 descriptors: rates, HID usages, volume control (the capture side is answered: one mono mic) | `lsusb -v -d 0bda:4a35` |
 | Why charging is off in DAC mode | measure VBUS current in DAC mode |
 | Can the board source VBUS (host mode)? CC configuration? | trace the VBUS power path and the CC pins |
@@ -228,6 +229,8 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
   VBUS service; board pin setup); board inspection (USB-C, `7227`, ALC5686); USB enumeration logs on a Linux host
   (`071b:3203`, `2207:262d`, `0bda:4a35`).
 - [TRM] [RKNanoD TRM V1.0](https://rockchip.fr/Rockchip%20RKNanoD%20TRM%20V1.0.pdf) ch. 4 (GRF), ch. 14 (USB OTG).
+- [DS] Realtek ALC5686 datasheet Rev. 0.10 (2019): package, pins, abilities; copies on third-party sites only, see the
+  next entry.
 - [WEB] [Igor's Lab: ALC5686](https://www.igorslab.de/ein-umfassender-einblick-in-den-alc5686-soundchip-mit-datenblatt/);
   [rkdeveloptool](https://github.com/rockchip-linux/rkdeveloptool), [Rockusb wiki](https://opensource.rock-chips.com/wiki_Rockusb) ([archived copy](https://web.archive.org/web/20260503124531/https://opensource.rock-chips.com/wiki_Rockusb));
   reviews on DAC-mode limits and charging, e.g. [Moonstar Reviews](https://moonstarreviews.net/hidizs-ap30-music-boy-review/)

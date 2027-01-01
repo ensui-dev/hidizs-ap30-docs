@@ -138,7 +138,7 @@ More: [usb.md](usb.md).
 
 ![Square chip with the JL logo and a marking ending in -56C4, a 24.000 MHz crystal to the right and a gold coax crimp tab at the bottom.](../images/parts/jieli-bt.jpg)
 
-*JieLi Bluetooth SoC (QFN-32, JL logo, marking ends in -56C4: by JieLi's marking convention probably an AC6956C4 [?]) with its 24.000 MHz crystal and the coax pigtail's crimp tab, side B, top-left corner (jacks-at-bottom view).*
+*JieLi Bluetooth SoC (QFN-32, JL logo, marking ends in -56C4: by JieLi's marking convention an AC6956C) with its 24.000 MHz crystal and the coax pigtail's crimp tab, side B, top-left corner (jacks-at-bottom view).*
 
 ![Dark antenna sticker printed B_1597-2.4G_A1 with a thin coax cable soldered at one end.](../images/other/bt-antenna.jpg)
 

@@ -115,7 +115,7 @@ protection unit). The SoC overview is in [soc_rknanod.md](soc_rknanod.md); regis
 | PD_HIGH power | `PMU_PWRDN_CON` 0x5002000C | bit 1 `pd_high_pwrdwn_en` (1 = off) | **no write mask**; status in `PMU_PWRDN_ST` (0x50020010) bit 1 |
 | PD_HIGH clocks | `CRU_CLKGATE3/4_CON` | hdram0-7 + interface (0x30-0x38), hclk_hifi (0x39), hiram0-3 + interface (0x40-0x43, 0x48), hclk_high (0x49), hclk_high_matrix (0x4A), hclk_high_dma (0x4B, DMAC2), hclk_async_brg (0x4C) | 32 KiB bank gating [TRM ch3.7, ch12.1] |
 | PD_HIGH resets | `CRU_SOFTRST2_CON` bits 0-3, `SOFTRST3` bits 6-7 | high_matrix 0x20, highram1 0x21, highram0 0x22, hifi 0x23, async_brg 0x36, dma2 0x37 | [TRM ch3.7] |
-| Mailbox | gate `pclk_mailbox` 0x92, reset `mailbox` 0x1E | | needs **PD_HIGH powered**: an access with it off stalls the bus [AP30, device test with a custom image, one unit, 2026-11-25]; the TRM places it in PD_LOGIC [TRM ch3.7] |
+| Mailbox | gate `pclk_mailbox` 0x92, reset `mailbox` 0x1E | | use it only with **PD_HIGH powered and `hclk_cal_core` on**; what an access does otherwise is open ([below](#power-clocks-and-the-mailbox-device-facts)); the TRM places it in PD_LOGIC [TRM ch3.7] |
 | Core B status | `GRF_SOC_STATUS1` 0x500100E4 | 0 sleeping, 1 sleepdeep, 2 **lockup**, 3 halted (debug) | lets core A detect a locked-up core B [TRM ch4] |
 
 CRU and GRF registers have per-bit write masks in bits 31:16, so each core can change its own bits with one store and
@@ -463,11 +463,12 @@ starts or stops core B:
 * **HIGHRAM retention:** with only the HIGHRAM clocks gated (1 ms tested) all banks keep their contents; after a 10 ms
   power-down of PD_HIGH all banks are lost. `PMU_PWRDN_ST` reports the domain down about 1.4 µs after the request and
   up about 5 µs after power-on.
-* **The mailbox (0x40110000) lives in PD_HIGH.** An access to it with PD_HIGH powered down **stalled the bus, and even
-  the watchdog did not reset the player** (only the ~8 s Power long-press got out) [observed once]. Power PD_HIGH up
-  first.
+* **Mailbox (0x40110000) with PD_HIGH off: open.** Earlier versions of this page said that such an access stalls the bus
+  and that even the watchdog doesn't reset the player. That rested on one early test, and **it is not proven**: later
+  tests found PD_HIGH already on when an image starts, so the domain was probably powered in that test, and the steady
+  screen it was read from could also have been a reset loop. Power PD_HIGH up and turn `hclk_cal_core` on first anyway.
 * **`hclk_cal_core` must be on before touching HIGHRAM:** with it gated, core-A stores to HIGHRAM never complete and no
-  mailbox status bit rises.
+  mailbox status bit rises. In this case the watchdog did reset the player.
 * **Audio played from HIGHRAM1 under load** [AP30, device test with a custom image, one unit, 2026-12-22]: DMAC1 fed I2S1 at 192 kHz from a ring in
   HIGHRAM1 for over 13 minutes while core B ran a read-modify-write loop over 96 KiB of HIGHRAM1 (about 35 MB/s): no
   underrun, the I2S FIFO never fell below half (16 of 32 words), rate within ±4 ppm. Rings in PMU-SRAM and SYSRAM0

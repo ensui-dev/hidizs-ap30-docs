@@ -2,12 +2,12 @@
 
 Status: draft, 2026-11, updated 2026-12
 
-Bluetooth on the AP30 is a separate **JieLi** SoC (QFN-32, marking ending in `-56C4`, probably an AC6956C4 [?]) with its own Bluetooth stack and
+Bluetooth on the AP30 is a separate **JieLi** SoC (QFN-32, marking ending in `-56C4`, an AC6956C) with its own Bluetooth stack and
 firmware, soldered directly on the board (not a certified module). The RKNanoD switches it on with **GPIO2_7** and
 talks to it over **UART1A at 115200 8N1** with a short **ASCII protocol whose frames start with `C`**: scan,
 connect, disconnect, status poll, stream start / stop; the chip answers with readiness, scan results, link state and
 remote-control keys. **No audio travels over the UART** and no digital audio interface is wired to it, so the JieLi
-almost certainly samples the analog output and encodes **SBC** itself. Codec support (SBC only) and the missing
+samples the analog output and encodes **SBC** itself (a strong inference, see [Audio path](#audio-path)). Codec support (SBC only) and the missing
 receive (sink) mode are therefore properties of the JieLi chip and its firmware, not of the RKNanoD. This page covers
 the hardware and the wire protocol; the firmware's Bluetooth logic is in
 [../firmware/bluetooth.md](../firmware/bluetooth.md).
@@ -17,7 +17,7 @@ Mini (EchoPod notes) · **[WEB]** public source · **[?]** guess.
 
 ![Square chip with the JL logo and a marking ending in -56C4, a 24.000 MHz crystal to the right and a gold coax crimp tab at the bottom.](../images/parts/jieli-bt.jpg)
 
-*JieLi Bluetooth SoC (QFN-32, JL logo, marking ends in -56C4: by JieLi's marking convention probably an AC6956C4 [?]) with its 24.000 MHz crystal and the coax pigtail's crimp tab, side B, top-left corner (jacks-at-bottom view). [AP30]*
+*JieLi Bluetooth SoC (QFN-32, JL logo, marking ends in -56C4: by JieLi's marking convention an AC6956C) with its 24.000 MHz crystal and the coax pigtail's crimp tab, side B, top-left corner (jacks-at-bottom view). [AP30]*
 
 More photos: [photos.md](photos.md).
 
@@ -39,7 +39,8 @@ More photos: [photos.md](photos.md).
 
 | Item | Value | Tag |
 |---|---|---|
-| Chip | JieLi (JL logo), QFN-32, marking `…-56C4` (serial number before the dash). JieLi [puts the chip name after the dash](https://kagaimiq.github.io/jielie/chips/chip-marks.html): `56C4` → **AC6956C4** (AC695N family) is the likely reading | [AP30] marking, [WEB, ?] name |
+| Chip | JieLi (JL logo), QFN-32, marking `…-56C4` (serial number before the dash). JieLi [puts the chip name after the dash](https://kagaimiq.github.io/jielie/chips/chip-marks.html): `56C4` → **AC6956C** with 4 Mbit flash (AC695N family, sold as AC6956C4 in the same QFN-32). The chip's ID has not been read | [AP30] marking, [WEB] name, high confidence |
+| Abilities of the chip | Bluetooth 5.1 (its datasheet; Hidizs advertises 5.3), three UARTs, 16-bit audio ADC with 90 dB signal-to-noise ratio and several stereo line inputs | [DS] AC6956C V1.1 |
 | Crystal | own 24.000 MHz | [AP30] |
 | Antenna | FPC sticker `B_1597-2.4G_A1` on the back cover, coax pigtail with its crimp tab soldered to a board pad (no U.FL socket) | [AP30] |
 | Position | board side B, top edge (opposite the jacks) | [AP30] |
@@ -140,12 +141,14 @@ Evidence [AP30 unless tagged]:
    steps of 0.5 dB depending on the volume; it re-applies the volume whenever the link state changes.
 2. A reviewer reports that Bluetooth loudness follows the analog **gain** setting [WEB].
 3. No I2S or other digital audio interface is configured for the module, and the UART is far too slow for PCM.
-4. On the Echo Mini, same protocol: the module takes the DAC's analog output, with two GPIOs routing the signal
+4. With a custom image that sends stock's commands, Bluetooth keeps sounding while GPIO2_1 mutes the jacks, and it falls
+   silent without GPIO1_4, the amplifier's enable [AP30, device test with a custom image, one unit, 2026-12].
+5. On the Echo Mini, same protocol: the module takes the DAC's analog output, with two GPIOs routing the signal
    [EM]. On the AP30 no GPIO changes when a link comes up.
 
 **Conclusion:** the JieLi digitises the DAC (or amplifier) output with its own ADC and encodes SBC [?, strong
-inference, not traced]. The tap is probably permanent; whether the wired outputs stay live while streaming has not
-been checked. The player volume (0-100) sets the level the chip samples; the Bluetooth screen's volume keys change
+inference, not traced]. Point 4 puts the tap behind the amplifier, or on a line that depends on it [?]. The tap is
+probably permanent; whether the stock firmware leaves the wired outputs live while streaming has not been checked. The player volume (0-100) sets the level the chip samples; the Bluetooth screen's volume keys change
 the same setting [AP30]. The analog hand-off also caps quality at the JieLi's ADC [?].
 
 ```mermaid
@@ -188,7 +191,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 
 | Question | How it could be answered |
 |---|---|
-| JieLi part number and capabilities (sink, AAC) | confirm AC6956C4 (`-56C4`); read the chip ID over its programming interface if found |
+| What the module's firmware could do (sink, AAC); the chip is an AC6956C by its marking | read the chip ID over its programming interface if found |
 | Where the JieLi takes its audio (DAC out, amp out, before or after volume); does it have an output wired anywhere | continuity from its analog pins to the CS43198 / RT6863 / jacks |
 | Meaning of the `CY0` byte (0x14 here, 0x1E on the Echo Mini), `CC00`, `CH06` vs `CL06`, `CKKK`, `CD` / `CU` / `CM` | capture both UART lines at 115200 while scanning, pairing, playing, pausing and using headphone buttons |
 | PIN / passkey pairing support | same capture with a device that asks for a PIN |
@@ -201,6 +204,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
   routine); board inspection (JieLi marking, crystal, antenna); the English string table ("Scanning…", "Connect",
   "Connected", "Disconnect", "Paired", "Unpair?").
 - [TRM] [RKNanoD TRM V1.0](https://rockchip.fr/Rockchip%20RKNanoD%20TRM%20V1.0.pdf) ch. 23 (UART).
+- [DS] JieLi AC6956C datasheet V1.1 (2020); copy at [LCSC](https://www.lcsc.com/product-detail/Microcontroller-Units-MCUs-MPUs-SOCs_JieLi-Tech-AC6956C4_C5339900.html).
 - [EM] EchoPod ([BasilSkyWalk/echopod](https://github.com/BasilSkyWalk/echopod)) hardware and research notes on the
   Echo Mini's module protocol.
 - [WEB] vendor spec and reviews (SBC only, no sink, BT level follows gain, battery life):

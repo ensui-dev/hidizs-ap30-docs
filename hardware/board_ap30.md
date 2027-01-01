@@ -88,7 +88,7 @@ chip; *role ?* = the firmware drives the pin but what it switches on the board i
 | GPIO2_9 | GPIO2_B1 | C5 | GPIO | input, SoC pull disabled | **volume wheel phase B** | [AP30] |
 | SARADC ch1 | (analog) | — | ADC | 10-bit | **key ladder**, 8 face buttons | [AP30] |
 | SARADC ch0 | (analog) | — | ADC | 10-bit | **battery voltage** through a 2:1 divider | [AP30]; divider value from the reference board [WEB] EVK |
-| GPIO2_3 | GPIO2_A3 | B1 | GPIO | input with pull, **high = full** | **charger "full" status** | [AP30] |
+| GPIO2_3 | GPIO2_A3 | B1 | GPIO | input with pull, **0 = charging, 1 = not charging** | **charger status**; the stock firmware takes a lasting 1 as "full" ([power.md](power.md#charging)) | [AP30, measured] |
 | GPIO2_10 | GPIO2_B2 | D5 | I2C0A_SCL | open-drain | **RTC** clock (address 0xA2) | [AP30] |
 | GPIO2_11 | GPIO2_B3 | E5 | I2C0A_SDA | open-drain | **RTC** data | [AP30] |
 | GPIO2_7 | GPIO2_A7 | C3 | GPIO | output, **1 = module powered** | **Bluetooth chip power / enable** | [AP30] |
@@ -124,7 +124,7 @@ the wheel phases are external or inside the encoder, since the SoC pulls are dis
 
 | Subsystem | Pins |
 |---|---|
-| Power | GPIO2_5 PLAYON (key in) · GPIO2_6 POWERHOLD (out) · VBUS (GRF) · GPIO2_3 charge full · GPIO1_0 charge ctl? |
+| Power | GPIO2_5 PLAYON (key in) · GPIO2_6 POWERHOLD (out) · VBUS (GRF) · GPIO2_3 charger status · GPIO1_0 charge ctl? |
 | Display | GPIO0_15..25 VOP i8080 · GPIO2_15 reset · GPIO2_4 PWM0 backlight |
 | Audio | GPIO1_0..3 I2S1A · GPIO2_12/13 I2C1C (DAC) · GPIO2_1 mute · GPIO2_2 DAC power · GPIO1_4 amp enable · GPIO0_12 source switch · GPIO2_14 [role ?] |
 | Jacks | GPIO2_8 + GPIO0_13 headphone detect |
@@ -158,7 +158,7 @@ behaviour [AP30] and the parts seen on the board; the identities of the regulato
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
     VB["USB-C VBUS (5 V)<br/>“5V” test pad"] --> CHG["charger IC<br/>[best candidate: 70562B; or DP1 165 + inductor]"]
-    CHG -.->|"“full” status"| G23["GPIO2_3 (high = full)"]
+    CHG -.->|"status"| G23["GPIO2_3 (0 = charging)"]
     G10["GPIO1_0 [?]"] -.->|"control?"| CHG
     NTC["battery NTC wire [?]"] -.->|"NTC input?"| CHG
     CHG --> BAT["1200 mAh Li-po + protection PCB<br/>3.8 V nominal, 4.56 Wh, cell “923033”<br/>wires to pads BAT+ (red), BAT- (black), NTC (white)"]
@@ -233,7 +233,7 @@ Read from the packages of an opened retail unit [AP30]; photos of each part in [
 | RTC crystal | A, next to the RTC | `AQQT` (second line: lot/date code) | 2-pad SMD | 32.768 kHz by its position [?] |
 | DAC | A, centre | `CIRRUS` / `CS43198` | QFN-40 | Cirrus Logic CS43198 [AP30]; see [audio_dac_cs43198.md](audio_dac_cs43198.md) |
 | DAC crystal | A, above the DAC | `24.576` / `MHZ` | 4-pad SMD | 24.576 MHz (512 × 48 kHz), the CS43198's crystal [AP30 + DS] |
-| USB-audio chip | A, lower left | `ALC5686` | QFN-48, 6 × 6 mm (measured on the straightened photo) | Realtek ALC5686 [AP30]; see [usb.md](usb.md) |
+| USB-audio chip | A, lower left | `ALC5686` | QFN-48, 6.5 × 5 mm [DS] | Realtek ALC5686 [AP30]; see [usb.md](usb.md) |
 | ALC5686 crystal | A, beside it | `24.000 MHZ` | 4-pad | 24.000 MHz |
 | SoC crystal | A, below the SoC | `24.000` / `MHZ` | 4-pad | 24 MHz SoC oscillator (the only crystal next to the SoC) [?] |
 | Switch | A, between the 24.576 MHz part and the SoC | `7227` | 10-lead leadless (3+2+3+2), ~1.4×1.8 mm | best match SGMicro SGM7227, a USB 2.0 DPDT switch, sold in this package with the marking `7227` [WEB, ?]; fits the USB mux selected by GPIO0_14, wiring not traced [?] |
@@ -251,7 +251,7 @@ Read from the packages of an opened retail unit [AP30]; photos of each part in [
 | Unknown | B, below the encoder frame | `L2AOU` | DFN | not identified |
 | Unknown | A, below the encoder | unmarked | 8 gull-wing leads, thick body | not identified (I2C device? only because of the pad silk next to it) [?] |
 | Small parts | both | `K2N` (SOT-323), `3T` (SOT-23), `4J` (SC-70), many `88` (SOD-523) | | `K2N` = MMST3904-type NPN transistor [WEB, ?]; the others small transistors / ESD diodes [?]; the `88` group by the microphone capsule looks like its input network [?] |
-| Bluetooth | B, top edge (top-left in the jacks-at-bottom view) | JL logo / `…-56C4` (the part before the dash is a serial number) | QFN-32 (one side has a gap of about two leads) | JieLi Bluetooth SoC [AP30]; JieLi [hides the chip name after the dash](https://kagaimiq.github.io/jielie/chips/chip-marks.html), so probably an **AC6956C4** (AC695N family, QFN-32) [WEB, ?]; see [bluetooth.md](bluetooth.md) |
+| Bluetooth | B, top edge (top-left in the jacks-at-bottom view) | JL logo / `…-56C4` (the part before the dash is a serial number) | QFN-32 (one side has a gap of about two leads) | JieLi Bluetooth SoC [AP30]; JieLi [hides the chip name after the dash](https://kagaimiq.github.io/jielie/chips/chip-marks.html), so an **AC6956C** with 4 Mbit flash (AC695N family, QFN-32) [WEB; ID not read]; see [bluetooth.md](bluetooth.md) |
 | BT crystal | B, beside the JieLi | `24.000 MHZ` | 4-pad | 24 MHz |
 | Antenna | back cover | FPC sticker `B_1597-2.4G_A1`, reached by a coax pigtail whose crimp tab is soldered to a board pad (no U.FL socket) | | [AP30] |
 | Panel FPC | display flex | `FDT0201B015-V02` | 22 pins | display panel flex; no controller marking visible [AP30]; see [display.md](display.md) |
@@ -297,7 +297,7 @@ The AP30 follows Rockchip's RKNanoD reference board (EVK) in many places [WEB] E
 | Bluetooth | RTL8761AT on UART1A | JieLi chip on UART1A [AP30] |
 | USB | FSUSB30 analog switch between device and host port | GPIO0_14 drives a switch between RKNanoD and ALC5686 [AP30, ?] |
 | Charge current | GPIO0_B4 (= GPIO0_12) charge-current select (transistor not fitted) | GPIO0_12 driven in USB DAC mode [AP30]; same role possible [?] |
-| Charger status | `CHG_OK` on GPIO2_A1 | GPIO2_A1 (= GPIO2_1) is the mute line; "full" moved to GPIO2_3 [AP30] |
+| Charger status | `CHG_OK` on GPIO2_A1 | GPIO2_A1 (= GPIO2_1) is the mute line; the charger status moved to GPIO2_3 [AP30] |
 | Crystal | 24 MHz | 24 MHz [AP30] |
 
 ## Regulatory filings

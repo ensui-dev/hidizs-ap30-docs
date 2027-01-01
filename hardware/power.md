@@ -8,7 +8,7 @@ must raise POWERHOLD while the key is still pressed and drop it to switch off; w
 cannot switch itself off at all. An **external circuit resets the player about 8 s after Power is pressed** and
 repeats every ~10.5 s while the key stays down, independent of any software: this is what makes a hung image
 recoverable. The battery (1200 mAh Li-po) is measured on SAR-ADC channel 0 through a 2:1 divider; a separate,
-unidentified charger reports "full" on GPIO2_3. The stock firmware never uses the SoC's low-power mode. This page is
+unidentified charger reports "charging" or "not charging" on GPIO2_3. The stock firmware never uses the SoC's low-power mode. This page is
 the hardware view; the firmware's power policy is in
 [../firmware/power_management.md](../firmware/power_management.md).
 
@@ -49,7 +49,8 @@ More photos: [photos.md](photos.md).
 | Long-press reset | external, ~8 s, repeats ~10.5 s while held, power-on-class | [AP30] measured |
 | Battery | 1200 mAh, 3.8 V, 4.56 Wh Li-po (`923033`), protection PCB, pads BAT+ / BAT- / NTC | [AP30] |
 | Battery measurement | SAR-ADC ch0, mV = raw × 5000 / 1024 | [AP30] |
-| Charger | not confirmed (best candidate `70562B`, [below](#charging)); "full" on GPIO2_3 (high = full); GPIO1_0 driven on charger attach [role ?] | [AP30] |
+| Cell type | charges to about **4.35 V**, not 4.2 V: a full cell reads 4.29 V on battery and 4.30 V with the cable in, which a 4.2 V cell can't reach; 3.8 V nominal fits [?, from the readings; no datasheet of the cell found] | [AP30, device test with a custom image, one unit], type [?] |
+| Charger | not confirmed (best candidate `70562B`, [below](#charging)); status on GPIO2_3 (0 = charging, 1 = not charging); GPIO1_0 driven on charger attach [role ?] | [AP30] |
 | Input rating | 5 V / 2 A | [WEB] vendor spec |
 | Low-power mode | not used by the stock firmware | [AP30] |
 
@@ -62,7 +63,7 @@ flowchart LR
     SOC["SoC"] --> PH["POWERHOLD (GPIO2_6)"] --> OR
     VB["VBUS (USB-C 5 V)"] --> OR
     VB --> CHG["charger IC [?]"] --> BAT["battery 1200 mAh<br/>(+ protection PCB)"]
-    CHG -->|"“full”"| G23["GPIO2_3"]
+    CHG -->|"status"| G23["GPIO2_3"]
     NTC["battery NTC wire [?]"] -.->|"NTC?"| CHG
     G10["GPIO1_0 [?]"] -.->|"control?"| CHG
     OR --> REG["regulator enable<br/>(discrete regulators)"] --> LOADS["SoC, storage, DAC, amp, panel, BT, Realtek<br/>(rails not traced)"]
@@ -165,8 +166,9 @@ The Echo Mini community firmware also shuts down below 3450 mV [EM]. Reviewer ba
 | Item | Value | Tag |
 |---|---|---|
 | Charger IC | not confirmed. Best candidate: `70562B` (earlier read `705628`), whose marking fits a Southchip SC70562B linear Li-ion charger (4.35 V, 800 mA) [WEB, ?]. It has 8 leads and sits right behind the battery pads, but the datasheet lists only a leadless package. `DP1 165` with its power inductor (side A, right edge) remains possible | [AP30], identity [?] |
-| "Full" status | GPIO2_3 (ball B1), input with pull, high = full; sampled every 5 s, more than 20 consecutive highs (≈ 100 s) → "full" | [AP30] |
-| "Full" pin on the device | reads 0 with the cable in (battery charging at about 3.9-4.0 V) and 1 with the cable out, changing in the same millisecond as the USB status bits (pins as the boot loader leaves them) | [AP30, device test with a custom image, one unit, 2026-11-29] |
+| Status pin | GPIO2_3 (ball B1), input with pull: **0 = charging, 1 = not charging**. High doesn't only mean "full": it also reads 1 without a cable and, if it is the usual open-drain status output [?], after a stop for temperature or a fault | [AP30] measured (next row), other causes [?] |
+| How the stock firmware reads it | as "full": sampled every 5 s, more than 20 consecutive highs (≈ 100 s) → "full". A charger that stopped for another reason would be shown as full too [?] | [AP30] |
+| Status pin on the device | reads 0 with the cable in (battery charging at about 3.9-4.0 V) and 1 with the cable out, changing in the same millisecond as the USB status bits (pins as the boot loader leaves them) | [AP30, device test with a custom image, one unit, 2026-11-29] |
 | Charge control | GPIO1_0 (ball G1, also the I2S1A MCLK pin) driven high when a charger / host is attached, held low in USB DAC mode. Driving it high during playback does not stop the sound [AP30, device test with a custom image, one unit, 2026-12-27] | [AP30], role [?] |
 | Charge current / termination | no firmware control: the charge-current setter only stores a value, the charge hooks are empty; the charger sets its own current | [AP30] |
 | Charger present | VBUS seen and no USB host within 3 s (charger only), or an active USB session | [AP30] |

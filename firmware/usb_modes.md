@@ -174,8 +174,9 @@ present (charging back on), and the key timer interrupt is re-registered [AP30].
 
 While the Realtek chip is active the RKNanoD keeps its UI running (DAC-mode screen, clock, battery icon, a volume
 picture from the stored volume), and still handles the backlight, the Power key and the key lock [AP30]. It is
-**not** in the audio data path: the Realtek chip presumably feeds the CS43198 over I2S [?]. Who configures the
-CS43198 in this mode is not traced; the enter path does not run the DAC init [AP30, ?].
+**not** in the audio data path. The sound most likely comes from the Realtek chip's own DAC and not from the CS43198,
+which the enter path doesn't set up [AP30, code; not measured, ?]; the reasons are in
+[../hardware/usb.md](../hardware/usb.md#the-realtek-alc5686-usb-dac-mode).
 
 User-visible consequences, explained by the code:
 
@@ -205,7 +206,7 @@ chip; limits are three device endpoints besides EP0 and FIFO copies by the CPU o
 | Mode | Charging | Source |
 |---|---|---|
 | player off, USB power plugged | boots into the charge screen, charging | [AP30] |
-| charger only (no host within 3 s) | charging; "full" after ~100 s of the full signal | [AP30] |
+| charger only (no host within 3 s) | charging; "full" after ~100 s of the charger's "not charging" signal | [AP30] |
 | USB mode menu / File Transfer | charging is started when the USB class starts (even if the host never configures the device) | [AP30] |
 | USB audio (DAC mode) | **suppressed**: charge line held low, "full" never reported | [AP30]; confirmed by user reports [WEB] |
 | boot loader USB mode | not managed by the firmware; whether the charger runs on its own there is not known | [?] |
@@ -229,7 +230,7 @@ Full entries in [known_bugs.md](known_bugs.md#usb):
 Measurement procedures for the board-level checks ([Test equipment](../testing/README.md)): [DAC traffic in USB DAC mode](../testing/logic_analyser.md#dac-traffic-in-usb-dac-mode).
 
 * Is GPIO0_14 really the select line of the `7227` switch; which parts do GPIO1_4 (amplifier enable) and GPIO0_12 (source switch) act on?
-* Who configures the CS43198 in DAC mode, and how does the ALC5686 reach it?
+* Does the sound in DAC mode really come from the ALC5686's own DAC?
 * ALC5686 capabilities (rates, HID usages, volume control).
 * Why charging is off in DAC mode.
 * Why the loader-mode vendor command produced a black screen but no loader device on the host in the attempts made.
