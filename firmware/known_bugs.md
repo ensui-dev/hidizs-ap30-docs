@@ -1,6 +1,6 @@
 # Known firmware bugs
 
-Status: draft, 2026-11, updated 2026-12
+Status: draft, 2026-11, updated 2027-01
 
 Every bug, flaw and oddity found so far in the stock AP30 firmware (V1.7.8 unless another version is named), in the
 Rockchip SDK code it is built on, and in the codec and helper libraries it contains, found by analysing the code and,
@@ -325,6 +325,7 @@ Based on libmad 0.15.1b with Rockchip glue and accelerator code (overlay 71).
 | Seek returns garbage | The seek routine returns no value. | Callers get a leftover register. | – | library | [AP30] |
 | Mixed-block granules decoded the wrong way round | Mixed blocks send subbands 0-1 through the short IMDCT and the rest through the long one without a window; the standard asks for the opposite. | Audible artefacts on MP3s that use mixed blocks (a rare encoder choice). | Re-encode | library | [AP30] |
 | Mixed path may race the IMDCT accelerator | A "finished" flag is not cleared before the accelerator pipeline (the long path clears it). | Possible glitches [?]. | – | library | [AP30, ?] |
+| Synthesis slot number has no limit | The MP3 module keeps the number of the next output slot for the SYNTH accelerator in one global variable. If the accelerator is started, or reports that it is done, once too often or at the wrong moment, the number leaves its range and the handler writes behind the sound buffers in core B's memory. | Memory corruption on core B. What could trigger it is not known [?]: it seems to need code that already runs on the player, and no way to do it with a music file alone is known. V1.8.3 was not checked. | – | not determined | [AP30, code] |
 | Accelerator left on the ARM side after an error | Decode errors return without switching the accelerator back. | Possible follow-up errors [?]. | – | library | [AP30] |
 | Bad Huffman data no longer reported | A big-values overrun is clamped silently instead of flagged. | Corrupt frames decoded as noise instead of skipped. | – | library | [AP30] |
 | Layer II mono bitrate check removed | Upstream's rejection of invalid mono streams above 192 kbps is gone. | Invalid streams accepted. | – | library | [AP30] |

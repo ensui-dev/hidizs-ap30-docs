@@ -1,6 +1,6 @@
 # The boot loader (IDB area)
 
-Status: draft, 2026-11, updated 2026-12
+Status: draft, 2026-11, updated 2027-01
 
 The AP30 boots in three steps: the SoC's mask ROM, a Rockchip boot loader stored in a hidden area at the start of the
 internal flash (the "IDB area"), and then the HidizsOS firmware image in slot FW1 (or FW2). The loader is never
@@ -302,7 +302,7 @@ carry at least three records [AP30, code].
 
 The loader ignores the reset sub-code: every DEVICE_RESET is the same soft reset, and the marker decides what follows
 [AP30, code]. Not to be tried: erase commands (they have no range check), any loader download, and any command not listed
-here; some write the hidden area, and one crashes into the boot ROM [AP30, code]. CSW residue fields come back byte-swapped (cosmetic) [AP30].
+here; some write the hidden area, and one jumps into the boot ROM (see [Weak spots](#weak-spots-in-usb-mode)) [AP30, code]. CSW residue fields come back byte-swapped (cosmetic) [AP30].
 
 **Practical gotchas** [AP30, measured on Linux]:
 * **USB autosuspend** suspends the idle loader after ~2 s; the kernel's reset-on-resume then knocks it off the bus and
@@ -312,6 +312,22 @@ here; some write the hidden area, and one crashes into the boot ROM [AP30, code]
   per-command timeouts is safer.
 * After a garbled transfer, the next command can receive stale data; a client should drain the IN endpoint on open and
   retry once.
+
+### Weak spots in USB mode
+
+USB mode asks for no password: whoever has the player in loader mode (D-pad Right + Power at boot) on a computer can already
+read and write the whole internal flash. Two more faults were found by reading the loader's code (version 4.16). **Both are
+unconfirmed: neither was tried on a player** [AP30, code, ?].
+
+* **A failed read may be answered with old memory.** When the loader rejects a read, or the read fails, the answer may still
+  be sent from its buffer area. It can then hold parts of the loader's own memory and of what the previous firmware left in
+  the small always-on memory (PMU SRAM). A tool that trusts such an answer may also take a sector for written that isn't.
+  For tools: check the status of every command, and empty the IN endpoint after a failure.
+* **Command 0xFE jumps into the middle of a boot ROM routine**, one for the serial-flash controller, and with a wrong base
+  address. What happens then is unknown.
+
+> ⚠ **Never send command 0xFE.** It may hang the loader until you hold Power for about 8 seconds. Whether it can do worse is
+> not known.
 
 **When VBUS goes away** the loader prints "power down" and spins with POWERHOLD still high: the player stays on, black
 and unresponsive, until the ~8 s Power long-press reset [AP30 code; the battery case is not yet measured on the device].
