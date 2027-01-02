@@ -14,6 +14,7 @@ through the boot loader's USB mode on 2026-11-18 [AP30].
 - [AP30: hidizs-ap30-game-emu (nkahoang)](#ap30-hidizs-ap30-game-emu-nkahoang)
 - [AP30: ap30emu](#ap30-ap30emu)
 - [AP30: MUNIX](#ap30-munix)
+- [AP30: namix](#ap30-namix)
 - [AP30: plumOS-AP30, amuletOS and AP30 Library](#ap30-plumos-ap30-amuletos-and-ap30-library)
 - [AP30: Aerogel](#ap30-aerogel)
 - [Echo Mini: echo-mini-newfw and its ETUDE study](#echo-mini-echo-mini-newfw-and-its-etude-study)
@@ -129,13 +130,21 @@ the DAC, the RTC, the keys and the volume wheel. It runs RKnanoFW images in a wi
 [munix.ensui.dev](https://munix.ensui.dev), source in [ensui-dev/munix-docs](https://github.com/ensui-dev/munix-docs))
 is a free, modular nanokernel and firmware for the RKNanoD, with the AP30 as its first board. It is a developer
 project: it builds test images that each check one part of the hardware (cores, display, keys, storage,
-audio out) on a real player. A music player is in development and has been used on a device, but there is no release
-for end users yet [WEB, project documentation].
+audio out) on a real player. The music player made with it is [namix](#ap30-namix).
 
 Its test images are the source of the facts in this collection tagged "device test with a custom image"
 ([conventions.md](../overview/conventions.md#provenance-tags)); the procedure and result of each test are published in the MUNIX
 documentation. MUNIX is written from specifications, not from the vendor code. Test images replace the firmware in
 slot FW1: have a working [recovery path](../guides/recovery.md) and a [backup](../guides/backup.md) first.
+
+## AP30: namix
+
+[namix.ensui.dev](https://namix.ensui.dev), source of the website in
+[ensui-dev/namix-docs](https://github.com/ensui-dev/namix-docs); the code still lies in
+[ensui-dev/munix](https://github.com/ensui-dev/munix) (GPL-2.0). namix is a music player for the AP30, and its firmware is
+called namixOS. It is built with MUNIX and written from scratch. It has been used on a real AP30, but **there is no version
+to install yet**. The website has a player to try in the browser and a list of what works today and what doesn't
+[WEB, project documentation].
 
 ## AP30: plumOS-AP30, amuletOS and AP30 Library
 

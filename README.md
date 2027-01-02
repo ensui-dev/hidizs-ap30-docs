@@ -25,7 +25,8 @@ and maintainers; details, what each found and how it relates to this collection:
 | Project | What it is | For whom | Licence |
 |---|---|---|---|
 | [**Aerogel**](https://github.com/mime-r/aerogel) | replacement firmware with a full music player (library, playlists, album art, many formats), built from ReChord's source. Take a [backup](guides/backup.md) and know the [recovery](guides/recovery.md) first | owners who want a different player firmware | GPL-3.0 |
-| [**MUNIX**](https://munix.ensui.dev) | free nanokernel and firmware written from scratch; its music player is in development, no release yet | developers | GPL-2.0 |
+| [**namix**](https://namix.ensui.dev) | a music player written from scratch for the AP30, built with MUNIX. It is in development: there is no version to install yet, but its website shows how it works | owners who want to see what is coming | GPL-2.0 |
+| [**MUNIX**](https://munix.ensui.dev) | free nanokernel written from scratch, with an SDK and a builder for making your own firmware | developers | GPL-2.0 |
 | [**ap30emu**](https://ap30emu.ensui.dev) | emulator of the whole player: runs official firmware (your own copy), Aerogel and MUNIX test images | developers, anyone trying firmware without a device | MIT |
 | [**More**](related/community_projects.md) | plumOS-AP30, RECHO, amuletOS and AP30 Library | owners who like to try things | see each project |
 | [**hidizs-ap30-game-emu**](https://github.com/nkahoang/hidizs-ap30-game-emu) | Game Boy / Game & Watch emulator in a stock game slot | owners, developers | MIT |
