@@ -97,9 +97,13 @@ Rockchip's vendor SCSI command [AP30, firmware analysis]:
 
 Read-only commands ("info", "id") **work on the device** [AP30]. The loader-mode command was sent in early tests: the
 firmware obeyed (black screen), but the high-speed `2207:262d` device did not appear; at that time the full-speed burst
-was mistaken for the loader, and re-plugs and hub power cycles may have interfered [AP30]. **This path is untested
-since the loader's marker logic was understood** [?]. The loader code says `0x18AF` leads to USB mode and leaves the
+was mistaken for the loader, and re-plugs and hub power cycles may have interfered [AP30]. **With the official firmware this
+path has not been tried again** [?]. The loader code says `0x18AF` leads to USB mode and leaves the
 marker `0x18EF`, so one extra loader-mode boot would follow [AP30]. Use the button entry; it is proven.
+
+A custom firmware can take the same way: with the USB settings put back and the watchdog stopped first, it reached loader mode without buttons every time
+[AP30, one unit, 2027-01-02; [details](../firmware/boot_loader.md#interaction-with-the-stock-firmware)]. This only helps while a firmware still runs. **For a
+player that does not start, D-pad Right + Power is the way.**
 
 > **Warning:** the parameter `00 00` instead of `00 01` sends the player into mask-ROM USB mode, which needs a loader
 > download to do anything. Recovery from it: the ~8 s Power long press (a power-on-class reset) should return to a normal
@@ -257,7 +261,7 @@ The pads are described in [../hardware/board_ap30.md § Test pads](../hardware/b
 
 ## Open questions
 
-* Does the software entry (marker `0x18AF`) reach high-speed loader mode?
+* Does the software entry (marker `0x18AF`) reach high-speed loader mode from the official firmware? From a custom firmware it does.
 * Battery-only behaviour in loader mode (unplugged: the code predicts a powered, stuck player until the long press).
 * Where the full-speed burst comes from: by their code, neither the boot ROM nor the loader. Why it was missing once after
   a long press is unknown too.

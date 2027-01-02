@@ -398,13 +398,18 @@ that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30]
 * **Reboot to loader mode** [AP30]: the firmware, connected as a USB disk, accepts the Rockchip vendor SCSI command
   `FF E0 FF FF FF FE 00 01`. It then writes `0xFFFF18AF` to `PMU_SYS_REG3` and resets (AIRCR `0x05FA0007`). With
   parameter `00 00` instead of `00 01` it jumps to the MaskROM USB entry at ROM 0x8C. On the device the firmware obeys
-  (black screen), but in early tests the high-speed `2207:262d` did not appear; this path is untested since the loader
-  logic was understood. Details: [usb_modes.md](usb_modes.md), [../guides/recovery.md](../guides/recovery.md).
+  (black screen), but in early tests (November 2026) the high-speed `2207:262d` did not appear, and the command has not been tried again
+  with the official firmware. The same marker and reset from a custom firmware do reach loader mode, see the next two points. Details: [usb_modes.md](usb_modes.md), [../guides/recovery.md](../guides/recovery.md).
 * **A reset request does not reset the clock unit or the GRF.** Clock gates, soft resets and the USB PHY controls keep
-  whatever the firmware left in them. A custom image that requested the loader reboot with the USB block's clock
-  gated, held in reset or its PHY suspended from the GRF left the loader invisible on USB, with or without a re-plug
-  [AP30, device test with a custom image, one unit, 2026-12-21/22]; the stock reboot path puts these back first [AP30, code]. The loader serves USB
+  whatever the firmware left in them. A custom firmware therefore has to put the USB PHY's controls back to their **power-on
+  values** before it asks for the loader. They are not all what the TRM prints: bit 3 of `GRF_UOC_CON2` is 1 after a power-on
+  (TRM: 0). At 0 the USB controller takes itself for the host, and USB stays dead until the next power cut, for the loader too. With the power-on values restored the
+  loader came up in 3 of 3 tries [AP30, device test with a custom image, one unit, 2027-01-01]. The stock reboot path puts these back first [AP30, code]. The loader serves USB
   as long as USB power is present, so the cable can stay in [AP30, loader code].
+* **A reset request does not stop the watchdog either.** The loader never resets it: with the watchdog running, a loader
+  entered by software was cut off after about 1.9 s. Stopped through its own soft reset just before the request, the loader stayed for the
+  62 s of the test [AP30, device test with a custom image, one unit, 2027-01-01]. The stock path switches the watchdog's clock off first [AP30, code].
+  With both corrections, a custom firmware has reached loader mode without buttons every time since [AP30, one unit, 2027-01-02].
 * **The `FWUP` tag** [AP30]: at boot the firmware reads sectors 1-2 of IDB copy 0 (op 0x04 addresses 1-2); if the bytes
   `F W U P` are present it overwrites them with 0xFF and writes the sector back. Only those four bytes change. When this
   happens the settings fail their check and the firmware falls back to factory defaults. The tag was not present on the
@@ -434,7 +439,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 * Where the ~2 s full-speed burst comes from (neither the boot ROM nor the loader, by their code), and why it was missing
   once.
 * ~~Physical sectors 0..63 (unreachable with READ_SECTOR)~~ empty, read by a custom test image (2026-11-30).
-* Whether the software entry (`0x18AF` marker) reaches high-speed loader mode on the AP30.
+* Whether the vendor command reaches high-speed loader mode from the **official** firmware (from a custom firmware the `0x18AF` marker does).
 * Battery-only behaviour in loader mode (unplugged: the code predicts a powered, stuck player until the long press).
 * Whether `0x18CF` survives a real battery power loss (expected not to [?]).
 * Which UART pad on the board carries the console.

@@ -110,7 +110,7 @@ Inside File Transfer the SCSI dispatcher (overlay 12, 0x030837ee) accepts Rockch
 | `FFFFFFFF` | `000C` | in, 12 bytes | **info**: u16 boot-loader version (0x0416 on the unit tested = loader 4.16), u32 firmware version (major << 24 \| minor << 16 \| revision; the installed image's header version, 5.0.0 factory, 8.0.0 after V1.7.8) | yes |
 | `FFFFFFFC` | `0010` | in, 16 bytes | a constant block (read-only) | – |
 | `FFFFFFFD` | – | – | ignored | – |
-| `FFFFFFFE` | ≠ 0 | – | status, USB detach, message 0xb8 → **reboot into loader USB mode** (`PMU_SYS_REG3` = 0x18af, then reset) | sent: the screen went black (loader running), but the loader's high-speed device did not appear in those attempts |
+| `FFFFFFFE` | ≠ 0 | – | status, USB detach, message 0xb8 → **reboot into loader USB mode** (`PMU_SYS_REG3` = 0x18af, then reset) | sent in November 2026: the screen went black, but the loader's high-speed device did not appear; not tried again since. From a custom firmware the same marker works: [boot loader](boot_loader.md#interaction-with-the-stock-firmware) |
 | `FFFFFFFE` | 0 | – | status, USB detach, message 0xb9 → **MaskROM USB mode** (jump to the boot ROM's USB entry at ROM address 0x8c; text "Firmware Upgrade...") | no |
 | `FFFFFFF6` | – | – | status, USB detach, no reboot | – |
 
@@ -234,7 +234,8 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 * Does the sound in DAC mode really come from the ALC5686's own DAC?
 * ALC5686 capabilities (rates, HID usages, volume control).
 * Why charging is off in DAC mode.
-* Why the loader-mode vendor command produced a black screen but no loader device on the host in the attempts made.
+* Why the loader-mode vendor command produced a black screen but no loader device on the host in the attempts made with the official
+  firmware. The two causes found with a custom firmware don't explain it: the official one's reboot code takes care of both.
 
 ## Sources
 
