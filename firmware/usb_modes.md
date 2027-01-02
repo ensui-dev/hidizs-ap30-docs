@@ -110,7 +110,7 @@ Inside File Transfer the SCSI dispatcher (overlay 12, 0x030837ee) accepts Rockch
 | `FFFFFFFF` | `000C` | in, 12 bytes | **info**: u16 boot-loader version (0x0416 on the unit tested = loader 4.16), u32 firmware version (major << 24 \| minor << 16 \| revision; the installed image's header version, 5.0.0 factory, 8.0.0 after V1.7.8) | yes |
 | `FFFFFFFC` | `0010` | in, 16 bytes | a constant block (read-only) | – |
 | `FFFFFFFD` | – | – | ignored | – |
-| `FFFFFFFE` | ≠ 0 | – | status, USB detach, message 0xb8 → **reboot into loader USB mode** (`PMU_SYS_REG3` = 0x18af, then reset) | sent in November 2026: the screen went black, but the loader's high-speed device did not appear; not tried again since. From a custom firmware the same marker works: [boot loader](boot_loader.md#interaction-with-the-stock-firmware) |
+| `FFFFFFFE` | ≠ 0 | – | status, USB detach, message 0xb8 → **reboot into loader USB mode** (`PMU_SYS_REG3` = 0x18af, then reset) | **does not work from the official firmware:** the screen goes black, but the loader's high-speed device does not appear (November 2026; V1.8.3, three tries on 2027-01-02). From a custom firmware the same marker works: [boot loader](boot_loader.md#interaction-with-the-stock-firmware) |
 | `FFFFFFFE` | 0 | – | status, USB detach, message 0xb9 → **MaskROM USB mode** (jump to the boot ROM's USB entry at ROM address 0x8c; text "Firmware Upgrade...") | no |
 | `FFFFFFF6` | – | – | status, USB detach, no reboot | – |
 
@@ -235,7 +235,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 * ALC5686 capabilities (rates, HID usages, volume control).
 * Why charging is off in DAC mode.
 * Why the loader-mode vendor command produced a black screen but no loader device on the host in the attempts made with the official
-  firmware. The two causes found with a custom firmware don't explain it: the official one's reboot code takes care of both.
+  firmware. Tried again with V1.8.3 on 2027-01-02, with the same result; the cause is not known.
 
 ## Sources
 
