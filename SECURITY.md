@@ -38,6 +38,8 @@ exchange it.
 * We aim to acknowledge a report within **7 days** and to tell you what we plan to do.
 * Fixes to the repository or site are made as soon as possible. For a device issue we agree with you on what to
   publish and when; you will be credited unless you prefer not to be.
+* At the latest **90 days** after the report we describe the problem, with or without a fix, so that owners can decide for
+  themselves. We tell you before.
 * This is a volunteer project with no bug bounty.
 
 Problems in the AP30's firmware itself can only be fixed by Hidizs, which is not affiliated with this project. If you
