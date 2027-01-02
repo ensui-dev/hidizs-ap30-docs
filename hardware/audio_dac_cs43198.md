@@ -107,8 +107,8 @@ flowchart LR
   not need it while its own crystal runs: with GPIO1_0 switched to a GPIO and held high during playback, the sound goes
   on [AP30, device test with a custom image, one unit, 2026-12-27]. In USB DAC mode the firmware turns GPIO1_0 into a
   GPIO driven low [AP30].
-- **Silence when USB power is plugged in:** with a custom image playing, connecting a charger or a laptop silences the
-  headphones for about 4.5 s, then the sound returns by itself; see
+- **Silence when USB power is plugged in:** while music plays, connecting a charger or a laptop silences the
+  headphones for about 4.5 s, then the sound returns by itself. The official firmware does it too; see
   [usb.md](usb.md#charging-and-usb).
 - **Reset:** no GPIO pulse on a dedicated reset line happens before the first init. The firmware raises GPIO2_14,
   GPIO2_2 and GPIO1_4 and waits 2 + 1 + 8 ms: the same waits as the Echo Mini, whose middle 1 ms is a reset pulse on

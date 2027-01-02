@@ -167,7 +167,7 @@ ALC5686 (no Realtek command, address or string in the image). Wheel events have 
 Why charging is off in DAC mode (current budget, ground loops, a charger / switch conflict) is not known [?]. The
 charger hardware: [power.md](power.md#charging).
 
-**Plugging in USB power silences the headphones for about 4.5 s** while a custom image plays. It happens with a
+**Plugging in USB power silences the headphones for about 4.5 s** while music plays. It was first measured with a custom image. It happens with a
 charger and with a computer; with a charger, four insertions measured by ear gave 4528 to 4592 ms, reaction time
 included. The sound then returns by itself
 [AP30, device test with a custom image, one unit, 2026-12-27]. What is known:
@@ -176,8 +176,13 @@ included. The sound then returns by itself
 - Holding GPIO0_14 or GPIO1_0 high changes nothing. The other audio lines stayed at their playing levels and were not
   varied.
 - The suspect is the ALC5686 starting up from VBUS [?].
-- The stock firmware has not been tested for this. Its code for a USB insertion touches no audio pin, DAC register or
-  mute [AP30].
+- **The official firmware goes silent too:** with V1.8.3 the sound was gone for 4.35, 3.89 and 3.83 s after a charger was plugged in, while the
+  song ran on (timed from recordings, each up to about 0.3 s off at either end, 2027-01-02) [AP30, one unit]. Its code for a USB insertion touches no audio pin, DAC
+  register or mute [AP30], so the cause is most likely in the hardware.
+- Pulling the cable out during the silence brings the sound back at once (V1.8.3, several times, by ear). So it lasts only
+  while there is USB power, which fits the suspect [AP30, one unit]. Plugged
+  in again at once, the silence starts over with about the same length. The ALC5686's data sheet names no start that takes seconds, so a
+  delay circuit fed by USB power is still possible as well [?].
 
 ## USB identities
 
