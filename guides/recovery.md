@@ -99,7 +99,8 @@ Read-only commands ("info", "id") **work on the device** [AP30]. The loader-mode
 firmware obeyed (black screen), but the high-speed `2207:262d` device did not appear; at that time the full-speed burst
 was mistaken for the loader, and re-plugs and hub power cycles may have interfered [AP30]. **Three more tries with V1.8.3
 on 2027-01-02 ended the same way:** the screen went black, the disk left USB, and no loader appeared within 60 s (first try) or about 30 s (the other two);
-re-plugging the cable changed nothing [AP30, one unit, one Linux laptop]. Holding Power for about 8 s started the player normally again. The cause is not known [?]. The loader code says `0x18AF` leads to USB mode and leaves the
+re-plugging the cable changed nothing [AP30, one unit, one Linux laptop]. Holding Power for about 8 s started the player normally again. The likely cause: the firmware puts the USB PHY to sleep when it shuts USB down and does not wake it before this restart
+[AP30, code of V1.7.8; ?]. The loader code says `0x18AF` leads to USB mode and leaves the
 marker `0x18EF`, so one extra loader-mode boot would follow [AP30]. **With the official firmware, use the button entry;** it is proven.
 
 A custom firmware can take the same way: with the USB settings put back and the watchdog stopped first, it reached loader mode without buttons every time
@@ -262,7 +263,6 @@ The pads are described in [../hardware/board_ap30.md § Test pads](../hardware/b
 
 ## Open questions
 
-* Why does the software entry (marker `0x18AF`) not reach high-speed loader mode from the official firmware? From a custom firmware it does.
 * Battery-only behaviour in loader mode (unplugged: the code predicts a powered, stuck player until the long press).
 * Where the full-speed burst comes from: by their code, neither the boot ROM nor the loader. Why it was missing once after
   a long press is unknown too.

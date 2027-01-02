@@ -399,13 +399,14 @@ that way]. The stock image respects this (highest loaded byte 0x03082C68) [AP30]
   `FF E0 FF FF FF FE 00 01`. It then writes `0xFFFF18AF` to `PMU_SYS_REG3` and resets (AIRCR `0x05FA0007`). With
   parameter `00 00` instead of `00 01` it jumps to the MaskROM USB entry at ROM 0x8C. On the device the firmware obeys
   (black screen, the disk disappears), but the high-speed `2207:262d` does not appear: not in early tests in November 2026, and not in three tries with
-  V1.8.3 on 2027-01-02, with or without a re-plug [AP30, one unit, one Linux laptop]. The cause is not known [?]. Holding Power for about 8 s
-  starts the player normally again. The same marker and reset from a custom firmware do reach loader mode, see the next two points. Details: [usb_modes.md](usb_modes.md), [../guides/recovery.md](../guides/recovery.md).
+  V1.8.3 on 2027-01-02, with or without a re-plug [AP30, one unit, one Linux laptop]. The likely cause: the firmware puts the USB PHY to sleep when it shuts USB down and does not wake it before this restart
+  [AP30, code of V1.7.8]. That setting survives the reset [AP30, device test with a custom image], and the loader does not seem to change it [?, inferred]. V1.8.3's own code for this has
+  not been read. Holding Power for about 8 s starts the player normally again. The same marker and reset from a custom firmware do reach loader mode, see the next two points. Details: [usb_modes.md](usb_modes.md), [../guides/recovery.md](../guides/recovery.md).
 * **A reset request does not reset the clock unit or the GRF.** Clock gates, soft resets and the USB PHY controls keep
   whatever the firmware left in them. A custom firmware therefore has to put the USB PHY's controls back to their **power-on
   values** before it asks for the loader. They are not all what the TRM prints: bit 3 of `GRF_UOC_CON2` is 1 after a power-on
   (TRM: 0). At 0 the USB controller takes itself for the host, and USB stays dead until the next power cut, for the loader too. With the power-on values restored the
-  loader came up in 3 of 3 tries [AP30, device test with a custom image, one unit, 2027-01-01]. The stock reboot path puts these back first [AP30, code]. The loader serves USB
+  loader came up in 3 of 3 tries [AP30, device test with a custom image, one unit, 2027-01-01]. The stock firmware leaves the PHY suspended on this path; it wakes it only before the MaskROM jump [AP30, code of V1.7.8]. The loader serves USB
   as long as USB power is present, so the cable can stay in [AP30, loader code].
 * **A reset request does not stop the watchdog either.** The loader never resets it: with the watchdog running, a loader
   entered by software was cut off after about 1.9 s. Stopped through its own soft reset just before the request, the loader stayed for the
@@ -440,7 +441,7 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 * Where the ~2 s full-speed burst comes from (neither the boot ROM nor the loader, by their code), and why it was missing
   once.
 * ~~Physical sectors 0..63 (unreachable with READ_SECTOR)~~ empty, read by a custom test image (2026-11-30).
-* Why the vendor command does not reach high-speed loader mode from the **official** firmware (from a custom firmware the `0x18AF` marker does).
+* Whether the sleeping USB PHY is the whole reason why the vendor command does not reach loader mode from the **official** firmware, and whether V1.8.3 has the same code as V1.7.8 there.
 * Battery-only behaviour in loader mode (unplugged: the code predicts a powered, stuck player until the long press).
 * Whether `0x18CF` survives a real battery power loss (expected not to [?]).
 * Which UART pad on the board carries the console.

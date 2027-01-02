@@ -113,7 +113,7 @@ The firmware has one reboot routine (section 0, 0x03053d9e) with an address argu
 | Request | What it does |
 |---|---|
 | plain reboot (message 0x183) | save settings (clean marker), stop the watchdog, shut the drivers down, reset (AIRCR = 0x05FA0007) |
-| reboot into **loader USB mode** (message 0xb8) | same, plus `PMU_SYS_REG3` (0x5002004c) = 0xFFFF18AF before the reset |
+| reboot into **loader USB mode** (message 0xb8) | same, plus `PMU_SYS_REG3` (0x5002004c) = 0xFFFF18AF before the reset. The USB PHY stays suspended, so the loader does not appear on USB: [known bugs](known_bugs.md#usb) |
 | jump to **MaskROM USB** (message 0xb9) | save settings, then call the boot ROM's USB entry (pointer at ROM address 0x8c) |
 
 Before the reset the routine also writes the `NanoCRebootFlag` RAM marker, ungates every clock, releases every

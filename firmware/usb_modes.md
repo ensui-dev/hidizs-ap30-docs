@@ -234,8 +234,8 @@ Measurement procedures for the board-level checks ([Test equipment](../testing/R
 * Does the sound in DAC mode really come from the ALC5686's own DAC?
 * ALC5686 capabilities (rates, HID usages, volume control).
 * Why charging is off in DAC mode.
-* Why the loader-mode vendor command produced a black screen but no loader device on the host in the attempts made with the official
-  firmware. Tried again with V1.8.3 on 2027-01-02, with the same result; the cause is not known.
+* Whether the sleeping USB PHY is the whole reason why the loader-mode vendor command ends in a black screen without a loader device:
+  see [boot loader](boot_loader.md#interaction-with-the-stock-firmware).
 
 ## Sources
 
