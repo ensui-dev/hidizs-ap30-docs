@@ -20,3 +20,6 @@
   .VPNavBar .VPNavBarHamburger.hamburger { display: flex; }
   .VPNav .VPNavScreen.VPNavScreen { display: block; }
 }
+
+/* no "leads away" arrow on full addresses of this site itself (config.mts gives them target="_self") */
+.vp-doc a[target='_self'][href*='://']::after { content: none !important; }

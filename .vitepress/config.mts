@@ -105,6 +105,13 @@ export default defineConfig({
         const src = encodeURIComponent(tok.content)
         return `<div class="mermaid-diagram" data-src="${src}" v-pre><pre class="mermaid-source"><code>${md.utils.escapeHtml(tok.content)}</code></pre></div>`
       }
+      // Full addresses of this site stay in the same tab and carry no "leads away" sign.
+      const link = md.renderer.rules.link_open!
+      md.renderer.rules.link_open = (tokens, idx, options, env, self) => {
+        const out = link(tokens, idx, options, env, self)
+        const href = tokens[idx].attrGet('href') ?? ''
+        return href === site || href.startsWith(`${site}/`) ? out.replace(/ target="_blank"/, ' target="_self"').replace(/ rel="[^"]*"/, '') : out
+      }
       md.core.ruler.push('repo_file_links', (state) => {
         const page: string = (state.env as any).relativePath ?? ''
         for (const block of state.tokens) {
@@ -152,6 +159,8 @@ export default defineConfig({
     sidebar: [...sidebar(), { text: 'Research: how it was found', link: 'https://ap30re.ensui.dev' }],
     outline: { level: [2, 3] },
     search: { provider: 'local' },
+    // links that lead to another site carry a small arrow
+    externalLinkIcon: true,
     socialLinks: [{ icon: 'github', link: repo }],
     editLink: { pattern: `${repo}/edit/main/:path`, text: 'Edit this page on GitHub' },
     footer: {
