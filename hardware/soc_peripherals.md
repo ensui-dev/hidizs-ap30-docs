@@ -693,7 +693,8 @@ Stock: gated off at boot, never used [AP30].
 ## Open questions
 
 1. ~~**I2S TXDR at +0x24**~~ answered: the TX data register of Rockchip's I2S block.
-2. **DMA reach:** can DMAC2 reach SYSRAM and PMU-SRAM? (DMAC1 reaches all four RAMs.)
+2. **DMA reach:** can DMAC2 reach SYSRAM and PMU-SRAM? (DMAC1 reaches SYSRAM0, HIGHRAM0,
+   HIGHRAM1 and PMU-SRAM; SYSRAM1 was not part of that test.)
 3. **UART0/UART2 DMA request numbers:** 8/9 (table) or 5/6 (prose)?
 4. **USB OTG internal DMA:** present or not (the TRM says both).
 5. **SD/MMC FIFO depth** and whether the eMMC and SDMMC soft resets are separate (stock releases one id for both).

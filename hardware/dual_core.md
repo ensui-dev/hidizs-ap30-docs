@@ -492,8 +492,8 @@ running.
 3. ~~MPU~~ answered: neither core has one (device test 2026-11-25).
 4. **Interrupt routing:** does every line reach both NVICs? (`ICTR` reads 7 on both cores.) (Lines 6, 11, 12, 19
    and 20 reach core B: device test, 2026-12-22.)
-5. **DMA reach:** can DMAC2 access SYSRAM and PMU-SRAM? (~~DMAC1 and HIGHRAM0~~ answered: it reaches all four RAMs,
-   device test 2026-12-22.)
+5. **DMA reach:** can DMAC2 access SYSRAM and PMU-SRAM? (~~DMAC1 and HIGHRAM0~~ answered: it reaches SYSRAM0, HIGHRAM0,
+   HIGHRAM1 and PMU-SRAM, device test 2026-12-22; SYSRAM1 was not part of it.)
 6. ~~PD_HIGH power-down~~ answered by a device test (2026-11-25): HIGHRAM keeps its contents with only its clocks gated
    (1 ms tested) and loses all banks across a 10 ms power-down; `PMU_PWRDN_ST` reports "down" about 1.4 µs after the
    request and "up" about 5 µs after power-on. See [Power, clocks and the mailbox: device facts](#power-clocks-and-the-mailbox-device-facts).
