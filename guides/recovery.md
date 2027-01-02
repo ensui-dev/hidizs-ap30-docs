@@ -40,7 +40,7 @@ You need:
 > * **Never write physical sectors 0..0x1FFF** (the IDB area). The two LBAs above do not touch it, but the loader does not
 >   protect it: a wrong, very large LBA can reach it [AP30, code]. **Never run `rkdeveloptool ef`. Never `db` / `ul` a loader.**
 > * **Read back and compare every write.** The loader answers "good" even when a write failed [AP30, code].
-> * Keep the cable connected for the whole procedure. If a write fails, do not reset or unplug: the loader is still
+> * Enter loader mode with the cable already in the **computer**, and leave it there for the whole procedure. If a write fails, do not reset or unplug: the loader is still
 >   running and the same write can simply be repeated.
 > * Recovery path if anything below goes wrong: this page itself. The loader is never touched by these steps, so loader
 >   USB mode stays available.
@@ -49,7 +49,8 @@ You need:
 
 Works from any state: player running, hung, black screen, or switched off [AP30, device-proven].
 
-1. Connect the USB cable to the computer. (USB power is required: the loader only stays in USB mode while it sees VBUS.)
+1. Connect the USB cable to the computer you will use, not to a charger, and leave it in until you are done. (The loader
+   only works while it sees USB power.)
 2. Press and hold **D-pad Right**.
 3. While still holding D-pad Right, press and hold **Power**.
 4. After about **8 s** the player resets (on Linux, `dmesg` shows `USB disconnect`). **Release Power now**, but **keep
@@ -65,8 +66,10 @@ pressed and VBUS is present, it enters USB mode instead of booting [AP30, loader
 with Power can make the check fail and boot the (possibly broken) firmware again; just repeat [AP30, device]. Holding
 Power longer than needed triggers another reset ~8 s later, so let go of Power after the first one [AP30, device].
 
-The loader stays in USB mode across unplug/re-plug of the cable: it re-enumerates as `2207:262d` straight away
-[AP30].
+**Don't pull or move the cable in loader mode.** When USB power goes away, the loader stops until the player is
+reset [AP30, loader code]. Plugged in again it still shows up as `2207:262d`, but it no longer carries out commands: they time out. This was seen
+once, when a player was put into loader mode on a phone charger and then moved to a computer [AP30, one unit]. If the
+loader shows up but doesn't answer, do the button steps again with the cable in the computer.
 
 ## The ~8 s Power long-press reset
 
@@ -115,7 +118,8 @@ player that does not start, D-pad Right + Power is the way.**
 
 Gotchas found on Linux [AP30]:
 
-* **Turn off USB autosuspend first**, then re-plug: `echo -1 | sudo tee /sys/module/usbcore/parameters/autosuspend`.
+* **Turn off USB autosuspend before you enter loader mode**: `echo -1 | sudo tee /sys/module/usbcore/parameters/autosuspend`.
+  If the loader is already running, do the button steps again afterwards instead of re-plugging the cable.
   Otherwise the idle loader is suspended after ~2 s and the kernel's reset-on-resume knocks it off the bus
   (rkdeveloptool: "creating comm object failed").
 * Most rkdeveloptool commands need root (`rci`, `rfi`). `ld` works without.
@@ -189,7 +193,8 @@ only images are wrong), just copy an official update file to the internal storag
 | Symptom | Cause / fix |
 |---|---|
 | Only a full-speed device with `-71` / `-110` / `-32` errors, then nothing or the firmware | that is the ~2 s pre-boot burst, not loader mode. D-pad Right was released too early, or no VBUS. Repeat, keep D-pad Right held until `2207:262d` |
-| `2207:262d` appears, then vanishes when a tool opens it | USB autosuspend: disable it and re-plug |
+| `2207:262d` appears, then vanishes when a tool opens it | USB autosuspend: turn it off, then do the button steps again |
+| `2207:262d` appears, but every command times out | The loader lost USB power at some point, for example when the cable was moved from a charger to the computer: do the button steps again with the cable in the computer |
 | "Overflow" or garbled data on the first command | stale data after a reset or suspend; drain the endpoint and retry once |
 | Read hangs | rkdeveloptool `rl` (infinite timeout) or reads larger than 16 sectors; use a client with timeouts and 16-sector reads |
 | Player stays black after leaving loader mode | the first DEVICE_RESET returned to the loader: reset again, or hold Power ~8 s |

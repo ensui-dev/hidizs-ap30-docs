@@ -283,7 +283,7 @@ carry at least three records [AP30, code].
 | Screen | black (the loader does not drive the LCD) | [AP30] |
 | Protocol | Rockchip "Rockusb": a USB mass-storage-style bulk-only transport (CBW/CSW) with Rockchip opcodes | [AP30; WEB Rockusb wiki] |
 | Host tools that see it | `rkdeveloptool ld` lists it as "Loader" (rkdeveloptool accepts any `2207:xxxx` with PID ≥ 0x100); Rockchip's Windows RKDevTool contains an RKNano device class and PID 262D | [AP30; WEB] |
-| Re-plug | unplugging and re-plugging while the loader runs re-enumerates as `2207:262d` straight away | [AP30] |
+| Re-plug | the loader shows up as `2207:262d` again straight away, but it no longer carries out commands (see "When VBUS goes away" below). Enter loader mode again with the buttons | [AP30] |
 | Leaving | Rockusb DEVICE_RESET (see the marker note above: may need two), or the ~8 s Power long press without D-pad Right | [AP30] |
 
 **Commands seen to work** (opcode values as in rkdeveloptool) [AP30 unless tagged]:
@@ -306,8 +306,8 @@ here; some write the hidden area, and one jumps into the boot ROM (see [Weak spo
 
 **Practical gotchas** [AP30, measured on Linux]:
 * **USB autosuspend** suspends the idle loader after ~2 s; the kernel's reset-on-resume then knocks it off the bus and
-  kills the host tool's handle ("creating comm object failed"). Turn autosuspend off before opening it
-  (`/sys/module/usbcore/parameters/autosuspend` = -1), and re-plug afterwards.
+  kills the host tool's handle ("creating comm object failed"). Turn autosuspend off before entering loader mode
+  (`/sys/module/usbcore/parameters/autosuspend` = -1); if the loader is already running, enter it again with the buttons.
 * rkdeveloptool uses infinite USB timeouts; its `rl` (read LBA) hung forever once on this loader. A client with
   per-command timeouts is safer.
 * After a garbled transfer, the next command can receive stale data; a client should drain the IN endpoint on open and
@@ -331,6 +331,9 @@ unconfirmed: neither was tried on a player** [AP30, code, ?].
 
 **When VBUS goes away** the loader prints "power down" and spins with POWERHOLD still high: the player stays on, black
 and unresponsive, until the ~8 s Power long-press reset [AP30 code; the battery case is not yet measured on the device].
+Plugged in again it still answers the computer's first questions, because the USB interrupt does that, so `2207:262d` appears.
+But commands are carried out in the main loop, which has stopped, so they time out. Seen once, when a player was moved from a
+charger to a computer in loader mode [AP30, one unit]; entered again at the computer's port, the loader answered at once.
 
 ## The READ_SECTOR (0x04) view
 

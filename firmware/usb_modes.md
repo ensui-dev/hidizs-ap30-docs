@@ -95,6 +95,9 @@ the library dirty and return to the main menu [AP30].
 * **Any host write marks the library dirty**: after the session the player rebuilds its media library.
 * At session end the firmware switches to the microSD disk if a card is present (else the internal disk) and remounts.
 * USB-IF mass-storage compliance checks (CBW / data-length cases) are compiled out.
+* **Security: connect the player only to computers you trust.** A computer with special USB software could write past a buffer in
+  this mode and probably take control of the player. V1.7.8 and V1.8.3 have the fault; it was found in the code and hasn't been
+  tried on a player. Details: [Known firmware bugs, USB](known_bugs.md#usb).
 
 ## Rockchip vendor commands
 
